@@ -6,21 +6,21 @@ Los DTO y errores se verifican contra openapi.json, sin importar entidades del b
 
 ## Rutas y acceso
 
-| Ruta SPA | Vista | Acceso / comportamiento |
-| --- | --- | --- |
-| / | Catálogo público | búsqueda, filtros, paginación; no exige sesión |
-| /publicaciones/:id | Detalle de publicación | solo oferta pública disponible; 404 neutro si retirada |
-| /oferentes/:id | Perfil público | nombre, escuela/facultad, foto, descripción, verificación y reputación |
-| /login | Login | correo/contraseña y paso TOTP si challenge ADMIN |
-| /registro | Registro | nombre visible, correo, contraseña; estado pendiente tras 202 |
-| /verificar | Verificación | lee token del fragmento, lo retira y solicita confirmación explícita por POST |
-| /recuperar | Solicitar recuperación | respuesta genérica tras solicitud, sin enumerar cuentas |
-| /restablecer | Nueva contraseña | token desde fragmento; muestra expirado/inválido o éxito |
-| /perfil | Perfil propio | sesión válida; nombre, escuela, descripción y foto 0–1 |
-| /mis-publicaciones | Gestión propia | todos sus estados, acciones según matriz de disponibilidad |
-| /mis-publicaciones/nueva | Crear oferta | selector producto/servicio y campos de variante |
-| /mis-publicaciones/:id/editar | Editar oferta | propietario; conserva versión para detectar conflicto |
-| * | No encontrado | navegación accesible al catálogo |
+| Ruta SPA                      | Vista                  | Acceso / comportamiento                                                       |
+| ----------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| /                             | Catálogo público       | búsqueda, filtros, paginación; no exige sesión                                |
+| /publicaciones/:id            | Detalle de publicación | solo oferta pública disponible; 404 neutro si retirada                        |
+| /oferentes/:id                | Perfil público         | nombre, escuela/facultad, foto, descripción, verificación y reputación        |
+| /login                        | Login                  | correo/contraseña y paso TOTP si challenge ADMIN                              |
+| /registro                     | Registro               | nombre visible, correo, contraseña; estado pendiente tras 202                 |
+| /verificar                    | Verificación           | lee token del fragmento, lo retira y solicita confirmación explícita por POST |
+| /recuperar                    | Solicitar recuperación | respuesta genérica tras solicitud, sin enumerar cuentas                       |
+| /restablecer                  | Nueva contraseña       | token desde fragmento; muestra expirado/inválido o éxito                      |
+| /perfil                       | Perfil propio          | sesión válida; nombre, escuela, descripción y foto 0–1                        |
+| /mis-publicaciones            | Gestión propia         | todos sus estados, acciones según matriz de disponibilidad                    |
+| /mis-publicaciones/nueva      | Crear oferta           | selector producto/servicio y campos de variante                               |
+| /mis-publicaciones/:id/editar | Editar oferta          | propietario; conserva versión para detectar conflicto                         |
+| *                             | No encontrado          | navegación accesible al catálogo                                              |
 
 No hay rutas de checkout, chat, reservas, pagos o administración M08. Identificar ADMIN no
 habilita un panel ni un enlace a operaciones aún inexistentes.
@@ -79,3 +79,11 @@ alternativo; ninguna condición se comunica solo mediante color.
 Validación: seis historias en Playwright y evaluación SC-006/SC-007 con 10 participantes;
 probar navegación directa y recarga SPA, lectura pública sin cookie, cierre efectivo,
 reputación ausente y denegación de IDs ajenos. No se simula una función posterior como operativa.
+
+## Estado de implementación
+
+Vistas y recorridos US1–US6 implementados, consumiendo `/api/v1/catalog` y los contratos
+users/catalog. Sesión y borradores privados en memoria; JWT solo en cookie HttpOnly.
+Vitest valida estados, concurrencia de solicitudes, conflictos CAS y recuperación de
+borradores tras 401. Playwright recorre API real D1/R2 en persistencia aislada.
+La evaluación de SC-006/SC-007 con 10 participantes queda pendiente; ver validation.md.

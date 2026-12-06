@@ -117,3 +117,12 @@ presentación -> aplicación -> dominio; infraestructura -> puertos de aplicaci�
 `composition.ts` es el único lugar que conoce los adaptadores concretos y los inyecta.
 Contratos HTTP compartidos pertenecen al borde; pruebas arquitectónicas revisan imports,
 sin duplicar entidades SQL dentro del frontend ni introducir SDK externos en el núcleo.
+
+## Correspondencia con implementación
+
+Los puertos de users se agrupan en application/ports.ts y los de catalog en su
+application/ports.ts; cada método de mutación de repositorio es una unidad atómica explícita.
+UnitOfWork genérico está en platform/application/ports.ts y el adaptador D1 en platform/d1.ts.
+Los medios compartidos se coordinan desde platform/application con puertos puros;
+ningún SDK entra en domain/application. Cache API se inyecta desde composición como
+respondedor público, sin importar infraestructura en presentación.

@@ -1,49 +1,52 @@
 # Quickstart de validación — Slice 1
 
-Este archivo es una guía para la implementación posterior. Los comandos descritos deben
-quedar disponibles al crear el monorepo; todavía no existe aplicación ejecutable y no se
-presentan como ejecutados. Contratos: [HTTP](contracts/openapi.json),
-[users](contracts/users.md), [catalog](contracts/catalog.md), [modelo](data-model.md).
+API y SPA funcionales de US1–US6. La evidencia de comandos ejecutados está en
+[validation.md](validation.md). La evaluación con 10 participantes permanece pendiente.
+Contratos: [HTTP](contracts/openapi.json), [users](contracts/users.md),
+[catalog](contracts/catalog.md), [modelo](data-model.md).
 
 ## Prerrequisitos
 
 Node 24.x compatible con versiones bloqueadas de Vite y Wrangler, npm, navegador moderno
-y cuenta Cloudflare con permisos para D1, R2 y Worker de staging. Para correo real: Resend
+para ejecutar en local (sin cuenta Cloudflare). Staging requiere cuenta y recursos
+D1/R2/Worker provisionados. Para correo real: Resend
 con remitente validado; local usa adaptador de correo de prueba en proceso que captura
 enlaces para tests, sin escribir tokens/contraseñas en logs del servidor. Provisión de ADMIN
 con segundo factor se realiza mediante herramienta local controlada, sin contraseña seed.
 
-La implementación debe crear scripts raíz: dev:web, dev:api, build, typecheck,
+Scripts raíz disponibles: dev:web, dev:api, build, typecheck,
 test:unit, test:integration, test:contracts y test:e2e. `typecheck` ejecuta
 `tsc --noEmit` en web (app y config), api y contracts, con strict y sin ocultar exclusiones.
 
-## Configuración prevista
+## Configuración
 
-| Variable / binding | Valor o responsabilidad |
-| --- | --- |
-| DB | binding D1; local separado de staging/producción |
-| MEDIA | binding R2 privado; no habilitar r2.dev |
-| ASSETS | directorio compilado apps/web/dist servido por Worker |
-| APP_ENV | development, test, staging o production |
-| APP_ORIGIN | origen exacto permitido, p. ej. http://localhost:5173 local |
-| DEV_ALLOW_ANY_EMAIL | false por defecto; true solo development/test |
-| JWT_ISSUER / JWT_AUDIENCE | identificadores estables por entorno, validados exactamente |
-| JWT_PRIVATE_JWK / JWT_PUBLIC_JWKS / JWT_ACTIVE_KID | secretos de firma ES256 y claves públicas con rotación |
-| PASSWORD_PEPPER / PASSWORD_PEPPER_VERSION | secreto separado de D1 y versión |
-| CSRF_SECRET | secreto HMAC de CSRF separado del pepper |
-| AUTH_DATA_KEY / AUTH_DATA_KEY_VERSION | clave AES-GCM para MFA y payload sensible outbox |
-| ABUSE_KEY_SECRET | HMAC de claves de limitación, no direcciones IP en claro |
-| RESEND_API_KEY / MAIL_FROM | secreto y remitente verificado, nunca variables VITE_* |
-| MAIL_MODE | test en local, resend en staging/producción |
+| Variable / binding                                 | Valor o responsabilidad                                     |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| DB                                                 | binding D1; local separado de staging/producción            |
+| MEDIA                                              | binding R2 privado; no habilitar r2.dev                     |
+| ASSETS                                             | directorio compilado apps/web/dist servido por Worker       |
+| APP_ENV                                            | development, test, staging o production                     |
+| APP_ORIGIN                                         | origen exacto permitido, p. ej. http://localhost:5173 local |
+| DEV_ALLOW_ANY_EMAIL                                | false por defecto; true solo development/test               |
+| JWT_ISSUER / JWT_AUDIENCE                          | identificadores estables por entorno, validados exactamente |
+| JWT_PRIVATE_JWK / JWT_PUBLIC_JWKS / JWT_ACTIVE_KID | secretos de firma ES256 y claves públicas con rotación      |
+| PASSWORD_PEPPER / PASSWORD_PEPPER_VERSION          | secreto separado de D1 y versión                            |
+| CSRF_SECRET                                        | secreto HMAC de CSRF separado del pepper                    |
+| AUTH_DATA_KEY / AUTH_DATA_KEY_VERSION              | clave AES-GCM para MFA y payload sensible outbox            |
+| ABUSE_KEY_SECRET                                   | HMAC de claves de limitación, no direcciones IP en claro    |
+| RESEND_API_KEY / MAIL_FROM                         | secreto y remitente verificado, nunca variables VITE_*      |
+| MAIL_MODE                                          | test en local, resend en staging/producción                 |
 
 Valores no secretos en configuración Wrangler; secretos locales en `.dev.vars` ignorado;
 secretos remotos mediante Wrangler secrets. Nunca usar producción para pruebas ni copiar
 usuarios reales al fixture. Las constantes aprobadas de 5 MB/4 imágenes/1 foto y TTL24h se
 validan en configuración y contratos; no pueden ampliarse desde el cliente.
 
-## Instalación y arranque futuros
+## Instalación y arranque local
 
-Desde la raíz del repositorio, una vez implementados los scripts:
+Desde la raíz del repositorio, después de `npm ci` generar secretos locales con
+`npm exec --workspace apps/api -- tsx scripts/setup-local.ts` (no reemplaza .dev.vars).
+Los scripts siguientes están disponibles:
 
 ```powershell
 npm ci
@@ -56,8 +59,8 @@ npm run build
 ```
 
 Resultado: instalación reproducible, cero errores de tipos, migración inicial aplicada a
-D1 local, pruebas válidas y compilación sin desplegar. La migración operacional provendrá
-del contrato `contracts/0001_initial.sql` y residirá en `apps/api/migrations/0001_initial.sql`.
+D1 local, pruebas válidas y compilación sin desplegar. La migración operacional es copia
+del contrato `contracts/0001_initial.sql` en `apps/api/migrations/0001_initial.sql`.
 No ejecutar las dos copias contra la misma DB: es una única migración versionada.
 
 En dos terminales independientes:
@@ -76,6 +79,16 @@ La API inexistente `/api/v1/desconocido` devuelve error JSON 404 y nunca index.h
 ```powershell
 npm run test:e2e
 ```
+
+Primera vez: `npm exec playwright -- install chromium`. Playwright inicia API y Vite
+en 8789/5189, aplica las migraciones a `apps/api/.wrangler/e2e` y crea datos sintéticos.
+No reutiliza servidores ni modifica la base de desarrollo `.wrangler/state`.
+Las seis historias se ejecutan en escritorio y móvil; las claves locales solo se leen
+en el proceso de prueba para recuperar correo cifrado sin endpoint público.
+
+Para el uso manual, `MAIL_MODE=test` no entrega correos. Configurar Resend y remitente
+verificado en local si se necesita recibir enlaces reales de verificación/recuperación.
+El catálogo inicial no tiene publicaciones; las semillas son solo directorios.
 
 ## Escenarios reproducibles
 
@@ -112,8 +125,8 @@ npm run test:e2e
 
 ## Comprobación SQL y D1
 
-La implementación debe ejecutar migraciones en D1 local y staging; `foreign_key_check`
-sin filas y `integrity_check` igual a ok. Validar conteos seed y consultas parametrizadas.
+Las migraciones se ejecutan en D1 local; staging requiere validación adicional: `foreign_key_check`
+sin filas y `quick_check` igual a ok (PRAGMA admitido por D1). Validar conteos seed y consultas parametrizadas.
 Las tablas futuras se prueban como restricciones de esquema: aceptación por versión,
 finalización con pago/entrega y exclusión de reservas por tutor incluso entre ofertas,
 incluidos intervalos adyacentes permitidos. Esto no habilita endpoints fuera de Slice 1.
@@ -130,5 +143,12 @@ percentiles y tasa de errores; comparar contra metas sin declarar cumplimiento a
 Medir costo con servicios/dominio/impuestos. Verificar que ningún endpoint privado se cachea.
 No desplegar desde esta guía como consecuencia automática del comando de planificación.
 
-La tarea de código solo termina con typecheck y pruebas aplicables satisfactorias; esta
-entrega de diseño solo acredita las validaciones documentales/SQL expresamente informadas.
+La tarea de código exige typecheck y pruebas aplicables satisfactorias. Consultar
+validation.md para resultados de ejecución y el pendiente humano T103.
+
+## Ajuste de implementación
+
+GET `/api/v1/catalog` es canónico y usa caché pública versionada por D1.
+GET `/api/v1/listings` permanece como alias no-store. La migración 0002 incrementa
+la revisión en el mismo commit de los cambios de catálogo/perfil/habilitación/directorio/reputación.
+TTL interno 60 s; navegador revalida con max-age=0,must-revalidate. Rutas privadas y medios no-store.

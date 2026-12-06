@@ -1,0 +1,77 @@
+# UniMarket — UNSCH
+
+Monorepo TypeScript: React/Vite/Tailwind v4 en `apps/web`, API Hono en Cloudflare Workers
+en `apps/api`, contratos HTTP en `packages/contracts`. D1 y R2 son los únicos almacenes.
+RF-01 a RF-13 implementados en API y SPA: catálogo público, detalle/oferente, registro,
+verificación, login/recuperación, perfil y gestión de productos/servicios.
+La evaluación humana de SC-006/SC-007 con 10 participantes queda pendiente.
+
+## Ejecutar en local
+
+Requiere Node 24 y npm. Desde la raíz:
+
+```powershell
+npm ci
+npm exec --workspace apps/api -- tsx scripts/setup-local.ts
+npm run build
+npm run db:migrate --workspace apps/api
+```
+
+El script de claves se ejecuta desde el workspace API y crea `.dev.vars`, ignorado por Git;
+no imprime secretos ni reemplaza un archivo existente. Si se invoca npm desde otra carpeta,
+entrar primero en `apps/api` antes de `npm exec tsx scripts/setup-local.ts`.
+
+Abrir dos terminales y ejecutar `npm run dev:api` y `npm run dev:web`. Vite sirve
+`http://localhost:5173` y reenvía `/api` a Wrangler, puerto 8787.
+
+`MAIL_MODE=test` deja los enlaces en outbox cifrado, sin imprimir tokens ni enviar correos.
+Las pruebas capturan mensajes mediante un adaptador en memoria. Para probar correo real,
+configurar `MAIL_MODE=resend`, remitente verificado y `RESEND_API_KEY` como secreto local.
+El catálogo vacío inicial es esperado: las semillas solo contienen directorios.
+Los E2E crean cuentas y publicaciones sintéticas en una persistencia separada.
+No existe endpoint que exponga enlaces o secretos. ADMIN local: [herramientas](apps/api/scripts/README.md).
+
+## Verificación
+
+```powershell
+npm run typecheck
+npm test
+npm run test:unit
+npm run test:integration
+npm run test:contracts
+npm run build
+npm exec playwright -- install chromium
+npm run test:e2e
+```
+
+`typecheck` ejecuta `tsc --noEmit` en API, web (app/config/tests), contratos y tooling.
+`npm test` ejecuta reglas/arquitectura, endpoints D1/R2/Web Crypto/Cache API en Workers
+y pruebas de interfaz con Vitest/JSDOM. Playwright recorre US1–US6 en Chromium de
+escritorio y móvil, con API real local, puertos 8789/5189 y persistencia separada
+`apps/api/.wrangler/e2e`. Requiere `.dev.vars` y el build previos; aplica migraciones
+automáticamente. Lee correo sintético cifrado desde el fixture local, sin envío real.
+Cada caso D1 reconstruye solo su binding sintético; no toca persistencia local del desarrollador.
+`build` compila web y ejecuta Wrangler **dry-run**, sin publicar en Cloudflare.
+
+## Backend
+
+- `/api/v1/catalog`: catálogo público con búsqueda/filtros y caché por revisión D1;
+  `/api/v1/listings` es alias no-store. Perfil público y detalle son allowlist, sin email completo.
+- `/api/v1/auth/*`: alta institucional, tokens opacos 24 h, JWT ES256 en cookie HttpOnly,
+  cierre revocable, recuperación y segundo factor ADMIN.
+- `/api/v1/me` y `/api/v1/me/listings`: perfil y ofertas propias con guardas CAS, propiedad
+  y sesiones actuales. Productos y servicios fijos o por cotización.
+- `/api/v1/me/media`: imágenes JPG/PNG/WebP privadas hasta vincular, 5 MB decimales,
+  una foto por perfil y hasta cuatro imágenes de publicación. R2 nunca es público.
+
+SQL inicial de los ocho módulos en `apps/api/migrations/0001_initial.sql`; migraciones
+aditivas preparan revisión de caché, guardas MFA/sesión, vista pública y elegibilidad.
+No se activan reservas, acuerdos, pagos, chat, IA ni flujos M03–M08 fuera de los lectores
+y mecanismos esenciales de reputación, correo y auditoría.
+
+Para staging/producción se deben provisionar recursos, completar APP_ORIGIN/MAIL_FROM,
+database_id y secretos por entorno; DEV_ALLOW_ANY_EMAIL se rechaza fuera de desarrollo/tests.
+No se ha desplegado ni medido capacidad, costos o disponibilidad de producción.
+
+Diseño, contratos y tareas: [Slice 1](specs/001-usuarios-catalogo/plan.md).
+Resultados reproducibles: [validación](specs/001-usuarios-catalogo/validation.md).

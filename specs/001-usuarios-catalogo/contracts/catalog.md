@@ -17,7 +17,7 @@ No se habilitan compras, reservas ni acuerdos al publicar. Sin HTML enriquecido 
 - Categorías iniciales: Libros, Separatas, Electrónica/Artículos (PRODUCT); Tutorías,
   Programación, Diseño, Impresiones (SERVICE). serviceKind debe coincidir con categoría
   inicial correspondiente; una futura categoría usa el catálogo de tipos definido para ella.
-- Respuesta: ID, campos públicos anteriores, imágenes `{id,url,position}`, propietario público,
+- Respuesta: ID, campos públicos anteriores, imágenes `{mediaId,url,position}` (posición HTTP 0–3, SQL 1–4), propietario público,
   status AVAILABLE/PAUSED/SOLD/UNAVAILABLE, createdAt, updatedAt y version.
   Detalle privado usa `{listing,restricted,restrictionReason,imageIds}`; listado privado
   pagina esos objetos. Nunca revela secretos. No expone claves R2.
@@ -32,7 +32,7 @@ No se habilitan compras, reservas ni acuerdos al publicar. Sin HTML enriquecido 
 | Método y ruta | Entrada | Resultado |
 | --- | --- | --- |
 | GET /categories | type opcional | 200 categorías activas y tipos compatibles |
-| GET /listings | filtros/paginación | 200 `{items,pagination:{page,pageSize,total}}` públicos |
+| GET /listings | filtros/paginación | 200 `{items,pagination:{page,pageSize,total,totalPages}}` públicos |
 | GET /listings/{listingId} | ID | 200 detalle disponible; 404 si no publicable |
 | GET /me/listings | status,type,page,pageSize opcionales | 200 listado propio con todos sus estados |
 | GET /me/listings/{listingId} | ID | 200 detalle propio; ajeno 404 |
@@ -100,3 +100,11 @@ financieros, evidencias de incidencias ni sessionAccess, aunque exista su esquem
 
 Errores comunes según users.md. Identificador ajeno se responde 404 para no enumerar objetos.
 RF cubiertos: RF-07 a RF-13 y controles de RF-05/RF-06; pruebas US1, US5, US6 y casos límite.
+
+## Entrega backend operativa
+
+GET `/api/v1/catalog` es la ruta canónica cacheada por revisión primaria D1.
+GET `/api/v1/listings` sigue como alias no-store. Detalles, directorios, perfil y medios
+no usan caché pública. Implementación de casos de uso en catalog/application/catalog-service.ts,
+repositorio en catalog/infrastructure/d1-catalog-repository.ts y rutas en catalog/presentation/routes.ts.
+La revisión de caché se invalida por triggers dentro de las mutaciones; no solo por borrado local.

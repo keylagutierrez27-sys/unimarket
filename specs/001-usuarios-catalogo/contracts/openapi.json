@@ -1130,6 +1130,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1545,6 +1555,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1736,6 +1756,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -1758,7 +1788,7 @@
           "Catalog"
         ],
         "summary": "Public AND-combined search and filters",
-        "description": "Public AND-combined search and filters. Only AVAILABLE unrestricted listings of enabled verified owners. Sort createdAt DESC,id DESC. Return empty items for no matches or page beyond range. QUOTE is not zero. Unknown/malformed filters fail validation.",
+        "description": "Compatibility alias of /catalog; Cache-Control: no-store.",
         "security": [],
         "responses": {
           "200": {
@@ -1978,6 +2008,16 @@
           },
           "503": {
             "description": "Dependency temporarily unavailable; no false success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2307,6 +2347,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -2604,6 +2654,191 @@
             }
           }
         }
+      }
+    },
+    "/catalog": {
+      "get": {
+        "operationId": "searchCatalog",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Public AND-combined search and filters",
+        "description": "Public catalog; Cache API keyed by primary D1 revision and normalized filters. Browser must revalidate. No personalized content or Set-Cookie.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed request or token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Field or domain validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Seconds before retry."
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency temporarily unavailable; no false success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "At most 10 whitespace-separated nonempty terms; all match normalized title or description, case/accent insensitive. Empty query is no filter; no special query syntax."
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRODUCT",
+                "SERVICE"
+              ]
+            },
+            "description": ""
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": ""
+          },
+          {
+            "name": "minPriceCents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000
+            },
+            "description": "Inclusive; any numeric bound excludes QUOTE."
+          },
+          {
+            "name": "maxPriceCents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000000
+            },
+            "description": "Inclusive; cannot be below minPriceCents."
+          },
+          {
+            "name": "modality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_PERSON",
+                "ONLINE",
+                "BOTH"
+              ]
+            },
+            "description": "IN_PERSON includes BOTH; ONLINE includes BOTH; BOTH matches only BOTH. Products excluded."
+          },
+          {
+            "name": "facultyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Matches owner school faculty. Missing school cannot match."
+          },
+          {
+            "name": "minRating",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "description": "Inclusive verified reputation average; no reviews cannot match."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "description": ""
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "description": ""
+          }
+        ]
       }
     }
   },
@@ -3134,13 +3369,10 @@
           }
         },
         "required": [
-          "expectedVersion",
-          "displayName",
-          "schoolId",
-          "bio",
-          "avatarMediaId"
+          "expectedVersion"
         ],
-        "description": "Full replacement of editable fields only. schoolId and avatarMediaId may be null; email, role and account state are immutable here."
+        "description": "Partial update: omitted editable fields preserve existing values. null clears school/avatar. Role/email/account state cannot be changed.",
+        "minProperties": 2
       },
       "MediaUploadInput": {
         "type": "object",

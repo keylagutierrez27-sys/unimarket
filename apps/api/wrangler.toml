@@ -1,0 +1,81 @@
+name = "unimarket"
+main = "src/index.ts"
+compatibility_date = "2026-12-06"
+
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*"]
+
+[vars]
+APP_ENV = "development"
+APP_ORIGIN = "http://localhost:5173"
+DEV_ALLOW_ANY_EMAIL = "false"
+JWT_ISSUER = "unimarket-local"
+JWT_AUDIENCE = "unimarket-web"
+JWT_ACTIVE_KID = "v1"
+PASSWORD_PEPPER_VERSION = "v1"
+AUTH_DATA_KEY_VERSION = "v1"
+MAIL_MODE = "test"
+MAIL_FROM = "UniMarket <noreply@example.invalid>"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unimarket-local"
+migrations_dir = "migrations"
+# Set database_id to your provisioned D1 ID before remote deployment.
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "unimarket-media"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Production/staging must define their own DB/MEDIA bindings and APP_ORIGIN.
+# Secrets are injected with wrangler secret put; never put them in this file.
+
+[env.staging]
+name = "unimarket-staging"
+[env.staging.vars]
+APP_ENV = "staging"
+APP_ORIGIN = ""
+DEV_ALLOW_ANY_EMAIL = "false"
+JWT_ISSUER = "unimarket-staging"
+JWT_AUDIENCE = "unimarket-web"
+JWT_ACTIVE_KID = "v1"
+PASSWORD_PEPPER_VERSION = "v1"
+AUTH_DATA_KEY_VERSION = "v1"
+MAIL_MODE = "resend"
+MAIL_FROM = ""
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "unimarket-staging"
+migrations_dir = "migrations"
+# Supply the provisioned database_id before remote use.
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "unimarket-media-staging"
+
+[env.production]
+name = "unimarket-production"
+[env.production.vars]
+APP_ENV = "production"
+APP_ORIGIN = ""
+DEV_ALLOW_ANY_EMAIL = "false"
+JWT_ISSUER = "unimarket-production"
+JWT_AUDIENCE = "unimarket-web"
+JWT_ACTIVE_KID = "v1"
+PASSWORD_PEPPER_VERSION = "v1"
+AUTH_DATA_KEY_VERSION = "v1"
+MAIL_MODE = "resend"
+MAIL_FROM = ""
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "unimarket-production"
+migrations_dir = "migrations"
+# Supply the provisioned database_id before remote use.
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "unimarket-media-production"

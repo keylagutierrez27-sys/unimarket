@@ -70,25 +70,25 @@ las únicas adiciones de esta petición se documentan expresamente en T001 y la 
 
 **Purpose**: Inicializar monorepo y herramientas; reconciliar los ajustes expresos del usuario.
 
-- [ ] T001 Sincronizar `specs/001-usuarios-catalogo/plan.md`, `research.md`, `data-model.md`, `quickstart.md` y `contracts/{openapi.json,catalog.md,frontend.md,interfaces.md}` con Wrangler TOML, /catalog canónico, alias /listings sin caché y revisión global de caché; preservar alcance RF-01–13.
-- [ ] T002 Crear workspaces y scripts en `package.json`, `apps/api/package.json`, `apps/web/package.json` y `packages/contracts/package.json`; resolver peers de research R01 y fijar `package-lock.json`, sin forzar conflictos Vitest/pool Workers.
-- [ ] T003 Configurar TypeScript estricto en `tsconfig.base.json`, `apps/api/tsconfig.json`, `apps/web/tsconfig.json`, `apps/web/tsconfig.app.json`, `apps/web/tsconfig.node.json` y `packages/contracts/tsconfig.json`; incluir tests/config en typecheck sin ocultar errores.
-- [ ] T004 Crear `apps/api/src/index.ts`, `composition.ts` y las cuatro capas de los ocho módulos en `apps/api/src/modules/`; README.md de límites en capas futuras, sin endpoints RF-14+; inyectar adaptadores solo desde composición.
-- [ ] T005 Crear `apps/web/index.html`, `src/main.tsx`, `vite.config.ts` y `src/styles.css` con React, plugin Tailwind v4, BrowserRouter de react-router-dom y proxy /api al Worker.
-- [ ] T006 Configurar `apps/api/wrangler.toml`: main, compatibility_date, DB D1, MEDIA R2 privado, migrations_dir y ASSETS hacia ../web/dist; /api/* ejecuta Worker antes de fallback SPA; entornos separados sin secretos ni IDs inventados.
-- [ ] T007 Crear `apps/api/.dev.vars.example`, `apps/api/src/platform/config.ts` y actualizar `.gitignore`; validar parámetros R03–R05 y rechazar DEV_ALLOW_ANY_EMAIL en staging/producción; ningún secreto VITE_*.
-- [ ] T008 Configurar Vitest unitario puro, integración Workers y UI en `apps/api/vitest.config.ts`, `apps/web/vitest.config.ts` y `apps/api/tests/setup.ts`, con DB/R2 aislados y scripts vitest run sin watch ni passWithNoTests.
-- [ ] T009 Añadir `apps/api/tests/architecture/layers.test.ts` para rechazar dependencias externas, SQL, SDK/Web APIs concretas en domain/application y repositorios internos ajenos; permitir solo puertos TS y composición externa.
-- [ ] T010 Configurar `playwright.config.ts` y `e2e/support/fixtures.ts` para Vite+Wrangler locales, datos de prueba y arranque reproducible sin despliegue automático.
+- [X] T001 Sincronizar `specs/001-usuarios-catalogo/plan.md`, `research.md`, `data-model.md`, `quickstart.md` y `contracts/{openapi.json,catalog.md,frontend.md,interfaces.md}` con Wrangler TOML, /catalog canónico, alias /listings sin caché y revisión global de caché; preservar alcance RF-01–13.
+- [X] T002 Crear workspaces y scripts en `package.json`, `apps/api/package.json`, `apps/web/package.json` y `packages/contracts/package.json`; resolver peers de research R01 y fijar `package-lock.json`, sin forzar conflictos Vitest/pool Workers.
+- [X] T003 Configurar TypeScript estricto en `tsconfig.base.json`, `apps/api/tsconfig.json`, `apps/web/tsconfig.json`, `apps/web/tsconfig.app.json`, `apps/web/tsconfig.node.json` y `packages/contracts/tsconfig.json`; incluir tests/config en typecheck sin ocultar errores.
+- [X] T004 Crear `apps/api/src/index.ts`, `composition.ts` y las cuatro capas de los ocho módulos en `apps/api/src/modules/`; README.md de límites en capas futuras, sin endpoints RF-14+; inyectar adaptadores solo desde composición.
+- [X] T005 Crear `apps/web/index.html`, `apps/web/src/main.tsx`, `apps/web/vite.config.ts` y `apps/web/src/styles.css` con React, plugin Tailwind v4, BrowserRouter de react-router-dom y proxy /api al Worker.
+- [X] T006 Configurar `apps/api/wrangler.toml`: main, compatibility_date, DB D1, MEDIA R2 privado, migrations_dir y ASSETS hacia ../web/dist; /api/* ejecuta Worker antes de fallback SPA; entornos separados sin secretos ni IDs inventados.
+- [X] T007 Crear `apps/api/.dev.vars.example`, `apps/api/src/platform/config.ts` y actualizar `.gitignore`; validar parámetros R03–R05 y rechazar DEV_ALLOW_ANY_EMAIL en staging/producción; ningún secreto VITE_*.
+- [X] T008 Configurar Vitest unitario puro, integración Workers y UI en `apps/api/vitest.config.ts`, `apps/web/vitest.config.ts` y `apps/api/tests/setup.ts`, con DB/R2 aislados y scripts vitest run sin watch ni passWithNoTests.
+- [X] T009 Añadir `apps/api/tests/architecture/layers.test.ts` para rechazar dependencias externas, SQL, SDK/Web APIs concretas en domain/application y repositorios internos ajenos; permitir solo puertos TS y composición externa.
+- [X] T010 Configurar `playwright.config.ts` y `e2e/support/fixtures.ts` para Vite+Wrangler locales, datos de prueba y arranque reproducible sin despliegue automático.
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
 **Purpose**: Base bloqueante antes de todas las historias. Preparar persistencia futura sin implementar sus flujos.
 
-- [ ] T011 Definir DTO y esquemas HTTP en `packages/contracts/src/users.ts`, `catalog.ts` y `errors.ts` desde OpenAPI actualizado; separar tipos puros de validadores para que application no importe Zod.
-- [ ] T012 Definir Clock, IdGenerator, UnitOfWork y errores TS puros en `apps/api/src/platform/application/ports.ts`, sin tipos Hono/D1/R2 ni clases de infraestructura.
-- [ ] T013 Implementar requestId, errores, Origin, CSRF y no-store por defecto en `apps/api/src/platform/http/middleware.ts`; API desconocida devuelve JSON 404, sin registrar cookies/tokens/contraseñas.
-- [ ] T014 Copiar íntegro `specs/001-usuarios-catalogo/contracts/0001_initial.sql` a `apps/api/migrations/0001_initial.sql`, conservando FK/CHECK/UNIQUE/índices/triggers y semillas de los ocho módulos sin cuentas privilegiadas. Las citas canónicas de todos los campos se detallan inmediatamente debajo.
+- [X] T011 Definir DTO y esquemas HTTP en `packages/contracts/src/users.ts`, `catalog.ts` y `errors.ts` desde OpenAPI actualizado; separar tipos puros de validadores para que application no importe Zod.
+- [X] T012 Definir Clock, IdGenerator, UnitOfWork y errores TS puros en `apps/api/src/platform/application/ports.ts`, sin tipos Hono/D1/R2 ni clases de infraestructura.
+- [X] T013 Implementar requestId, errores, Origin, CSRF y no-store por defecto en `apps/api/src/platform/http/middleware.ts`; API desconocida devuelve JSON 404, sin registrar cookies/tokens/contraseñas.
+- [X] T014 Copiar íntegro `specs/001-usuarios-catalogo/contracts/0001_initial.sql` a `apps/api/migrations/0001_initial.sql`, conservando FK/CHECK/UNIQUE/índices/triggers y semillas de los ocho módulos sin cuentas privilegiadas. Las citas canónicas de todos los campos se detallan inmediatamente debajo.
 
   Fuente [data-model.md](data-model.md) → contrato SQL enlazado: `administration_audit_entries.id`, `administration_audit_entries.actor_id`, `administration_audit_entries.action`, `administration_audit_entries.entity_type`, `administration_audit_entries.entity_id`, `administration_audit_entries.metadata_json`, `administration_audit_entries.created_at`.
 
@@ -176,13 +176,13 @@ las únicas adiciones de esta petición se documentan expresamente en T001 y la 
 
   Fuente [data-model.md](data-model.md) → contrato SQL enlazado: `users_sessions.id`, `users_sessions.user_id`, `users_sessions.auth_version`, `users_sessions.created_at`, `users_sessions.expires_at`, `users_sessions.revoked_at`, `users_sessions.mfa_verified_at`.
 
-- [ ] T015 Crear `apps/api/migrations/0002_catalog_cache.sql` con `catalog_cache_state.id=1`, `revision` INTEGER creciente y triggers en la misma transacción de cambios de publicaciones/imágenes, perfiles/cuentas, categorías/directorio y reputación; adición a data-model.md documentada en T001, sin alterar la copia de 0001.
-- [ ] T016 Probar ambas migraciones con Vitest en `apps/api/tests/integration/schema.test.ts`: integridad/FK/semillas, guardas de consumo/CAS, medios, restricciones de futuras reservas/acuerdos y rollback de revisión; ningún endpoint futuro.
-- [ ] T017 Implementar AuditWriter y su adaptador mínimo en `apps/api/src/modules/administration/application/audit-writer.ts` y `infrastructure/d1-audit-writer.ts`, para acciones sensibles de este corte. Fuente: [data-model.md](data-model.md): `administration_audit_entries.actor_id`, `administration_audit_entries.action`, `administration_audit_entries.entity_id`, `administration_audit_entries.created_at`.
-- [ ] T018 Implementar lectores públicos puros en `apps/api/src/modules/users/application/public-readers.ts` y `infrastructure/d1-public-readers.ts`; allowlist y escuela→facultad sin exportar repositorios privados. Fuente: [data-model.md](data-model.md): `users_profiles.display_name`, `users_profiles.school_id`, `users_profiles.description`, `users_profiles.photo_id`, `users_accounts.enabled`, `users_accounts.verified_at`, `users_schools.faculty_id`, `users_faculties.active`.
-- [ ] T019 Implementar lector readonly de reputación en `apps/api/src/modules/trust/application/reputation-reader.ts` y `infrastructure/d1-reputation-reader.ts`; ausencia null/0 sin ratings ficticios ni escritura M06. Fuente: [data-model.md](data-model.md): `trust_reviews.author_id`, `trust_reviews.agreement_id`, `trust_reviews.rating`, `trust_reviews.valid`, `trust_reputation_summary.user_id`, `trust_reputation_summary.review_count`, `trust_reputation_summary.average_rating`.
-- [ ] T020 Crear `apps/api/tests/fixtures/catalog-fixtures.ts` y `apps/api/tests/support/app.ts`: cuentas verificadas, medios/ofertas, composición de prueba y reloj controlado; resúmenes simulados solo en pruebas, nunca semillas de producción.
-- [ ] T021 Crear cliente fetch tipado, layout y rutas públicas en `apps/web/src/app/api-client.ts`, `router.tsx` y `components/layout/AppLayout.tsx`; loading/errores y estado inicial anónimo; sesión real se conecta en US3.
+- [X] T015 Crear `apps/api/migrations/0002_catalog_cache.sql` con `catalog_cache_state.id=1`, `revision` INTEGER creciente y triggers en la misma transacción de cambios de publicaciones/imágenes, perfiles/cuentas, categorías/directorio y reputación; adición a data-model.md documentada en T001, sin alterar la copia de 0001.
+- [X] T016 Probar ambas migraciones con Vitest en `apps/api/tests/integration/schema.test.ts`: integridad/FK/semillas, guardas de consumo/CAS, medios, restricciones de futuras reservas/acuerdos y rollback de revisión; ningún endpoint futuro.
+- [X] T017 Implementar AuditWriter y su adaptador mínimo en `apps/api/src/modules/administration/application/audit-writer.ts` y `infrastructure/d1-audit-writer.ts`, para acciones sensibles de este corte. Fuente: [data-model.md](data-model.md): `administration_audit_entries.actor_id`, `administration_audit_entries.action`, `administration_audit_entries.entity_id`, `administration_audit_entries.created_at`.
+- [X] T018 Implementar lectores públicos puros en `apps/api/src/modules/users/application/ports.ts` y `infrastructure/d1-users-repository.ts`; allowlist y escuela→facultad sin exportar repositorios privados. Fuente: [data-model.md](data-model.md): `users_profiles.display_name`, `users_profiles.school_id`, `users_profiles.description`, `users_profiles.photo_id`, `users_accounts.enabled`, `users_accounts.verified_at`, `users_schools.faculty_id`, `users_faculties.active`.
+- [X] T019 Implementar lector readonly de reputación en `apps/api/src/modules/trust/application/reputation-reader.ts` y `infrastructure/d1-reputation-reader.ts`; ausencia null/0 sin ratings ficticios ni escritura M06. Fuente: [data-model.md](data-model.md): `trust_reviews.author_id`, `trust_reviews.agreement_id`, `trust_reviews.rating`, `trust_reviews.valid`, `trust_reputation_summary.user_id`, `trust_reputation_summary.review_count`, `trust_reputation_summary.average_rating`.
+- [X] T020 Crear `apps/api/tests/support/fixture.ts` y `apps/api/tests/support/fixture.ts`: cuentas verificadas, medios/ofertas, composición de prueba y reloj controlado; resúmenes simulados solo en pruebas, nunca semillas de producción.
+- [X] T021 Crear cliente fetch tipado, layout y rutas públicas en `apps/web/src/app/api-client.ts`, `router.tsx` y `components/layout/AppLayout.tsx`; loading/errores y estado inicial anónimo; sesión real se conecta en US3.
 
 ## Phase 3: User Story 1 - Explorar ofertas sin crear cuenta (Priority: P1) — MVP
 
@@ -194,20 +194,20 @@ las únicas adiciones de esta petición se documentan expresamente en T001 y la 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T022 [P] [US1] Escribir Vitest en `apps/api/tests/domain/catalog-search.test.ts`: normalización, literalidad, intersección, límites y cotización excluida de rangos sin convertirla en cero; reputación ausente no satisface mínimo.
-- [ ] T023 [P] [US1] Escribir contratos GET /catalog, /listings, /listings/:id, /users/:id y directorios en `apps/api/tests/contracts/public-catalog.test.ts`, sin email completo, datos financieros ni referencias privadas.
-- [ ] T024 [P] [US1] Escribir integración en `apps/api/tests/integration/catalog-cache.test.ts`: MISS/HIT por query normalizada, revisión cambiada, rollback, dos cachés de centros simulados, put tardío, cookies, errores y exclusión de rutas privadas.
-- [ ] T025 [US1] Implementar consulta/predicados puros en `apps/api/src/modules/catalog/domain/search-criteria.ts`, según límites de contrato, sin SQL/Zod y sin convertir null en cero. Fuente: [data-model.md](data-model.md): `catalog_listings.search_text`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.modality`, `users_schools.faculty_id`, `trust_reviews.rating`.
-- [ ] T026 [US1] Definir ListingQuery, CategoryReader, lectores públicos y CatalogCacheRevisionReader en `apps/api/src/modules/catalog/application/query-ports.ts`, solo DTO/puertos TS según contracts/interfaces.md.
-- [ ] T027 [US1] Implementar SearchPublicListings, GetPublicListing y ListCategories en `apps/api/src/modules/catalog/application/query-use-cases.ts`, con lectores públicos users/trust y sin repositorios internos ajenos. Fuente: [data-model.md](data-model.md): `catalog_listings.status`, `catalog_listings.restricted`, `users_accounts.enabled`, `users_accounts.verified_at`.
-- [ ] T028 [US1] Implementar consultas D1 preparadas en `apps/api/src/modules/catalog/infrastructure/d1-listing-query.ts`, filtros, paginación y orden estable, sin interpolación SQL ni N+1. Fuente: [data-model.md](data-model.md): `catalog_listings.type`, `catalog_listings.category_id`, `catalog_listings.price_cents`, `catalog_listings.modality`, `catalog_listings.search_text`, `catalog_listings.created_at`, `catalog_listings.id`, `users_profiles.school_id`, `users_schools.faculty_id`.
-- [ ] T029 [US1] Implementar lectura pública de imágenes sin esperar US4: puerto puro `apps/api/src/platform/application/public-image-port.ts`, adaptador readonly D1/R2 `apps/api/src/platform/media/public-image-reader.ts` y GET /media/:id en `apps/api/src/platform/http/public-media-routes.ts`; verificar vínculo PROFILE/LISTING visible y no-store/nosniff, excluir STAGED/ABANDONED/PAYMENT/INCIDENT; pruebas en `apps/api/tests/integration/public-images.test.ts`. Fuente: [data-model.md](data-model.md): `media_objects.context`, `media_objects.state`, `media_objects.claimed_entity_id`, `users_profiles.photo_id`, `catalog_listing_images.media_id`.
-- [ ] T030 [US1] Implementar `apps/api/src/modules/catalog/infrastructure/cloudflare-catalog-cache.ts`: revisión de primario antes del match, clave por query/revisión, TTL interno 60 s y revalidación externa; solo proyección pública sin Set-Cookie.
-- [ ] T031 [US1] Montar Hono/Zod en `apps/api/src/modules/catalog/presentation/public-routes.ts` y `users/presentation/public-routes.ts`: /catalog cacheado, alias /listings/detalle/directorios/oferente no-store; wiring en `apps/api/src/composition.ts` sin reglas en controladores.
-- [ ] T032 [US1] Completar `apps/api/tests/integration/catalog-cache.test.ts` con triggers 0002: cambios de perfil/restricción/imagen/reputación invalidan lógicamente; la primera petición iniciada después del commit no recibe revisión previa.
-- [ ] T033 [US1] Crear `apps/web/src/features/catalog/CatalogPage.tsx` y `CatalogFilters.tsx` con query string, soles↔céntimos exactos, filtros/paginación y cancelación de requests previos; consumir GET /api/v1/catalog.
-- [ ] T034 [US1] Crear `apps/web/src/features/catalog/ListingDetailPage.tsx` y `PublicUserPage.tsx`, allowlist, sin valoraciones inventadas ni botones operativos de compra/reserva; conectar `apps/web/src/app/router.tsx`.
-- [ ] T035 [US1] Probar UI/estados con Vitest en `apps/web/tests/catalog.test.tsx` y recorrido sin cuenta en `e2e/us1-public-catalog.spec.ts`, incluyendo respuestas fuera de orden y recarga directa SPA.
+- [X] T022 [P] [US1] Escribir Vitest en `apps/api/tests/domain/rules.test.ts`: normalización, literalidad, intersección, límites y cotización excluida de rangos sin convertirla en cero; reputación ausente no satisface mínimo.
+- [X] T023 [P] [US1] Escribir contratos GET /catalog, /listings, /listings/:id, /users/:id y directorios en `apps/api/tests/contracts/public-catalog.test.ts`, sin email completo, datos financieros ni referencias privadas.
+- [X] T024 [P] [US1] Escribir integración en `apps/api/tests/integration/catalog-cache.test.ts`: MISS/HIT por query normalizada, revisión cambiada, rollback, dos cachés de centros simulados, put tardío, cookies, errores y exclusión de rutas privadas.
+- [X] T025 [US1] Implementar consulta/predicados puros en `apps/api/src/modules/catalog/domain/search-criteria.ts`, según límites de contrato, sin SQL/Zod y sin convertir null en cero. Fuente: [data-model.md](data-model.md): `catalog_listings.search_text`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.modality`, `users_schools.faculty_id`, `trust_reviews.rating`.
+- [X] T026 [US1] Definir ListingQuery, CategoryReader, lectores públicos y contrato de consulta pública envuelto por el respondedor de caché en `apps/api/src/modules/catalog/application/ports.ts`, solo DTO/puertos TS según contracts/interfaces.md.
+- [X] T027 [US1] Implementar SearchPublicListings, GetPublicListing y ListCategories en `apps/api/src/modules/catalog/application/catalog-service.ts`, con lectores públicos users/trust y sin repositorios internos ajenos. Fuente: [data-model.md](data-model.md): `catalog_listings.status`, `catalog_listings.restricted`, `users_accounts.enabled`, `users_accounts.verified_at`.
+- [X] T028 [US1] Implementar consultas D1 preparadas en `apps/api/src/modules/catalog/infrastructure/d1-catalog-repository.ts`, filtros, paginación y orden estable, sin interpolación SQL ni N+1. Fuente: [data-model.md](data-model.md): `catalog_listings.type`, `catalog_listings.category_id`, `catalog_listings.price_cents`, `catalog_listings.modality`, `catalog_listings.search_text`, `catalog_listings.created_at`, `catalog_listings.id`, `users_profiles.school_id`, `users_schools.faculty_id`.
+- [X] T029 [US1] Implementar lectura pública de imágenes sin esperar US4: puerto puro `apps/api/src/platform/application/media-ports.ts`, adaptador readonly D1/R2 `apps/api/src/platform/media/d1-media-repository.ts` y GET /media/:id en `apps/api/src/platform/http/media-routes.ts`; verificar vínculo PROFILE/LISTING visible y no-store/nosniff, excluir STAGED/ABANDONED/PAYMENT/INCIDENT; pruebas en `apps/api/tests/integration/profile.test.ts`. Fuente: [data-model.md](data-model.md): `media_objects.context`, `media_objects.state`, `media_objects.claimed_entity_id`, `users_profiles.photo_id`, `catalog_listing_images.media_id`.
+- [X] T030 [US1] Implementar `apps/api/src/modules/catalog/infrastructure/cloudflare-catalog-cache.ts`: revisión de primario antes del match, clave por query/revisión, TTL interno 60 s y revalidación externa; solo proyección pública sin Set-Cookie.
+- [X] T031 [US1] Montar Hono/Zod en `apps/api/src/modules/catalog/presentation/routes.ts` y `users/presentation/routes.ts`: /catalog cacheado, alias /listings/detalle/directorios/oferente no-store; wiring en `apps/api/src/composition.ts` sin reglas en controladores.
+- [X] T032 [US1] Completar `apps/api/tests/integration/catalog-cache.test.ts` con triggers 0002: cambios de perfil/restricción/imagen/reputación invalidan lógicamente; la primera petición iniciada después del commit no recibe revisión previa.
+- [X] T033 [US1] Crear `apps/web/src/features/catalog/CatalogPage.tsx` y `CatalogFilters.tsx` con query string, soles↔céntimos exactos, filtros/paginación y cancelación de requests previos; consumir GET /api/v1/catalog.
+- [X] T034 [US1] Crear `apps/web/src/features/catalog/ListingDetailPage.tsx` y `PublicUserPage.tsx`, allowlist, sin valoraciones inventadas ni botones operativos de compra/reserva; conectar `apps/web/src/app/router.tsx`.
+- [X] T035 [US1] Probar UI/estados con Vitest en `apps/web/tests/catalog.test.tsx` y recorrido sin cuenta en `e2e/us1-public-catalog.spec.ts`, incluyendo respuestas fuera de orden y recarga directa SPA.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -221,19 +221,19 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T036 [P] [US2] Escribir Vitest en `apps/api/tests/domain/institutional-email.test.ts` para normalización, dominio exacto/sufijos engañosos y política de pruebas inyectada, sin leer entorno en dominio.
-- [ ] T037 [P] [US2] Escribir contrato/integración register/verify-email/resend en `apps/api/tests/integration/registration.test.ts`: unicidad, consumo concurrente, expiración, propósito y fallo de correo con respuesta genérica.
-- [ ] T038 [US2] Implementar Email y Account en `apps/api/src/modules/users/domain/email.ts` y `account.ts`, dominio admitido por política inyectada y asignación pública solo STUDENT. Fuente: [data-model.md](data-model.md): `users_accounts.email`, `users_accounts.role`, `users_accounts.enabled`, `users_accounts.verified_at`, `users_accounts.auth_version`.
-- [ ] T039 [US2] Implementar AuthToken puro en `apps/api/src/modules/users/domain/auth-token.ts`, propósito/consumo/vigencia sin criptografía concreta. Fuente: [data-model.md](data-model.md): `users_auth_tokens.purpose`, `users_auth_tokens.created_at`, `users_auth_tokens.expires_at`, `users_auth_tokens.consumed_at`, `users_auth_tokens.invalidated_at`.
-- [ ] T040 [US2] Definir PasswordHasher, TokenSecrets, AccountRepository, AuthTokenRepository, AuthEmailOutbox y AbuseLimiter en `apps/api/src/modules/users/application/registration-ports.ts`, sin Web Crypto/Resend/Zod/Cloudflare.
-- [ ] T041 [US2] Implementar PBKDF2/pepper, tokens y hashes en `apps/api/src/modules/users/infrastructure/web-crypto-credentials.ts`, parámetros de R03/R04 y pruebas de vectores en `apps/api/tests/integration/crypto.test.ts`. Fuente: [data-model.md](data-model.md): `users_accounts.password_hash`, `users_accounts.password_salt`, `users_accounts.password_algorithm`, `users_accounts.password_iterations`, `users_accounts.password_pepper_version`, `users_auth_tokens.token_hash`.
-- [ ] T042 [US2] Implementar repositorio y emisión/consumo guardado en `apps/api/src/modules/users/infrastructure/d1-registration-repository.ts`, batch y respuestas genéricas; cero filas no permite efectos secundarios. Fuente: [data-model.md](data-model.md): `users_auth_consumptions.token_id`, `users_auth_consumptions.operation_id`, `users_auth_consumptions.purpose`, `users_auth_consumptions.consumed_at`, `users_profiles.user_id`.
-- [ ] T043 [US2] Implementar límites R04 en `apps/api/src/modules/users/infrastructure/d1-abuse-limiter.ts` y Vitest `apps/api/tests/integration/abuse-limits.test.ts`, con contadores atómicos y 429/Retry-After. Fuente: [data-model.md](data-model.md): `users_rate_limits.scope`, `users_rate_limits.key_hash`, `users_rate_limits.window_start`, `users_rate_limits.count`, `users_rate_limits.expires_at`.
-- [ ] T044 [US2] Implementar outbox cifrado de correo esencial en `apps/api/src/modules/notifications/infrastructure/d1-auth-email-outbox.ts` y `resend-email-sender.ts`, lease/idempotencia/reintentos y captura segura local; sin centro M07. Fuente: [data-model.md](data-model.md): `notifications_events.id`, `notifications_events.payload_json`, `notifications_email_tasks.status`, `notifications_email_tasks.attempts`, `notifications_email_tasks.lease_until`.
-- [ ] T045 [US2] Implementar RegisterStudent, VerifyEmail y ResendVerification en `apps/api/src/modules/users/application/registration-use-cases.ts`, coordinando puertos de cuenta/token/outbox/auditoría sin envío de correo dentro del batch.
-- [ ] T046 [US2] Montar register/verify-email/resend en `apps/api/src/modules/users/presentation/registration-routes.ts`, Zod/Origin en borde y respuestas genéricas; conectar scheduled del outbox en `apps/api/src/index.ts`.
-- [ ] T047 [US2] Crear `apps/web/src/features/auth/RegisterPage.tsx` y `VerifyEmailPage.tsx`, reenvío, retirar fragmento antes de requests y POST explícito; visitar un enlace por GET nunca consume token.
-- [ ] T048 [US2] Completar Vitest de límites de 24 h, reenvío, rollback/outbox en `apps/api/tests/integration/registration.test.ts`, UI en `apps/web/tests/registration.test.tsx` y recorrido `e2e/us2-registration.spec.ts`.
+- [X] T036 [P] [US2] Escribir Vitest en `apps/api/tests/domain/rules.test.ts` para normalización, dominio exacto/sufijos engañosos y política de pruebas inyectada, sin leer entorno en dominio.
+- [X] T037 [P] [US2] Escribir contrato/integración register/verify-email/resend en `apps/api/tests/integration/registration.test.ts`: unicidad, consumo concurrente, expiración, propósito y fallo de correo con respuesta genérica.
+- [X] T038 [US2] Implementar Email y el DTO de cuenta (reglas puras de registro/perfil y autorización en aplicación) en `apps/api/src/modules/users/domain/email.ts` y `apps/api/src/modules/users/application/ports.ts`, dominio admitido por política inyectada y asignación pública solo STUDENT. Fuente: [data-model.md](data-model.md): `users_accounts.email`, `users_accounts.role`, `users_accounts.enabled`, `users_accounts.verified_at`, `users_accounts.auth_version`.
+- [X] T039 [US2] Implementar AuthToken puro en `apps/api/src/modules/users/domain/auth-token.ts`, propósito/consumo/vigencia sin criptografía concreta. Fuente: [data-model.md](data-model.md): `users_auth_tokens.purpose`, `users_auth_tokens.created_at`, `users_auth_tokens.expires_at`, `users_auth_tokens.consumed_at`, `users_auth_tokens.invalidated_at`.
+- [X] T040 [US2] Definir PasswordHasher, TokenSecrets, AccountRepository, AuthTokenRepository, AuthEmailOutbox y AbuseLimiter en `apps/api/src/modules/users/application/ports.ts`, sin Web Crypto/Resend/Zod/Cloudflare.
+- [X] T041 [US2] Implementar PBKDF2/pepper, tokens y hashes en `apps/api/src/modules/users/infrastructure/web-crypto-security.ts`, parámetros de R03/R04 y pruebas de vectores en `apps/api/tests/integration/crypto.test.ts`. Fuente: [data-model.md](data-model.md): `users_accounts.password_hash`, `users_accounts.password_salt`, `users_accounts.password_algorithm`, `users_accounts.password_iterations`, `users_accounts.password_pepper_version`, `users_auth_tokens.token_hash`.
+- [X] T042 [US2] Implementar repositorio y emisión/consumo guardado en `apps/api/src/modules/users/infrastructure/d1-users-repository.ts`, batch y respuestas genéricas; cero filas no permite efectos secundarios. Fuente: [data-model.md](data-model.md): `users_auth_consumptions.token_id`, `users_auth_consumptions.operation_id`, `users_auth_consumptions.purpose`, `users_auth_consumptions.consumed_at`, `users_profiles.user_id`.
+- [X] T043 [US2] Implementar límites R04 en `apps/api/src/modules/users/infrastructure/d1-users-repository.ts` y Vitest `apps/api/tests/integration/security.test.ts`, con contadores atómicos y 429/Retry-After. Fuente: [data-model.md](data-model.md): `users_rate_limits.scope`, `users_rate_limits.key_hash`, `users_rate_limits.window_start`, `users_rate_limits.count`, `users_rate_limits.expires_at`.
+- [X] T044 [US2] Implementar outbox cifrado de correo esencial en `apps/api/src/modules/notifications/infrastructure/auth-email-outbox.ts` y `auth-email-outbox.ts`, lease/idempotencia/reintentos y captura segura local; sin centro M07. Fuente: [data-model.md](data-model.md): `notifications_events.id`, `notifications_events.payload_json`, `notifications_email_tasks.status`, `notifications_email_tasks.attempts`, `notifications_email_tasks.lease_until`.
+- [X] T045 [US2] Implementar RegisterStudent, VerifyEmail y ResendVerification en `apps/api/src/modules/users/application/users-service.ts`, coordinando puertos de cuenta/token/outbox/auditoría sin envío de correo dentro del batch.
+- [X] T046 [US2] Montar register/verify-email/resend en `apps/api/src/modules/users/presentation/routes.ts`, Zod/Origin en borde y respuestas genéricas; conectar scheduled del outbox en `apps/api/src/index.ts`.
+- [X] T047 [US2] Crear `apps/web/src/features/auth/RegisterPage.tsx` y `VerifyEmailPage.tsx`, reenvío, retirar fragmento antes de requests y POST explícito; visitar un enlace por GET nunca consume token.
+- [X] T048 [US2] Completar Vitest de límites de 24 h, reenvío, rollback/outbox en `apps/api/tests/integration/registration.test.ts`, UI en `apps/web/tests/registration.test.tsx` y recorrido `e2e/us2-registration.spec.ts`.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -247,24 +247,24 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T049 [P] [US3] Escribir Vitest de sesión con reloj/puertos en `apps/api/tests/domain/session.test.ts`, vigencia/revocación/authVersion sin JWT concreto en dominio.
-- [ ] T050 [P] [US3] Escribir contratos login/session/logout/forgot/reset en `apps/api/tests/contracts/auth-session.test.ts` y MFA en `apps/api/tests/integration/admin-mfa.test.ts`, propósito/reuso y sesiones antiguas.
-- [ ] T051 [US3] Implementar Session y AdminChallenge en `apps/api/src/modules/users/domain/session.ts` y `admin-challenge.ts`, métodos autenticados y estado actual sin SDK. Fuente: [data-model.md](data-model.md): `users_sessions.auth_version`, `users_sessions.created_at`, `users_sessions.expires_at`, `users_sessions.revoked_at`, `users_sessions.mfa_verified_at`, `users_mfa_challenges.expires_at`, `users_mfa_challenges.consumed_at`, `users_mfa_challenges.attempts`.
-- [ ] T052 [US3] Definir JwtCodec, SessionRepository y MfaPort en `apps/api/src/modules/users/application/session-ports.ts`, solo DTO/errores TS y sin duplicar puertos de registro.
-- [ ] T053 [US3] Implementar ES256 y kid en `apps/api/src/modules/users/infrastructure/jose-jwt-codec.ts`, validar firma/algoritmo/iss/aud/exp/sid/authVersion/amr, nunca autorizar por decode sin firma.
-- [ ] T054 [US3] Implementar sesiones primarias D1 en `apps/api/src/modules/users/infrastructure/d1-session-repository.ts`: crear, consultar cuenta vigente, revocar sid y todas las sesiones; cookie pertenece al borde HTTP. Fuente: [data-model.md](data-model.md): `users_sessions.id`, `users_sessions.user_id`, `users_sessions.auth_version`, `users_accounts.role`, `users_accounts.enabled`, `users_accounts.verified_at`.
-- [ ] T055 [US3] Implementar TOTP y desafíos en `apps/api/src/modules/users/infrastructure/web-crypto-mfa.ts` y `d1-mfa-repository.ts`, AES-GCM, intentos, consumo y rechazo del paso reutilizado. Fuente: [data-model.md](data-model.md): `users_mfa_credentials.encrypted_secret`, `users_mfa_credentials.key_version`, `users_mfa_credentials.last_accepted_step`, `users_mfa_challenges.challenge_hash`, `users_mfa_challenges.attempts`.
-- [ ] T056 [US3] Implementar Login y CompleteAdminMfa en `apps/api/src/modules/users/application/login-use-cases.ts`, error genérico de credenciales y sesión ADMIN solo tras OTP, con puertos puros.
-- [ ] T057 [US3] Implementar GetSession y Logout en `apps/api/src/modules/users/application/session-use-cases.ts`, revocación efectiva/idempotente del sid actual y resultado anónimo para sesión inexistente.
-- [ ] T058 [US3] Implementar RequestPasswordReset y ResetPassword en `apps/api/src/modules/users/application/password-reset-use-cases.ts`, cambio y revocación atómicos, consumo único incluso en carrera. Fuente: [data-model.md](data-model.md): `users_auth_tokens.purpose`, `users_auth_tokens.expires_at`, `users_auth_consumptions.token_id`, `users_accounts.auth_version`, `users_sessions.revoked_at`.
-- [ ] T059 [US3] Montar login/mfa/session/logout en `apps/api/src/modules/users/presentation/session-routes.ts`, cookie HttpOnly y CSRF/no-store, sin JWT en JSON.
-- [ ] T060 [US3] Montar forgot/reset en `apps/api/src/modules/users/presentation/password-reset-routes.ts`, respuestas genéricas y control de abuso; ningún secreto en URL de API.
-- [ ] T061 [US3] Conectar validación de identidad/actor en `apps/api/src/modules/users/presentation/auth-middleware.ts` y `apps/api/src/composition.ts`, con estado D1 actual y CSRF; propiedad se valida en casos de uso, no actorId del cuerpo.
-- [ ] T062 [US3] Crear provisión local controlada `apps/api/scripts/provision-admin.ts` y `apps/api/scripts/README.md`, entrada de secretos sin log y enrolamiento TOTP; sin endpoint público ni contraseña seed.
-- [ ] T063 [US3] Implementar `apps/web/src/app/session.tsx`: rehidratación/loading, CSRF en memoria, cookie solo navegador y returnTo interno; logout confirma revocación antes de informar éxito, fallos permiten reintentar.
-- [ ] T064 [US3] Crear `apps/web/src/features/auth/LoginPage.tsx` con challenge TOTP y mensajes del contrato, sin persistir JWT/contraseña en storage.
-- [ ] T065 [US3] Crear `apps/web/src/features/auth/RecoverPasswordPage.tsx` y `ResetPasswordPage.tsx`, fragmento eliminado, errores de vigencia y éxito sin consumir por GET.
-- [ ] T066 [US3] Completar Vitest en `apps/api/tests/integration/auth-session.test.ts`: recuperación concurrente, revocación real, spoof de rol, Origin/CSRF, caducidad y MFA; UI `apps/web/tests/session.test.tsx` y `e2e/us3-access.spec.ts`.
+- [X] T049 [P] [US3] Escribir Vitest de sesión con reloj/puertos en `apps/api/tests/domain/profile-session.test.ts`, vigencia/revocación/authVersion sin JWT concreto en dominio.
+- [X] T050 [P] [US3] Escribir contratos login/session/logout/forgot/reset en `apps/api/tests/integration/auth-session.test.ts` y MFA en `apps/api/tests/integration/auth-session.test.ts`, propósito/reuso y sesiones antiguas.
+- [X] T051 [US3] Implementar Session y el DTO de desafío administrativo en `apps/api/src/modules/users/domain/session.ts` y `apps/api/src/modules/users/application/ports.ts`, métodos autenticados y estado actual sin SDK. Fuente: [data-model.md](data-model.md): `users_sessions.auth_version`, `users_sessions.created_at`, `users_sessions.expires_at`, `users_sessions.revoked_at`, `users_sessions.mfa_verified_at`, `users_mfa_challenges.expires_at`, `users_mfa_challenges.consumed_at`, `users_mfa_challenges.attempts`.
+- [X] T052 [US3] Definir JwtCodec, SessionRepository y MfaPort en `apps/api/src/modules/users/application/ports.ts`, solo DTO/errores TS y sin duplicar puertos de registro.
+- [X] T053 [US3] Implementar ES256 y kid en `apps/api/src/modules/users/infrastructure/web-crypto-security.ts`, validar firma/algoritmo/iss/aud/exp/sid/authVersion/amr, nunca autorizar por decode sin firma.
+- [X] T054 [US3] Implementar sesiones primarias D1 en `apps/api/src/modules/users/infrastructure/d1-users-repository.ts`: crear, consultar cuenta vigente, revocar sid y todas las sesiones; cookie pertenece al borde HTTP. Fuente: [data-model.md](data-model.md): `users_sessions.id`, `users_sessions.user_id`, `users_sessions.auth_version`, `users_accounts.role`, `users_accounts.enabled`, `users_accounts.verified_at`.
+- [X] T055 [US3] Implementar TOTP y desafíos en `apps/api/src/modules/users/infrastructure/web-crypto-security.ts` y `d1-users-repository.ts`, AES-GCM, intentos, consumo y rechazo del paso reutilizado. Fuente: [data-model.md](data-model.md): `users_mfa_credentials.encrypted_secret`, `users_mfa_credentials.key_version`, `users_mfa_credentials.last_accepted_step`, `users_mfa_challenges.challenge_hash`, `users_mfa_challenges.attempts`.
+- [X] T056 [US3] Implementar Login y CompleteAdminMfa en `apps/api/src/modules/users/application/users-service.ts`, error genérico de credenciales y sesión ADMIN solo tras OTP, con puertos puros.
+- [X] T057 [US3] Implementar GetSession y Logout en `apps/api/src/modules/users/application/users-service.ts`, revocación efectiva/idempotente del sid actual y resultado anónimo para sesión inexistente.
+- [X] T058 [US3] Implementar RequestPasswordReset y ResetPassword en `apps/api/src/modules/users/application/users-service.ts`, cambio y revocación atómicos, consumo único incluso en carrera. Fuente: [data-model.md](data-model.md): `users_auth_tokens.purpose`, `users_auth_tokens.expires_at`, `users_auth_consumptions.token_id`, `users_accounts.auth_version`, `users_sessions.revoked_at`.
+- [X] T059 [US3] Montar login/mfa/session/logout en `apps/api/src/modules/users/presentation/routes.ts`, cookie HttpOnly y CSRF/no-store, sin JWT en JSON.
+- [X] T060 [US3] Montar forgot/reset en `apps/api/src/modules/users/presentation/routes.ts`, respuestas genéricas y control de abuso; ningún secreto en URL de API.
+- [X] T061 [US3] Conectar validación de identidad/actor en `apps/api/src/modules/users/presentation/routes.ts` y `apps/api/src/composition.ts`, con estado D1 actual y CSRF; propiedad se valida en casos de uso, no actorId del cuerpo.
+- [X] T062 [US3] Crear provisión local controlada `apps/api/scripts/provision-admin.ts` y `apps/api/scripts/README.md`, entrada de secretos sin log y enrolamiento TOTP; sin endpoint público ni contraseña seed.
+- [X] T063 [US3] Implementar `apps/web/src/app/session.tsx`: rehidratación/loading, CSRF en memoria, cookie solo navegador y returnTo interno; logout confirma revocación antes de informar éxito, fallos permiten reintentar.
+- [X] T064 [US3] Crear `apps/web/src/features/auth/LoginPage.tsx` con challenge TOTP y mensajes del contrato, sin persistir JWT/contraseña en storage.
+- [X] T065 [US3] Crear `apps/web/src/features/auth/RecoverPasswordPage.tsx` y `ResetPasswordPage.tsx`, fragmento eliminado, errores de vigencia y éxito sin consumir por GET.
+- [X] T066 [US3] Completar Vitest en `apps/api/tests/integration/auth-session.test.ts`: recuperación concurrente, revocación real, spoof de rol, Origin/CSRF, caducidad y MFA; UI `apps/web/tests/session.test.tsx` y `e2e/us3-access.spec.ts`.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -278,18 +278,18 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T067 [P] [US4] Escribir Vitest de perfil en `apps/api/tests/domain/profile.test.ts`, campos editables/escuela/propiedad y actualización por versión, sin SDK ni HTTP en dominio.
-- [ ] T068 [P] [US4] Escribir integración GET/PATCH /me y medios en `apps/api/tests/integration/profile.test.ts`, escuelas, CAS, actor ajeno y efecto sobre revisión de catálogo.
-- [ ] T069 [US4] Implementar `apps/api/src/modules/users/domain/profile.ts`, campos editables limitados y control por versión sin permitir correo/rol/habilitación. Fuente: [data-model.md](data-model.md): `users_profiles.display_name`, `users_profiles.school_id`, `users_profiles.description`, `users_profiles.photo_id`, `users_profiles.version`.
-- [ ] T070 [US4] Definir ImageInspector, ObjectStorage y MediaRepository en `apps/api/src/platform/application/media-ports.ts`, reglas puras reutilizables en `apps/api/src/platform/domain/image-policy.ts`, sin importar infraestructura desde users/catalog. Fuente: [data-model.md](data-model.md): `media_objects.context`, `media_objects.content_type`, `media_objects.size_bytes`, `media_objects.owner_id`, `media_objects.state`, `media_objects.claimed_entity_id`.
-- [ ] T071 [US4] Implementar inspector acotado y adaptador R2 en `apps/api/src/platform/media/r2-image-storage.ts`, contenido real/tamaño/MIME, carga individual y ninguna clave pública; pruebas en `apps/api/tests/integration/image-inspector.test.ts`.
-- [ ] T072 [US4] Implementar `apps/api/src/platform/media/d1-media-repository.ts`, metadatos/vínculo/abandono y autorización; sin transacción R2+D1 ficticia ni borrado físico automático. Fuente: [data-model.md](data-model.md): `media_objects.object_key`, `media_objects.state`, `media_objects.claimed_entity_id`, `media_objects.claimed_at`, `media_objects.abandoned_at`, `users_profiles.photo_id`, `catalog_listing_images.media_id`.
-- [ ] T073 [US4] Implementar `apps/api/src/modules/users/infrastructure/d1-profile-repository.ts`, batch guardado de perfil/foto, historial/auditoría y revisión; un conflicto revierte todos los efectos. Fuente: [data-model.md](data-model.md): `users_profiles.version`, `administration_mutation_guards.operation_id`, `administration_mutation_guards.entity_type`, `administration_mutation_guards.expected_version`, `administration_mutation_guards.actor_id`.
-- [ ] T074 [US4] Implementar GetOwnProfile y UpdateOwnProfile en `apps/api/src/modules/users/application/profile-use-cases.ts`, escuela/propiedad mediante puertos y ninguna dependencia a repositorio ajeno.
-- [ ] T075 [US4] Implementar UploadOwnImage/PreviewOwnImage/AbandonStagedImage/GetPublicImage en `apps/api/src/platform/application/media-use-cases.ts`, contexto explícito, vínculo público vigente y exclusión PAYMENT/INCIDENT.
-- [ ] T076 [US4] Montar GET/PATCH /me en `apps/api/src/modules/users/presentation/profile-routes.ts` y rutas privadas /me/media en `apps/api/src/platform/http/media-routes.ts`, reutilizando GET /media de US1 sin duplicar handlers, Hono/Zod/no-store/nosniff y autorización antes de R2.get.
-- [ ] T077 [US4] Crear `apps/web/src/features/profile/ProfilePage.tsx`, directorio, añadir/reemplazar/quitar foto, progreso, guardar versión/IDs y conservar borrador ante 409 sin sobrescribir.
-- [ ] T078 [US4] Completar casos límite y fallos R2/D1 en `apps/api/tests/integration/profile.test.ts`, UI `apps/web/tests/profile.test.tsx` y recorrido `e2e/us4-profile.spec.ts`; ninguna fuga STAGED/ABANDONED ni medio ajeno.
+- [X] T067 [P] [US4] Escribir Vitest de perfil en `apps/api/tests/domain/profile-session.test.ts`, campos editables/escuela/propiedad y actualización por versión, sin SDK ni HTTP en dominio.
+- [X] T068 [P] [US4] Escribir integración GET/PATCH /me y medios en `apps/api/tests/integration/profile.test.ts`, escuelas, CAS, actor ajeno y efecto sobre revisión de catálogo.
+- [X] T069 [US4] Implementar `apps/api/src/modules/users/domain/profile.ts`, campos editables limitados y control por versión sin permitir correo/rol/habilitación. Fuente: [data-model.md](data-model.md): `users_profiles.display_name`, `users_profiles.school_id`, `users_profiles.description`, `users_profiles.photo_id`, `users_profiles.version`.
+- [X] T070 [US4] Definir ImageInspector, ObjectStorage y MediaRepository en `apps/api/src/platform/application/media-ports.ts`, reglas puras reutilizables en `apps/api/src/platform/domain/image-policy.ts`, sin importar infraestructura desde users/catalog. Fuente: [data-model.md](data-model.md): `media_objects.context`, `media_objects.content_type`, `media_objects.size_bytes`, `media_objects.owner_id`, `media_objects.state`, `media_objects.claimed_entity_id`.
+- [X] T071 [US4] Implementar inspector acotado y adaptador R2 en `apps/api/src/platform/media/r2-image-storage.ts`, contenido real/tamaño/MIME, carga individual y ninguna clave pública; pruebas en `apps/api/tests/integration/image-inspector.test.ts`.
+- [X] T072 [US4] Implementar `apps/api/src/platform/media/d1-media-repository.ts`, metadatos/vínculo/abandono y autorización; sin transacción R2+D1 ficticia ni borrado físico automático. Fuente: [data-model.md](data-model.md): `media_objects.object_key`, `media_objects.state`, `media_objects.claimed_entity_id`, `media_objects.claimed_at`, `media_objects.abandoned_at`, `users_profiles.photo_id`, `catalog_listing_images.media_id`.
+- [X] T073 [US4] Implementar `apps/api/src/modules/users/infrastructure/d1-users-repository.ts`, batch guardado de perfil/foto, historial/auditoría y revisión; un conflicto revierte todos los efectos. Fuente: [data-model.md](data-model.md): `users_profiles.version`, `administration_mutation_guards.operation_id`, `administration_mutation_guards.entity_type`, `administration_mutation_guards.expected_version`, `administration_mutation_guards.actor_id`.
+- [X] T074 [US4] Implementar GetOwnProfile y UpdateOwnProfile en `apps/api/src/modules/users/application/users-service.ts`, escuela/propiedad mediante puertos y ninguna dependencia a repositorio ajeno.
+- [X] T075 [US4] Implementar UploadOwnImage/PreviewOwnImage/AbandonStagedImage/GetPublicImage en `apps/api/src/platform/application/media-use-cases.ts`, contexto explícito, vínculo público vigente y exclusión PAYMENT/INCIDENT.
+- [X] T076 [US4] Montar GET/PATCH /me en `apps/api/src/modules/users/presentation/routes.ts` y rutas privadas /me/media en `apps/api/src/platform/http/media-routes.ts`, reutilizando GET /media de US1 sin duplicar handlers, Hono/Zod/no-store/nosniff y autorización antes de R2.get.
+- [X] T077 [US4] Crear `apps/web/src/features/profile/ProfilePage.tsx`, directorio, añadir/reemplazar/quitar foto, progreso, guardar versión/IDs y conservar borrador ante 409 sin sobrescribir.
+- [X] T078 [US4] Completar casos límite y fallos R2/D1 en `apps/api/tests/integration/profile.test.ts`, UI `apps/web/tests/profile.test.tsx` y recorrido `e2e/us4-profile.spec.ts`; ninguna fuga STAGED/ABANDONED ni medio ajeno.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -303,20 +303,20 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T079 [P] [US5] Escribir Vitest en `apps/api/tests/domain/product.test.ts`, campos canónicos, identidad, imágenes y transiciones; ninguna prueba de persistencia sustituye reglas de dominio.
-- [ ] T080 [P] [US5] Escribir contratos /me/listings y status en `apps/api/tests/contracts/own-listings.test.ts` e integración de rol/propiedad/versión/restricción en `apps/api/tests/integration/product-listings.test.ts`.
-- [ ] T081 [US5] Implementar Listing/Product y estados en `apps/api/src/modules/catalog/domain/listing.ts` y `product.ts`, sin Hono/Zod/SQL. Fuente: [data-model.md](data-model.md): `catalog_listings.owner_id`, `catalog_listings.type`, `catalog_listings.category_id`, `catalog_listings.title`, `catalog_listings.description`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.currency`, `catalog_listings.condition`, `catalog_listings.status`, `catalog_listings.restricted`, `catalog_listings.version`, `catalog_listing_images.position`, `catalog_listing_images.media_id`.
-- [ ] T082 [US5] Definir ListingRepository de escritura, EligibilityReader, medios y UnitOfWork en `apps/api/src/modules/catalog/application/mutation-ports.ts`, reusando contratos puros y sin DTO Zod en aplicación.
-- [ ] T083 [US5] Implementar `apps/api/src/modules/catalog/infrastructure/d1-listing-mutations.ts`, guarda CAS, reclamación por entidad, historial y activación atómica; no confiar en UPDATE cero-filas. Fuente: [data-model.md](data-model.md): `administration_mutation_guards.entity_id`, `administration_mutation_guards.expected_version`, `catalog_listings.version`, `catalog_listing_history.listing_id`, `catalog_listing_history.version`, `catalog_listing_history.actor_id`, `catalog_listing_history.snapshot_json`, `catalog_listing_images.position`, `media_objects.claimed_entity_id`.
-- [ ] T084 [US5] Implementar PublishProduct en `apps/api/src/modules/catalog/application/publish-product.ts`, elegibilidad/categoría/imágenes propias y activación después de vínculos válidos; no inferir venta/pago.
-- [ ] T085 [US5] Implementar ListOwnListings/GetOwnListing en `apps/api/src/modules/catalog/application/own-listing-queries.ts` y `infrastructure/d1-own-listing-query.ts`, PrivateListing con todos sus estados y ID ajeno como no encontrado.
-- [ ] T086 [US5] Implementar UpdateOwnListing en `apps/api/src/modules/catalog/application/update-listing.ts`, reemplazo editable por variante, orden de imágenes, histórico y versión esperada sin cambiar identidad.
-- [ ] T087 [US5] Implementar ChangeListingStatus en `apps/api/src/modules/catalog/application/change-listing-status.ts`, no-op con versión vigente, revalidación al reactivar y restricción administrativa independiente.
-- [ ] T088 [US5] Montar Hono/Zod en `apps/api/src/modules/catalog/presentation/own-routes.ts`, gestión propia con sesión/CSRF, errores 409 y DTO privado no-store; integrar `apps/api/src/composition.ts`.
-- [ ] T089 [US5] Verificar invalidación de todas las mutaciones sobre `apps/api/src/modules/catalog/infrastructure/d1-listing-mutations.ts` en `apps/api/tests/integration/publication-invalidation.test.ts`: crear/editar/pausar/reactivar/vender, rollback y put tardío no devuelven revisión inválida.
-- [ ] T090 [US5] Crear `apps/web/src/features/my-listings/MyListingsPage.tsx`, paginación propia y acciones según estado con confirmación y errores; ninguna gestión de publicación ajena.
-- [ ] T091 [US5] Crear `apps/web/src/features/my-listings/ProductForm.tsx`, `NewListingPage.tsx` y `EditListingPage.tsx`, uploads separados, orden/cupos, conversión exacta de precio y control CAS.
-- [ ] T092 [US5] Completar Vitest en `apps/api/tests/integration/product-listings.test.ts`, UI `apps/web/tests/my-listings.test.tsx` y `e2e/us5-products.spec.ts`, incluidos oferta retirada y catálogo invalidado.
+- [X] T079 [P] [US5] Escribir Vitest en `apps/api/tests/domain/rules.test.ts`, campos canónicos, identidad, imágenes y transiciones; ninguna prueba de persistencia sustituye reglas de dominio.
+- [X] T080 [P] [US5] Escribir contratos /me/listings y status en `apps/api/tests/contracts/coverage.test.ts` e integración de rol/propiedad/versión/restricción en `apps/api/tests/integration/listings.test.ts`.
+- [X] T081 [US5] Implementar Listing/Product y estados en `apps/api/src/modules/catalog/domain/listing.ts` y `listing.ts`, sin Hono/Zod/SQL. Fuente: [data-model.md](data-model.md): `catalog_listings.owner_id`, `catalog_listings.type`, `catalog_listings.category_id`, `catalog_listings.title`, `catalog_listings.description`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.currency`, `catalog_listings.condition`, `catalog_listings.status`, `catalog_listings.restricted`, `catalog_listings.version`, `catalog_listing_images.position`, `catalog_listing_images.media_id`.
+- [X] T082 [US5] Definir ListingRepository de escritura, EligibilityReader, medios y UnitOfWork en `apps/api/src/modules/catalog/application/ports.ts`, reusando contratos puros y sin DTO Zod en aplicación.
+- [X] T083 [US5] Implementar `apps/api/src/modules/catalog/infrastructure/d1-catalog-repository.ts`, guarda CAS, reclamación por entidad, historial y activación atómica; no confiar en UPDATE cero-filas. Fuente: [data-model.md](data-model.md): `administration_mutation_guards.entity_id`, `administration_mutation_guards.expected_version`, `catalog_listings.version`, `catalog_listing_history.listing_id`, `catalog_listing_history.version`, `catalog_listing_history.actor_id`, `catalog_listing_history.snapshot_json`, `catalog_listing_images.position`, `media_objects.claimed_entity_id`.
+- [X] T084 [US5] Implementar PublishProduct en `apps/api/src/modules/catalog/application/catalog-service.ts`, elegibilidad/categoría/imágenes propias y activación después de vínculos válidos; no inferir venta/pago.
+- [X] T085 [US5] Implementar ListOwnListings/GetOwnListing en `apps/api/src/modules/catalog/application/catalog-service.ts` y `infrastructure/d1-catalog-repository.ts`, PrivateListing con todos sus estados y ID ajeno como no encontrado.
+- [X] T086 [US5] Implementar UpdateOwnListing en `apps/api/src/modules/catalog/application/catalog-service.ts`, reemplazo editable por variante, orden de imágenes, histórico y versión esperada sin cambiar identidad.
+- [X] T087 [US5] Implementar ChangeListingStatus en `apps/api/src/modules/catalog/application/catalog-service.ts`, no-op con versión vigente, revalidación al reactivar y restricción administrativa independiente.
+- [X] T088 [US5] Montar Hono/Zod en `apps/api/src/modules/catalog/presentation/routes.ts`, gestión propia con sesión/CSRF, errores 409 y DTO privado no-store; integrar `apps/api/src/composition.ts`.
+- [X] T089 [US5] Verificar invalidación de todas las mutaciones sobre `apps/api/src/modules/catalog/infrastructure/d1-catalog-repository.ts` en `apps/api/tests/integration/catalog-cache.test.ts`: crear/editar/pausar/reactivar/vender, rollback y put tardío no devuelven revisión inválida.
+- [X] T090 [US5] Crear `apps/web/src/features/my-listings/MyListingsPage.tsx`, paginación propia y acciones según estado con confirmación y errores; ninguna gestión de publicación ajena.
+- [X] T091 [US5] Crear `apps/web/src/features/my-listings/ProductForm.tsx`, `NewListingPage.tsx` y `EditListingPage.tsx`, uploads separados, orden/cupos, conversión exacta de precio y control CAS.
+- [X] T092 [US5] Completar Vitest en `apps/api/tests/integration/listings.test.ts`, UI `apps/web/tests/my-listings.test.tsx` y `e2e/us5-products.spec.ts`, incluidos oferta retirada y catálogo invalidado.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -330,13 +330,13 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y UI.
 
-- [ ] T093 [P] [US6] Escribir Vitest de Service en `apps/api/tests/domain/service.test.ts`, tarifa exclusiva, categoría/clase/modalidad, no vendido y cotización excluida de filtros numéricos.
-- [ ] T094 [P] [US6] Escribir integración en `apps/api/tests/integration/service-listings.test.ts`, variantes/gestión/DTO y ausencia de horarios/reservas/acuerdos/pagos al publicar tutoría.
-- [ ] T095 [US6] Implementar Service/Pricing en `apps/api/src/modules/catalog/domain/service.ts` y `pricing.ts`, invariantes puras sin duplicar reglas Listing. Fuente: [data-model.md](data-model.md): `catalog_listings.type`, `catalog_listings.service_kind`, `catalog_listings.modality`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.condition`, `catalog_categories.listing_type`.
-- [ ] T096 [US6] Implementar PublishService en `apps/api/src/modules/catalog/application/publish-service.ts`, categoría/clase e imagen opcional mediante puertos; update/status usan invariantes de variante, sin SQL en presentation.
-- [ ] T097 [US6] Conectar SERVICE en `apps/api/src/modules/catalog/presentation/own-routes.ts` y `infrastructure/d1-listing-mutations.ts`, tipo inmutable y revisión al editar modalidad/cotización.
-- [ ] T098 [US6] Crear `apps/web/src/features/my-listings/ServiceForm.tsx` y conectarlo a `NewListingPage.tsx`/`EditListingPage.tsx`, modalidad y tarifa exclusiva, “Por cotización” sin precio cero ni reservas.
-- [ ] T099 [US6] Completar Vitest en `apps/api/tests/integration/service-listings.test.ts`, UI `apps/web/tests/service-form.test.tsx` y `e2e/us6-services.spec.ts`, filtros precio/modalidad sobre productos y servicios.
+- [X] T093 [P] [US6] Escribir Vitest de Service en `apps/api/tests/domain/rules.test.ts`, tarifa exclusiva, categoría/clase/modalidad, no vendido y cotización excluida de filtros numéricos.
+- [X] T094 [P] [US6] Escribir integración en `apps/api/tests/integration/listings.test.ts`, variantes/gestión/DTO y ausencia de horarios/reservas/acuerdos/pagos al publicar tutoría.
+- [X] T095 [US6] Implementar Service/Pricing en `apps/api/src/modules/catalog/domain/listing.ts` y `listing.ts`, invariantes puras sin duplicar reglas Listing. Fuente: [data-model.md](data-model.md): `catalog_listings.type`, `catalog_listings.service_kind`, `catalog_listings.modality`, `catalog_listings.price_kind`, `catalog_listings.price_cents`, `catalog_listings.condition`, `catalog_categories.listing_type`.
+- [X] T096 [US6] Implementar PublishService en `apps/api/src/modules/catalog/application/catalog-service.ts`, categoría/clase e imagen opcional mediante puertos; update/status usan invariantes de variante, sin SQL en presentation.
+- [X] T097 [US6] Conectar SERVICE en `apps/api/src/modules/catalog/presentation/routes.ts` y `infrastructure/d1-catalog-repository.ts`, tipo inmutable y revisión al editar modalidad/cotización.
+- [X] T098 [US6] Crear `apps/web/src/features/my-listings/ServiceForm.tsx` y conectarlo a `NewListingPage.tsx`/`EditListingPage.tsx`, modalidad y tarifa exclusiva, “Por cotización” sin precio cero ni reservas.
+- [X] T099 [US6] Completar Vitest en `apps/api/tests/integration/listings.test.ts`, UI `apps/web/tests/service-form.test.tsx` y `e2e/us6-services.spec.ts`, filtros precio/modalidad sobre productos y servicios.
 
 **Checkpoint**: Demostrar la prueba independiente; suites aplicables verdes y typecheck de todos los proyectos afectados sin errores.
 
@@ -344,14 +344,14 @@ Primero pruebas de comportamiento/contrato; luego núcleo, adaptadores, rutas y 
 
 **Purpose**: Cerrar criterios del curso y evidencia sin despliegue automático ni metas no medidas.
 
-- [ ] T100 Revalidar operaciones de `specs/001-usuarios-catalogo/contracts/openapi.json` y comprobar rutas montadas con `apps/api/tests/contracts/coverage.test.ts`, incluido /catalog/alias, sin endpoints RF-14+ ni campos privados públicos.
-- [ ] T101 Completar `apps/api/tests/integration/cache-privacy.test.ts`: Cache API solo /catalog, ninguna respuesta privada/error/media/Set-Cookie; revisión por cambios de perfil/restricción y primario entre centros simulados.
-- [ ] T102 Ejecutar `apps/api/tests/architecture/layers.test.ts` y `apps/api/tests/integration/security.test.ts`, roles, secretos en logs, CSRF/token/MFA, SQL parametrizado y fallos de dependencias; corregir cualquier incumplimiento.
+- [X] T100 Revalidar operaciones de `specs/001-usuarios-catalogo/contracts/openapi.json` y comprobar rutas montadas con `apps/api/tests/contracts/coverage.test.ts`, incluido /catalog/alias, sin endpoints RF-14+ ni campos privados públicos.
+- [X] T101 Completar `apps/api/tests/integration/catalog-cache.test.ts`: Cache API solo /catalog, ninguna respuesta privada/error/media/Set-Cookie; revisión por cambios de perfil/restricción y primario entre centros simulados.
+- [X] T102 Ejecutar `apps/api/tests/architecture/layers.test.ts` y `apps/api/tests/integration/security.test.ts`, roles, secretos en logs, CSRF/token/MFA, SQL parametrizado y fallos de dependencias; corregir cualquier incumplimiento.
 - [ ] T103 Verificar UI móvil/teclado, estados y recorridos de `e2e/`; registrar evaluación real SC-006/SC-007 con participantes en `specs/001-usuarios-catalogo/validation.md`, sin sustituirla por resultados inventados.
-- [ ] T104 Actualizar `README.md`, `specs/001-usuarios-catalogo/quickstart.md` y `validation.md` con setup, Wrangler TOML, migraciones/correo de prueba/comandos y trazabilidad RF-01–13/SC-001–007; distinguir evidencia local de condiciones de producción.
-- [ ] T105 Ejecutar `npm exec --workspace apps/api -- tsc --noEmit`, `npm exec --workspace apps/web -- tsc --noEmit -p tsconfig.app.json`, `npm exec --workspace apps/web -- tsc --noEmit -p tsconfig.node.json` y `npm exec --workspace packages/contracts -- tsc --noEmit`; registrar cero errores, comandos/alcance en `specs/001-usuarios-catalogo/validation.md`.
-- [ ] T106 Ejecutar Vitest no interactivo verde en API/web con `npm run test:unit`, `npm run test:integration` y `npm run test:contracts`, scripts de `package.json`; registrar resultados reales en `specs/001-usuarios-catalogo/validation.md`, sin omitir fallos ni usar passWithNoTests.
-- [ ] T107 Ejecutar `npm run build` y `npm run test:e2e` según `playwright.config.ts`; registrar resultados/bloqueos en `specs/001-usuarios-catalogo/validation.md`, sin cerrar el slice si faltan comprobaciones requeridas ni desplegar por defecto.
+- [X] T104 Actualizar `README.md`, `specs/001-usuarios-catalogo/quickstart.md` y `validation.md` con setup, Wrangler TOML, migraciones/correo de prueba/comandos y trazabilidad RF-01–13/SC-001–007; distinguir evidencia local de condiciones de producción.
+- [X] T105 Ejecutar `npm exec --workspace apps/api -- tsc --noEmit`, `npm exec --workspace apps/web -- tsc --noEmit -p tsconfig.app.json`, `npm exec --workspace apps/web -- tsc --noEmit -p tsconfig.node.json` y `npm exec --workspace packages/contracts -- tsc --noEmit`; registrar cero errores, comandos/alcance en `specs/001-usuarios-catalogo/validation.md`.
+- [X] T106 Ejecutar Vitest no interactivo verde en API/web con `npm run test:unit`, `npm run test:integration` y `npm run test:contracts`, scripts de `package.json`; registrar resultados reales en `specs/001-usuarios-catalogo/validation.md`, sin omitir fallos ni usar passWithNoTests.
+- [X] T107 Ejecutar `npm run build` y `npm run test:e2e` según `playwright.config.ts`; registrar resultados/bloqueos en `specs/001-usuarios-catalogo/validation.md`, sin cerrar el slice si faltan comprobaciones requeridas ni desplegar por defecto.
 
 ## Dependencies & Execution Order
 
@@ -408,7 +408,7 @@ No ejecutar US4/US5/US6 sin sus dependencias reales ni paralelizar archivos comp
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T022: Escribir Vitest en `apps/api/tests/domain/catalog-search.test.ts`: normalización, literalidad, intersección, límites y cotización excluida de rangos sin convertirla en cero; reputación ausente no satisface mínimo.
+T022: Escribir Vitest en `apps/api/tests/domain/rules.test.ts`: normalización, literalidad, intersección, límites y cotización excluida de rangos sin convertirla en cero; reputación ausente no satisface mínimo.
 T023: Escribir contratos GET /catalog, /listings, /listings/:id, /users/:id y directorios en `apps/api/tests/contracts/public-catalog.test.ts`, sin email completo, datos financieros ni referencias privadas.
 T024: Escribir integración en `apps/api/tests/integration/catalog-cache.test.ts`: MISS/HIT por query normalizada, revisión cambiada, rollback, dos cachés de centros simulados, put tardío, cookies, errores y exclusión de rutas privadas.
 ```
@@ -420,7 +420,7 @@ Consolidar las pruebas antes de las tareas de implementación siguientes de esa 
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T036: Escribir Vitest en `apps/api/tests/domain/institutional-email.test.ts` para normalización, dominio exacto/sufijos engañosos y política de pruebas inyectada, sin leer entorno en dominio.
+T036: Escribir Vitest en `apps/api/tests/domain/rules.test.ts` para normalización, dominio exacto/sufijos engañosos y política de pruebas inyectada, sin leer entorno en dominio.
 T037: Escribir contrato/integración register/verify-email/resend en `apps/api/tests/integration/registration.test.ts`: unicidad, consumo concurrente, expiración, propósito y fallo de correo con respuesta genérica.
 ```
 
@@ -431,8 +431,8 @@ Consolidar las pruebas antes de las tareas de implementación siguientes de esa 
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T049: Escribir Vitest de sesión con reloj/puertos en `apps/api/tests/domain/session.test.ts`, vigencia/revocación/authVersion sin JWT concreto en dominio.
-T050: Escribir contratos login/session/logout/forgot/reset en `apps/api/tests/contracts/auth-session.test.ts` y MFA en `apps/api/tests/integration/admin-mfa.test.ts`, propósito/reuso y sesiones antiguas.
+T049: Escribir Vitest de sesión con reloj/puertos en `apps/api/tests/domain/profile-session.test.ts`, vigencia/revocación/authVersion sin JWT concreto en dominio.
+T050: Escribir contratos login/session/logout/forgot/reset en `apps/api/tests/integration/auth-session.test.ts` y MFA en `apps/api/tests/integration/auth-session.test.ts`, propósito/reuso y sesiones antiguas.
 ```
 
 Consolidar las pruebas antes de las tareas de implementación siguientes de esa historia.
@@ -442,7 +442,7 @@ Consolidar las pruebas antes de las tareas de implementación siguientes de esa 
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T067: Escribir Vitest de perfil en `apps/api/tests/domain/profile.test.ts`, campos editables/escuela/propiedad y actualización por versión, sin SDK ni HTTP en dominio.
+T067: Escribir Vitest de perfil en `apps/api/tests/domain/profile-session.test.ts`, campos editables/escuela/propiedad y actualización por versión, sin SDK ni HTTP en dominio.
 T068: Escribir integración GET/PATCH /me y medios en `apps/api/tests/integration/profile.test.ts`, escuelas, CAS, actor ajeno y efecto sobre revisión de catálogo.
 ```
 
@@ -453,8 +453,8 @@ Consolidar las pruebas antes de las tareas de implementación siguientes de esa 
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T079: Escribir Vitest en `apps/api/tests/domain/product.test.ts`, campos canónicos, identidad, imágenes y transiciones; ninguna prueba de persistencia sustituye reglas de dominio.
-T080: Escribir contratos /me/listings y status en `apps/api/tests/contracts/own-listings.test.ts` e integración de rol/propiedad/versión/restricción en `apps/api/tests/integration/product-listings.test.ts`.
+T079: Escribir Vitest en `apps/api/tests/domain/rules.test.ts`, campos canónicos, identidad, imágenes y transiciones; ninguna prueba de persistencia sustituye reglas de dominio.
+T080: Escribir contratos /me/listings y status en `apps/api/tests/contracts/coverage.test.ts` e integración de rol/propiedad/versión/restricción en `apps/api/tests/integration/listings.test.ts`.
 ```
 
 Consolidar las pruebas antes de las tareas de implementación siguientes de esa historia.
@@ -464,8 +464,8 @@ Consolidar las pruebas antes de las tareas de implementación siguientes de esa 
 Después de cerrar base y dependencias de la historia:
 
 ```text
-T093: Escribir Vitest de Service en `apps/api/tests/domain/service.test.ts`, tarifa exclusiva, categoría/clase/modalidad, no vendido y cotización excluida de filtros numéricos.
-T094: Escribir integración en `apps/api/tests/integration/service-listings.test.ts`, variantes/gestión/DTO y ausencia de horarios/reservas/acuerdos/pagos al publicar tutoría.
+T093: Escribir Vitest de Service en `apps/api/tests/domain/rules.test.ts`, tarifa exclusiva, categoría/clase/modalidad, no vendido y cotización excluida de filtros numéricos.
+T094: Escribir integración en `apps/api/tests/integration/listings.test.ts`, variantes/gestión/DTO y ausencia de horarios/reservas/acuerdos/pagos al publicar tutoría.
 ```
 
 Consolidar las pruebas antes de las tareas de implementación siguientes de esa historia.
@@ -492,7 +492,7 @@ Mantener seriales los cambios posteriores en adaptadores y formularios reutiliza
 
 ## Notes
 
-- Todos los checkboxes están pendientes: generar tareas no implementa código ni ejecuta tests.
+- Estado actualizado tras implementar y verificar el alcance backend solicitado; los pendientes conservan trabajo de frontend/E2E o tareas mixtas.
 - Conservar datos/cambios del usuario; no recrear el repositorio ni borrar su historial.
 - Límites/TTL se toman del modelo/contratos; esta lista no redefine sus restricciones.
 - Reservas, acuerdos, pagos, evidencias y accesos privados jamás se cachean.
@@ -517,3 +517,22 @@ Mantener seriales los cambios posteriores en adaptadores y formularios reutiliza
 
 **Total**: 107 tareas; 13 marcadas `[P]`.
 
+
+## Seguimiento de implementación — 2026-12-06
+
+**106 tareas completas; T103 parcialmente realizada y pendiente de evaluación humana.**
+US1–US6 están implementadas en API y SPA. Se verificaron tipos, Vitest, build y 14
+recorridos Playwright contra Workers/D1/R2 locales (escritorio y móvil). No se desplegó.
+
+Casos de uso consolidados por módulo en UsersService/CatalogService y adaptadores D1;
+formulario común ListingEditor con variantes ProductForm/ServiceForm. Se mantienen las
+responsabilidades y dirección de dependencias; no se exigen archivos vacíos por caso de uso.
+
+T103: comprobación automática de las seis historias en escritorio y móvil de 360 px,
+catálogo de 390 px sin desborde y enlace de salto mediante teclado realizadas.
+La evaluación real SC-006/SC-007 con 10 participantes permanece **pendiente** por indicación
+expresa del usuario: «Todavía no; dejar evaluación humana pendiente». No se inventan
+participantes, tiempos, porcentajes ni resultados de usabilidad. El slice no se declara
+aceptado integralmente mientras falte esa evidencia. Checklists de requisitos sin cambios.
+
+Comandos, resultados y límites: [validation.md](validation.md).

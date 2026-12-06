@@ -1,0 +1,29 @@
+{
+  "name": "@unimarket/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project workers",
+    "test:contracts": "vitest run --project workers tests/contracts",
+    "dev": "wrangler dev",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "db:migrate": "wrangler d1 migrations apply DB --local"
+  },
+  "dependencies": {
+    "@unimarket/contracts": "*",
+    "hono": "4.13.23",
+    "jose": "6.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.0",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "jsonschema": "1.5.0",
+    "tsx": "4.23.15",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  }
+}

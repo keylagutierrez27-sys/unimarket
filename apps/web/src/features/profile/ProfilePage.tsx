@@ -1,0 +1,198 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import type { PrivateUserDto, SchoolDto } from '@unimarket/contracts/responses';
+import { useSession, useDraft } from '../../app/session';
+import { useQuery } from '../../app/use-query';
+import { ApiError, errorMessage } from '../../app/api-client';
+import { ErrorNotice, Loading, PageHeading } from '../../components/forms/feedback';
+import { ImageUploader, type ImageItem } from '../../components/forms/ImageUploader';
+interface Draft {
+  displayName: string;
+  schoolId: string;
+  bio: string;
+  images: ImageItem[];
+  version: number;
+}
+function ProfileForm({ initial }: { initial: PrivateUserDto }) {
+  const session = useSession(),
+    schools = useQuery<{ items: SchoolDto[] }>('/schools');
+  const [draft, setDraft, clear] = useDraft<Draft>('profile:' + initial.id, () => ({
+    displayName: initial.displayName,
+    schoolId: initial.schoolId ?? '',
+    bio: initial.bio,
+    images: initial.avatarMediaId
+      ? [
+          {
+            key: initial.avatarMediaId,
+            mediaId: initial.avatarMediaId,
+            previewUrl: '/api/v1/me/media/' + initial.avatarMediaId,
+            status: 'ready',
+            claimed: true,
+          },
+        ]
+      : [],
+    version: initial.version,
+  }));
+  const [error, setError] = useState(''),
+    [busy, setBusy] = useState(false),
+    [conflict, setConflict] = useState(false),
+    [saved, setSaved] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSaved(false);
+    setBusy(true);
+    try {
+      if (draft.images.some((i) => i.status !== 'ready'))
+        throw new Error('Espera o reintenta la carga de tu foto.');
+      const next = await session.request<PrivateUserDto>('/me', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          expectedVersion: draft.version,
+          displayName: draft.displayName,
+          schoolId: draft.schoolId || null,
+          bio: draft.bio,
+          avatarMediaId: draft.images[0]?.mediaId ?? null,
+        }),
+      });
+      setDraft((old) => ({
+        ...old,
+        version: next.version,
+        images: old.images.map((i) => ({ ...i, claimed: true })),
+      }));
+      clear();
+      setConflict(false);
+      setSaved(true);
+      await session.refresh();
+    } catch (e) {
+      setError(errorMessage(e));
+      setConflict(e instanceof ApiError && e.status === 409);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reconcile() {
+    try {
+      const current = await session.request<PrivateUserDto>('/me');
+      setDraft((old) => ({ ...old, version: current.version }));
+      setConflict(false);
+      setError(
+        'Actualizamos la versión y conservamos tu borrador. Revisa los datos antes de guardar.',
+      );
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  const disabled = busy || session.status !== 'authenticated';
+  return (
+    <form className="surface editor-form" onSubmit={submit}>
+      <ErrorNotice message={error}>
+        {conflict && (
+          <button type="button" onClick={() => void reconcile()}>
+            Usar versión actual y conservar mi borrador
+          </button>
+        )}
+      </ErrorNotice>
+      {saved && (
+        <p className="notice success" role="status">
+          Perfil actualizado.
+        </p>
+      )}
+      <div className="two-columns">
+        <label>
+          Nombre visible
+          <input
+            value={draft.displayName}
+            minLength={2}
+            maxLength={80}
+            required
+            onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+          />
+        </label>
+        <label>
+          Correo institucional
+          <input value={initial.email} readOnly />
+          <small>Tu correo verificado no se modifica desde el perfil.</small>
+        </label>
+      </div>
+      <label>
+        Escuela profesional
+        <select
+          value={draft.schoolId}
+          onChange={(e) => setDraft({ ...draft, schoolId: e.target.value })}
+        >
+          <option value="">Sin indicar</option>
+          {schools.data?.items.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {schools.error && (
+        <p role="alert">
+          No pudimos cargar las escuelas.{' '}
+          <button type="button" onClick={schools.reload}>
+            Reintentar
+          </button>
+        </p>
+      )}
+      <label>
+        Sobre mí
+        <textarea
+          rows={4}
+          maxLength={1000}
+          value={draft.bio}
+          onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
+        />
+      </label>
+      <ImageUploader
+        items={draft.images}
+        onChange={(next) =>
+          setDraft((old) => ({
+            ...old,
+            images: typeof next === 'function' ? next(old.images) : next,
+          }))
+        }
+        purpose="PROFILE"
+        max={1}
+        label="Foto de perfil"
+        disabled={disabled}
+      />
+      <button
+        className="button"
+        disabled={disabled || draft.images.some((i) => i.status !== 'ready')}
+      >
+        {busy ? 'Guardando…' : 'Guardar perfil'}
+      </button>
+    </form>
+  );
+}
+export function ProfilePage() {
+  const session = useSession(),
+    [profile, setProfile] = useState<PrivateUserDto | null>(null),
+    [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    session
+      .request<PrivateUserDto>('/me')
+      .then((p) => {
+        if (active) setProfile(p);
+      })
+      .catch((e) => {
+        if (active) setError(errorMessage(e));
+      });
+    return () => {
+      active = false;
+    };
+  }, [session.request]);
+  return (
+    <>
+      <PageHeading eyebrow="TU CUENTA" title="Mi perfil">
+        <p>Cuéntale a tu comunidad quién eres.</p>
+      </PageHeading>
+      <ErrorNotice message={error} />
+      {!profile && !error && <Loading />}
+      {profile && <ProfileForm initial={profile} />}
+    </>
+  );
+}

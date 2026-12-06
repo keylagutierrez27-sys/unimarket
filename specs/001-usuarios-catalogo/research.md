@@ -210,3 +210,30 @@ anterior en `spec.md`; la especificación conserva su historial sin reescritura 
 
 **Alternatives considered**: Implementar automáticamente todo el backend en este comando
 contradice el final de fase de la skill; se prepara para `$speckit-tasks` y `$speckit-implement`.
+
+## Ajuste de implementación
+
+GET `/api/v1/catalog` es canónico y usa caché pública versionada por D1.
+GET `/api/v1/listings` permanece como alias no-store. La migración 0002 incrementa
+la revisión en el mismo commit de los cambios de catálogo/perfil/habilitación/directorio/reputación.
+TTL interno 60 s; navegador revalida con max-age=0,must-revalidate. Rutas privadas y medios no-store.
+
+## Resoluciones verificadas durante implementación
+
+Vitest 4.1.12 sustituye 4.1.0 con correcciones compatibles. Se usa
+`@cloudflare/vitest-plugin` 1.10.3 y su API `cloudflareTest`, compatible con Vitest 4.1+,
+en lugar de la antigua configuración de pool. La integración corre en Workers locales
+con D1/R2 reales de Miniflare. El plugin aísla archivos; se reconstruye explícitamente
+el esquema sintético entre casos para que no compartan registros. No se cargan secretos
+locales en ese entorno de pruebas. jsonschema se agrupa mediante deps.optimizer.ssr
+para validar DTO HTTP sin depender de resolución CommonJS dentro del Worker.
+
+La configuración y versiones completas están fijadas en package-lock.json.
+Fuentes: [integración Workers](https://developers.cloudflare.com/workers/testing/vitest-integration/write-your-first-test/),
+[aislamiento/resolución de módulos](https://developers.cloudflare.com/workers/testing/vitest-integration/known-issues/),
+[PRAGMAs D1](https://developers.cloudflare.com/d1/sql-api/sql-statements/).
+
+Los errores de dominio no contienen códigos HTTP; el borde los traduce. Actor es un
+contrato del núcleo compartido. Auditoría es propiedad de administration y se inyecta
+para participar en unidades de trabajo D1. Las páginas de catálogo hidratan imágenes y
+perfiles por lotes, sin una consulta de imágenes por resultado.

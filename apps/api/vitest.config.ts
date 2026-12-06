@@ -1,0 +1,39 @@
+import { defineConfig } from 'vitest/config';
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
+import { fileURLToPath } from 'node:url';
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['tests/domain/**/*.test.ts', 'tests/architecture/**/*.test.ts'],
+        },
+      },
+      {
+        plugins: [
+          cloudflareTest(async () => ({
+            main: './src/index.ts',
+            miniflare: {
+              compatibilityDate: '2026-12-06',
+              compatibilityFlags: ['nodejs_compat'],
+              d1Databases: ['DB'],
+              r2Buckets: ['MEDIA'],
+              bindings: {
+                TEST_MIGRATIONS: await readD1Migrations(
+                  fileURLToPath(new URL('./migrations', import.meta.url)),
+                ),
+              },
+            },
+          })),
+        ],
+        test: {
+          name: 'workers',
+          deps: { optimizer: { ssr: { enabled: true, include: ['jsonschema'] } } },
+          include: ['tests/integration/**/*.test.ts', 'tests/contracts/**/*.test.ts'],
+          setupFiles: ['./tests/setup.ts'],
+        },
+      },
+    ],
+  },
+});

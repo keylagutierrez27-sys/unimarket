@@ -85,3 +85,11 @@ Envelope común: `{"error":{"code":"VALIDATION_ERROR","message":"...","fields":{
 Límites y parámetros criptográficos quedan fijados en research R03/R04.
 
 RF cubiertos: RF-01 a RF-06 y RF-13. Pruebas trazadas: US2, US3, US4 y privacidad de US1.
+
+## Ubicaciones operativas
+
+Casos de uso: users/application/users-service.ts y puertos users/application/ports.ts.
+Reglas puras en users/domain; SQL en users/infrastructure/d1-users-repository.ts;
+Web Crypto/jose en users/infrastructure/web-crypto-security.ts; rutas Hono en users/presentation/routes.ts.
+El flujo de perfil es PATCH parcial, como define la especificación; OpenAPI fue alineado
+para no exigir reemplazo completo de los campos editables.

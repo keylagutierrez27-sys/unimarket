@@ -1,0 +1,17 @@
+{
+  "name": "@unimarket/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./users": "./src/users.ts",
+    "./catalog": "./src/catalog.ts",
+    "./errors": "./src/errors.ts",
+    "./responses": "./src/responses.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

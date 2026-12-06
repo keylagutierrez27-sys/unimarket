@@ -1,0 +1,88 @@
+import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { AppLayout } from '../components/layout/AppLayout';
+import { useSession } from './session';
+import { Loading, Empty } from '../components/forms/feedback';
+import { CatalogPage } from '../features/catalog/CatalogPage';
+import { ListingDetailPage } from '../features/catalog/ListingDetailPage';
+import { PublicUserPage } from '../features/catalog/PublicUserPage';
+import { LoginPage } from '../features/auth/LoginPage';
+import { RegisterPage } from '../features/auth/RegisterPage';
+import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
+import { RecoverPasswordPage } from '../features/auth/RecoverPasswordPage';
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
+import { ProfilePage } from '../features/profile/ProfilePage';
+import { MyListingsPage } from '../features/my-listings/MyListingsPage';
+import { NewListingPage } from '../features/my-listings/NewListingPage';
+import { EditListingPage } from '../features/my-listings/EditListingPage';
+function Protected({ children }: { children: ReactNode }) {
+  const session = useSession(),
+    location = useLocation();
+  if (session.status === 'loading') return <Loading />;
+  if (session.status === 'anonymous' && !session.expired)
+    return (
+      <Navigate
+        to={'/login?returnTo=' + encodeURIComponent(location.pathname + location.search)}
+        replace
+      />
+    );
+  return <div key={session.generation}>{children}</div>;
+}
+export function AppRouter() {
+  return (
+    <AppLayout>
+      <Routes>
+        <Route path="/" element={<CatalogPage />} />
+        <Route path="/publicaciones/:id" element={<ListingDetailPage />} />
+        <Route path="/oferentes/:id" element={<PublicUserPage />} />
+        <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/verificar" element={<VerifyEmailPage />} />
+        <Route path="/recuperar" element={<RecoverPasswordPage />} />
+        <Route path="/restablecer" element={<ResetPasswordPage />} />
+        <Route
+          path="/perfil"
+          element={
+            <Protected>
+              <ProfilePage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/mis-publicaciones"
+          element={
+            <Protected>
+              <MyListingsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/mis-publicaciones/nueva"
+          element={
+            <Protected>
+              <NewListingPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/mis-publicaciones/:id/editar"
+          element={
+            <Protected>
+              <EditListingPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <Empty title="Esta página no está disponible">
+              <Link className="button" to="/">
+                Volver al catálogo
+              </Link>
+            </Empty>
+          }
+        />
+      </Routes>
+    </AppLayout>
+  );
+}

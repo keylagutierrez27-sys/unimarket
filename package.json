@@ -1,0 +1,27 @@
+{
+  "name": "unimarket",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/contracts"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit -p tsconfig.tools.json",
+    "test": "npm run test --workspace apps/api && npm run test --workspace apps/web",
+    "test:unit": "npm run test:unit --workspace apps/api && npm run test --workspace apps/web",
+    "test:integration": "npm run test:integration --workspace apps/api",
+    "test:contracts": "npm run test:contracts --workspace apps/api",
+    "build": "npm run build --workspace apps/web && npm run build --workspace apps/api",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}

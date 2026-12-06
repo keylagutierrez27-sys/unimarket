@@ -1,0 +1,97 @@
+import { it, expect } from 'vitest';
+import { screen, fireEvent } from '@testing-library/react';
+import { mockApi, renderApp, response, failure, authenticated } from './support';
+it('un 401 conserva el borrador al volver a iniciar sesión en la misma cuenta', async () => {
+  mockApi(
+    (p, o) =>
+      p === '/me' && o.method === 'PATCH'
+        ? failure(401, 'Sesión vencida')
+        : p === '/auth/login'
+          ? response(authenticated)
+          : undefined,
+    authenticated,
+  );
+  renderApp('/perfil');
+  const field = await screen.findByLabelText('Nombre visible');
+  fireEvent.change(field, { target: { value: 'Borrador sin perder' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar perfil' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Inicia sesión para continuar' }));
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'alumno@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'secure password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  expect(((await screen.findByLabelText('Nombre visible')) as HTMLInputElement).value).toBe(
+    'Borrador sin perder',
+  );
+});
+it('login rehidrata sesión sin guardar JWT en storage', async () => {
+  mockApi((path) => (path === '/auth/login' ? response(authenticated) : undefined));
+  renderApp('/login');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'alumno@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'secure password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  expect(await screen.findByRole('heading', { name: 'Mis publicaciones' })).toBeTruthy();
+  expect(window.localStorage.length).toBe(0);
+  expect(window.sessionStorage.length).toBe(0);
+});
+it('ADMIN completa OTP antes de acceder', async () => {
+  mockApi((path) =>
+    path === '/auth/login'
+      ? response(
+          { requiresMfa: true, challengeId: 'challenge', expiresAt: '2027-01-01T00:00:00Z' },
+          202,
+        )
+      : path === '/auth/mfa/verify'
+        ? response(authenticated)
+        : undefined,
+  );
+  renderApp('/login');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'admin@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'secure password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  const otp = await screen.findByLabelText('Código de autenticación');
+  fireEvent.change(otp, { target: { value: '123456' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Verificar código' }));
+  expect(await screen.findByRole('heading', { name: 'Mis publicaciones' })).toBeTruthy();
+});
+it('un fallo de logout conserva la sesión y permite reintentar', async () => {
+  mockApi(
+    (path) => (path === '/auth/logout' ? failure(503, 'Servicio no disponible') : undefined),
+    authenticated,
+  );
+  renderApp('/perfil');
+  await screen.findByLabelText('Nombre visible');
+  fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+  expect(await screen.findByText(/El cierre no se confirmó/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Mi perfil' })).toBeTruthy();
+});
+it('solicita recuperación genérica y cambia contraseña solo con confirmación', async () => {
+  const fetch = mockApi((path) =>
+    path === '/auth/reset-password' ? response(null, 204) : undefined,
+  );
+  renderApp('/restablecer', 't'.repeat(43));
+  fireEvent.change(screen.getByLabelText('Nueva contraseña'), {
+    target: { value: 'another strong password' },
+  });
+  fireEvent.change(screen.getByLabelText('Repetir contraseña'), {
+    target: { value: 'another strong password' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar nueva contraseña' }));
+  expect(await screen.findByRole('heading', { name: 'Contraseña actualizada' })).toBeTruthy();
+  expect(
+    fetch.mock.calls.some(
+      ([p, o]) => String(p).endsWith('/auth/reset-password') && o?.method === 'POST',
+    ),
+  ).toBe(true);
+});

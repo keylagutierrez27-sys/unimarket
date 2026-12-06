@@ -1,6 +1,6 @@
 # Implementation Plan: Slice 1 — Usuarios, acceso y catálogo público
 
-**Branch**: `001-usuarios-catalogo` (identificador resuelto por Spec Kit; no existe repositorio Git ni rama creada).
+**Branch**: `main`; feature `001-usuarios-catalogo` resuelta por `.specify/feature.json`.
 **Date**: 2026-12-06 | **Spec**: [spec.md](spec.md)
 
 **Input**: `specs/001-usuarios-catalogo/spec.md`, RF-01 a RF-13 y parámetros aprobados en la
@@ -111,7 +111,7 @@ packages/contracts/                # DTO/esquemas HTTP, nunca entidades del domi
 apps/api/
   package.json
   tsconfig.json
-  wrangler.jsonc
+  wrangler.toml
   migrations/0001_initial.sql
   src/
     index.ts                       # fetch/scheduled + /api/* antes del fallback SPA
@@ -193,3 +193,22 @@ ni enlaces locales rotos. No existe `.specify/extensions.yml`: sin hooks posteri
 Estos resultados corresponden a contratos y diseño. No se ejecutó `tsc --noEmit` porque
 no se generó TypeScript; tampoco se aplicó SQL a D1 ni se probó una aplicación desplegada.
 Las pruebas de D1/Workers y UI descritas en quickstart son puertas de la implementación.
+
+## Ajuste de implementación
+
+GET `/api/v1/catalog` es canónico y usa caché pública versionada por D1.
+GET `/api/v1/listings` permanece como alias no-store. La migración 0002 incrementa
+la revisión en el mismo commit de los cambios de catálogo/perfil/habilitación/directorio/reputación.
+TTL interno 60 s; navegador revalida con max-age=0,must-revalidate. Rutas privadas y medios no-store.
+
+## Estado de implementación de esta entrega
+
+Workspaces, backend y SPA de US1–US6 implementados. Frontend React/TypeScript/Vite/Tailwind v4,
+sesión HttpOnly/CSRF en memoria, catálogo y gestión propia con versiones e imágenes R2.
+UsersService/CatalogService conservan puertos puros y rutas agrupadas por módulo.
+
+Verificación: tsc sin errores; 72 pruebas API, 20 web y 14 recorridos Playwright sobre
+Workers/D1/R2 locales en escritorio/móvil. Configuración E2E usa puertos 8789/5189 y
+persistencia aislada `.wrangler/e2e`; desarrollo conserva 8787/5173 y `.wrangler/state`.
+106/107 tareas completas. T103 conserva únicamente la evaluación humana con 10 participantes
+pendiente, según instrucción del usuario. Evidencia y límites en [validation.md](validation.md).

@@ -188,3 +188,27 @@ y se admitieron dos reservas adyacentes del mismo tutor. Esta evidencia no susti
 validación posterior en D1 ni afirma implementación de los módulos futuros.
 
 
+
+## Ampliaciones operativas del backend Slice 1
+
+La copia operativa de 0001 permanece idéntica al contrato. Migraciones aditivas:
+
+- `0002_catalog_cache.sql`: `catalog_cache_state.id` singleton 1 y
+  `catalog_cache_state.revision` INTEGER creciente; triggers actualizan la revisión en el
+  mismo commit de modificaciones que afectan a la proyección pública.
+- `0003_auth_guards.sql`: `users_mfa_consumptions.challenge_id` PK/FK consumible una vez,
+  `user_id` FK, `step` monotónico por cuenta y `consumed_at`; triggers validan desafío,
+  intentos, rol/estado y reutilización. La inserción de sesión revalida elegibilidad/authVersion.
+- `0004_public_profiles.sql`: vista pública propiedad de users, sin email ni credenciales,
+  consumida por catalog para elegibilidad y facultad. No se exporta un repositorio interno.
+- `0005_listing_eligibility.sql`: revalidación de cuenta habilitada/verificada dentro de la
+  escritura de creación de publicación.
+
+El esquema operativo tiene 45 tablas de aplicación (excluye metadatos D1/migraciones).
+Posición SQL de imágenes: 1–4; contrato HTTP: `mediaId` y posición 0–3. Paginación HTTP
+incluye `totalPages`. PATCH de perfil preserva campos omitidos y permite null para
+retirar escuela/foto. Esas representaciones no alteran las restricciones del modelo.
+
+En D1 se verifica `PRAGMA quick_check` y `foreign_key_check`; `integrity_check` se limita
+a validación SQLite independiente porque el binding D1 no lo admite. Los resultados de
+esta entrega se registran en validation.md, sin sustituir mediciones remotas.
