@@ -172,3 +172,306 @@ legacyEvidenceUnavailable/legacySourceUnavailable y entrega null sin fabricar ar
 consentimientos o recepción. No confirmar ese registro incompleto hasta una resolución
 explícita y auditada fuera del corte. Preflight detiene datos con participantes/confirmaciones
 incompatibles, no los corrige silenciosamente. Nuevos reportes siempre exigen todos los campos.
+
+## Índice canónico de campos para implementación
+
+<a id="campos-canonicos"></a>
+
+Este índice explicita nombres `Entity.field` de las tablas anteriores y las primitivas
+de paginación; no agrega políticas nuevas. Reutiliza 0001 y las ampliaciones de0006
+definidas arriba. UUID y tiempos UTC/ISO siguen la regla general del documento. Campos
+legado pueden conservar null según su definición; nuevas escrituras respetan gates.
+Las referencias de tasks.md a este ancla y a cada campo resuelven a estas filas.
+
+### Campos de agreements_requests
+
+| Entity.field                       | Definición canónica                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `agreements_requests.id`           | TEXT PRIMARY KEY                                                                    |
+| `agreements_requests.listing_id`   | TEXT NOT NULL REFERENCES catalog_listings(id)                                       |
+| `agreements_requests.buyer_id`     | TEXT NOT NULL REFERENCES users_accounts(id)                                         |
+| `agreements_requests.seller_id`    | TEXT NOT NULL REFERENCES users_accounts(id)                                         |
+| `agreements_requests.status`       | TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','CONTINUE','REJECTED')) |
+| `agreements_requests.created_at`   | INTEGER NOT NULL                                                                    |
+| `agreements_requests.resolved_at`  | INTEGER                                                                             |
+| `agreements_requests.lock_version` | INTEGER NOT NULL DEFAULT 1; CAS de decisión de solicitud.                           |
+
+### Campos de agreements_agreements
+
+| Entity.field                            | Definición canónica                                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `agreements_agreements.id`              | TEXT PRIMARY KEY                                                                                                       |
+| `agreements_agreements.request_id`      | TEXT NOT NULL UNIQUE REFERENCES agreements_requests(id)                                                                |
+| `agreements_agreements.listing_id`      | TEXT NOT NULL REFERENCES catalog_listings(id)                                                                          |
+| `agreements_agreements.buyer_id`        | TEXT NOT NULL REFERENCES users_accounts(id)                                                                            |
+| `agreements_agreements.seller_id`       | TEXT NOT NULL REFERENCES users_accounts(id)                                                                            |
+| `agreements_agreements.status`          | TEXT NOT NULL DEFAULT 'PENDING_ACCEPTANCE' CHECK (status IN ('PENDING_ACCEPTANCE','ACCEPTED','CANCELLED','COMPLETED')) |
+| `agreements_agreements.current_version` | INTEGER NOT NULL DEFAULT 1 CHECK (current_version>=1)                                                                  |
+| `agreements_agreements.lock_version`    | INTEGER NOT NULL DEFAULT 1 CHECK (lock_version>=1)                                                                     |
+| `agreements_agreements.created_at`      | INTEGER NOT NULL                                                                                                       |
+| `agreements_agreements.updated_at`      | INTEGER NOT NULL                                                                                                       |
+
+### Campos de agreements_versions
+
+| Entity.field                       | Definición canónica                                                                                      |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `agreements_versions.agreement_id` | TEXT NOT NULL REFERENCES agreements_agreements(id)                                                       |
+| `agreements_versions.version`      | INTEGER NOT NULL CHECK (version>=1)                                                                      |
+| `agreements_versions.amount_cents` | INTEGER NOT NULL; 1..100000000 céntimos, sin redondear más de dos decimales.                             |
+| `agreements_versions.currency`     | TEXT NOT NULL DEFAULT 'PEN' CHECK (currency='PEN')                                                       |
+| `agreements_versions.conditions`   | TEXT NOT NULL; 10..5000; versión inmutable.                                                              |
+| `agreements_versions.due_at`       | INTEGER NOT NULL UTC; Input.dueAt ISO8601 con zona explícita, UI America/Lima; no expiración automática. |
+| `agreements_versions.created_by`   | TEXT NOT NULL REFERENCES users_accounts(id)                                                              |
+| `agreements_versions.created_at`   | INTEGER NOT NULL                                                                                         |
+
+### Campos de agreements_acceptances
+
+| Entity.field                          | Definición canónica                         |
+| ------------------------------------- | ------------------------------------------- |
+| `agreements_acceptances.agreement_id` | TEXT NOT NULL                               |
+| `agreements_acceptances.version`      | INTEGER NOT NULL                            |
+| `agreements_acceptances.user_id`      | TEXT NOT NULL REFERENCES users_accounts(id) |
+| `agreements_acceptances.accepted_at`  | INTEGER NOT NULL                            |
+
+### Campos de agreements_deliveries
+
+| Entity.field                         | Definición canónica                                   |
+| ------------------------------------ | ----------------------------------------------------- |
+| `agreements_deliveries.agreement_id` | TEXT PRIMARY KEY REFERENCES agreements_agreements(id) |
+| `agreements_deliveries.fulfilled_by` | TEXT REFERENCES users_accounts(id)                    |
+| `agreements_deliveries.fulfilled_at` | INTEGER                                               |
+| `agreements_deliveries.received_by`  | TEXT REFERENCES users_accounts(id)                    |
+| `agreements_deliveries.received_at`  | INTEGER                                               |
+
+### Campos de agreements_cancellations
+
+| Entity.field                                       | Definición canónica                                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `agreements_cancellations.id`                      | TEXT PRIMARY KEY                                                                                  |
+| `agreements_cancellations.agreement_id`            | TEXT NOT NULL REFERENCES agreements_agreements(id)                                                |
+| `agreements_cancellations.requested_by`            | TEXT NOT NULL REFERENCES users_accounts(id)                                                       |
+| `agreements_cancellations.reason`                  | TEXT NOT NULL; motivo 1..1000 cuando corresponde; obligatorio observar/cancelar/devolver.         |
+| `agreements_cancellations.status`                  | TEXT NOT NULL CHECK (status IN ('REQUESTED','ACCEPTED','REJECTED'))                               |
+| `agreements_cancellations.resolved_by`             | TEXT REFERENCES users_accounts(id)                                                                |
+| `agreements_cancellations.created_at`              | INTEGER NOT NULL                                                                                  |
+| `agreements_cancellations.resolved_at`             | INTEGER                                                                                           |
+| `agreements_cancellations.mode`                    | TEXT nullable legado; nueva escritura UNILATERAL/MUTUAL; no fabricar modalidad histórica.         |
+| `agreements_cancellations.lock_version`            | INTEGER NOT NULL DEFAULT 1; CAS de propuesta.                                                     |
+| `agreements_cancellations.agreement_version`       | INTEGER nullable legado; número de condiciones fijado para propuesta.                             |
+| `agreements_cancellations.agreement_lock_snapshot` | INTEGER nullable legado; lock del acuerdo al proponer.                                            |
+| `agreements_cancellations.payment_lock_snapshot`   | INTEGER nullable legado; lock del pago al proponer.                                               |
+| `agreements_cancellations.payment_status_snapshot` | TEXT nullable legado; status de pago fijado al cancelar sin convertir REPORTED en CONFIRMED.      |
+| `agreements_cancellations.source_report_version`   | INTEGER nullable; revisión vigente si REPORTED, confirmada si CONFIRMED; necesaria para devolver. |
+| `agreements_cancellations.source_amount_cents`     | INTEGER nullable; importe de revisión fijada al cancelar, no inventar importe si no corresponde.  |
+
+### Campos de payments_details
+
+| Entity.field                             | Definición canónica                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `payments_details.id`                    | TEXT PRIMARY KEY                                                                      |
+| `payments_details.owner_id`              | TEXT NOT NULL REFERENCES users_accounts(id)                                           |
+| `payments_details.method`                | TEXT NOT NULL CHECK (method IN ('YAPE','PLIN','TRANSFER'))                            |
+| `payments_details.holder_name`           | TEXT NOT NULL; Input.holderName 2..120.                                               |
+| `payments_details.destination_encrypted` | TEXT NOT NULL; AES-GCM, no plaintext en SQL; Input.destination 3..160 sin HTML.       |
+| `payments_details.key_version`           | TEXT NOT NULL                                                                         |
+| `payments_details.active`                | INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1))                                    |
+| `payments_details.created_at`            | INTEGER NOT NULL                                                                      |
+| `payments_details.qr_media_id`           | TEXT nullable FK media_objects; QR propio, purpose PAYMENT_QR y máximo uno por medio. |
+| `payments_details.lock_version`          | INTEGER NOT NULL DEFAULT 1; CAS de edición/desactivación.                             |
+| `payments_details.updated_at`            | INTEGER; backfill determinista created_at; obligatorio en escritura nueva.            |
+
+### Campos de payments_records
+
+| Entity.field                                | Definición canónica                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `payments_records.id`                       | TEXT PRIMARY KEY                                                                                     |
+| `payments_records.agreement_id`             | TEXT NOT NULL UNIQUE REFERENCES agreements_agreements(id)                                            |
+| `payments_records.receiver_id`              | TEXT NOT NULL REFERENCES users_accounts(id)                                                          |
+| `payments_records.status`                   | TEXT NOT NULL DEFAULT 'UNREPORTED' CHECK (status IN ('UNREPORTED','REPORTED','OBSERVED','RECEIVED')) |
+| `payments_records.received_by`              | TEXT REFERENCES users_accounts(id)                                                                   |
+| `payments_records.received_at`              | INTEGER                                                                                              |
+| `payments_records.lock_version`             | INTEGER NOT NULL DEFAULT 1 CHECK (lock_version>=1)                                                   |
+| `payments_records.created_at`               | INTEGER NOT NULL                                                                                     |
+| `payments_records.confirmed_report_version` | INTEGER nullable; FK lógica al reporte de ese pago; fijar al confirmar, no usar max posterior.       |
+
+### Campos de payments_reports
+
+| Entity.field                                  | Definición canónica                                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `payments_reports.payment_id`                 | TEXT NOT NULL REFERENCES payments_records(id)                                                 |
+| `payments_reports.report_version`             | INTEGER NOT NULL CHECK (report_version>=1)                                                    |
+| `payments_reports.reporter_id`                | TEXT NOT NULL REFERENCES users_accounts(id)                                                   |
+| `payments_reports.amount_cents`               | INTEGER NOT NULL; 1..100000000 céntimos, discrepancia visible, sin conciliación automática.   |
+| `payments_reports.method`                     | TEXT NOT NULL CHECK (method IN ('YAPE','PLIN','TRANSFER'))                                    |
+| `payments_reports.paid_at`                    | INTEGER NOT NULL                                                                              |
+| `payments_reports.reference`                  | TEXT nullable; Input.reference máximo 160.                                                    |
+| `payments_reports.evidence_id`                | TEXT NOT NULL REFERENCES media_objects(id)                                                    |
+| `payments_reports.created_at`                 | INTEGER NOT NULL                                                                              |
+| `payments_reports.payment_details_id`         | TEXT nullable FK payments_details para legado; obligatorio nuevo reporte y receptor correcto. |
+| `payments_reports.details_version`            | INTEGER nullable legado; lock vigente del medio al reportar.                                  |
+| `payments_reports.details_snapshot_encrypted` | TEXT nullable legado; snapshot cifrado inmutable obligatorio en nuevo reporte.                |
+| `payments_reports.snapshot_key_version`       | TEXT nullable legado; versión de clave del snapshot.                                          |
+| `payments_reports.clarification`              | TEXT nullable; 1..1000 y obligatoria para aclarar OBSERVED; no borrar revisión anterior.      |
+
+### Campos de payments_events
+
+| Entity.field                     | Definición canónica                                                                |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| `payments_events.id`             | TEXT PRIMARY KEY                                                                   |
+| `payments_events.payment_id`     | TEXT NOT NULL REFERENCES payments_records(id)                                      |
+| `payments_events.event_type`     | TEXT NOT NULL CHECK (event_type IN ('REPORTED','OBSERVED','RECEIVED','CLARIFIED')) |
+| `payments_events.actor_id`       | TEXT NOT NULL REFERENCES users_accounts(id)                                        |
+| `payments_events.report_version` | INTEGER                                                                            |
+| `payments_events.reason`         | TEXT; motivo 1..1000 cuando corresponde; obligatorio observar/cancelar/devolver.   |
+| `payments_events.created_at`     | INTEGER NOT NULL                                                                   |
+
+### Campos de payments_refunds
+
+| Entity.field                                   | Definición canónica                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `payments_refunds.id`                          | TEXT PRIMARY KEY                                                                                  |
+| `payments_refunds.payment_id`                  | TEXT NOT NULL FK payments_records; UNIQUE por pago tras preflight, una devolución total.          |
+| `payments_refunds.amount_cents`                | INTEGER NOT NULL; devolución TOTAL igual al importe de referencia fijado, no cuotas/parciales.    |
+| `payments_refunds.reason`                      | TEXT NOT NULL; motivo 1..1000 cuando corresponde; obligatorio observar/cancelar/devolver.         |
+| `payments_refunds.status`                      | TEXT NOT NULL CHECK (status IN ('REPORTED','CONFIRMED','DISPUTED'))                               |
+| `payments_refunds.evidence_id`                 | TEXT FK media_objects; nullable legado, obligatoria nueva escritura PRIVATE purpose REFUND_PROOF. |
+| `payments_refunds.reported_by`                 | TEXT NOT NULL REFERENCES users_accounts(id)                                                       |
+| `payments_refunds.confirmed_by`                | TEXT REFERENCES users_accounts(id)                                                                |
+| `payments_refunds.created_at`                  | INTEGER NOT NULL                                                                                  |
+| `payments_refunds.confirmed_at`                | INTEGER                                                                                           |
+| `payments_refunds.lock_version`                | INTEGER NOT NULL DEFAULT 1.                                                                       |
+| `payments_refunds.source_report_version`       | INTEGER nullable legado; nueva escritura referencia exacta fijada al cancelar.                    |
+| `payments_refunds.source_payment_status`       | TEXT nullable legado; nuevo reporte REPORTED/CONFIRMED sin cambiar pago original.                 |
+| `payments_refunds.cancelled_agreement_version` | INTEGER nullable legado; lock del acuerdo cancelado al informar devolución.                       |
+
+### Campos de media_objects
+
+| Entity.field                      | Definición canónica                                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `media_objects.id`                | TEXT PRIMARY KEY                                                                                                |
+| `media_objects.owner_id`          | TEXT NOT NULL REFERENCES users_accounts(id)                                                                     |
+| `media_objects.object_key`        | TEXT NOT NULL UNIQUE                                                                                            |
+| `media_objects.context`           | TEXT NOT NULL; mantener CHECK PROFILE/LISTING/PAYMENT/INCIDENT; finanzas PAYMENT, sin ampliar endpoint público. |
+| `media_objects.content_type`      | TEXT NOT NULL; finanzas JPEG/PNG/WebP/PDF; normalizar pjpeg; QR sin PDF; validar bytes en infraestructura.      |
+| `media_objects.size_bytes`        | INTEGER NOT NULL; finanzas 1..5000000 inclusive.                                                                |
+| `media_objects.state`             | TEXT NOT NULL DEFAULT 'STAGED' CHECK (state IN ('STAGED','CLAIMED','ABANDONED'))                                |
+| `media_objects.claimed_entity_id` | TEXT                                                                                                            |
+| `media_objects.claimed_at`        | INTEGER                                                                                                         |
+| `media_objects.abandoned_at`      | INTEGER                                                                                                         |
+| `media_objects.created_at`        | INTEGER NOT NULL                                                                                                |
+| `media_objects.visibility`        | TEXT NOT NULL DEFAULT 'PRIVATE' CHECK visibility='PRIVATE'; visibilidad almacenamiento, no ACL de entrega.      |
+| `media_objects.sha256`            | TEXT NOT NULL; SHA-256 real de bytes validados, infraestructura.                                                |
+
+### Campos de administration_idempotency_keys
+
+| Entity.field                                    | Definición canónica                                      |
+| ----------------------------------------------- | -------------------------------------------------------- |
+| `administration_idempotency_keys.actor_id`      | TEXT NOT NULL REFERENCES users_accounts(id)              |
+| `administration_idempotency_keys.operation`     | TEXT NOT NULL                                            |
+| `administration_idempotency_keys.request_key`   | TEXT NOT NULL                                            |
+| `administration_idempotency_keys.request_hash`  | TEXT NOT NULL                                            |
+| `administration_idempotency_keys.status_code`   | INTEGER NOT NULL CHECK (status_code BETWEEN 200 AND 599) |
+| `administration_idempotency_keys.response_json` | TEXT NOT NULL CHECK (json_valid(response_json))          |
+| `administration_idempotency_keys.created_at`    | INTEGER NOT NULL                                         |
+
+### Campos de notifications_events
+
+| Entity.field                          | Definición canónica                            |
+| ------------------------------------- | ---------------------------------------------- |
+| `notifications_events.id`             | TEXT PRIMARY KEY                               |
+| `notifications_events.event_type`     | TEXT NOT NULL                                  |
+| `notifications_events.aggregate_type` | TEXT NOT NULL                                  |
+| `notifications_events.aggregate_id`   | TEXT NOT NULL                                  |
+| `notifications_events.payload_json`   | TEXT NOT NULL CHECK (json_valid(payload_json)) |
+| `notifications_events.created_at`     | INTEGER NOT NULL                               |
+| `notifications_events.published_at`   | INTEGER                                        |
+
+### Campos de notifications_notifications
+
+| Entity.field                              | Definición canónica                               |
+| ----------------------------------------- | ------------------------------------------------- |
+| `notifications_notifications.id`          | TEXT PRIMARY KEY                                  |
+| `notifications_notifications.event_id`    | TEXT NOT NULL REFERENCES notifications_events(id) |
+| `notifications_notifications.user_id`     | TEXT NOT NULL REFERENCES users_accounts(id)       |
+| `notifications_notifications.type`        | TEXT NOT NULL                                     |
+| `notifications_notifications.target_path` | TEXT NOT NULL                                     |
+| `notifications_notifications.created_at`  | INTEGER NOT NULL                                  |
+| `notifications_notifications.read_at`     | INTEGER                                           |
+
+### Campos de administration_audit_entries
+
+| Entity.field                                 | Definición canónica                                          |
+| -------------------------------------------- | ------------------------------------------------------------ |
+| `administration_audit_entries.id`            | TEXT PRIMARY KEY                                             |
+| `administration_audit_entries.actor_id`      | TEXT REFERENCES users_accounts(id)                           |
+| `administration_audit_entries.action`        | TEXT NOT NULL                                                |
+| `administration_audit_entries.entity_type`   | TEXT NOT NULL                                                |
+| `administration_audit_entries.entity_id`     | TEXT NOT NULL                                                |
+| `administration_audit_entries.metadata_json` | TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(metadata_json)) |
+| `administration_audit_entries.created_at`    | INTEGER NOT NULL                                             |
+
+### Campos de trust_incidents
+
+| Entity.field                          | Definición canónica                       |
+| ------------------------------------- | ----------------------------------------- |
+| `trust_incidents.id`                  | TEXT PRIMARY KEY                          |
+| `trust_incidents.target_agreement_id` | TEXT REFERENCES agreements_agreements(id) |
+
+### Campos de trust_incident_access
+
+| Entity.field                          | Definición canónica                                                |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `trust_incident_access.incident_id`   | TEXT NOT NULL REFERENCES trust_incidents(id)                       |
+| `trust_incident_access.user_id`       | TEXT NOT NULL REFERENCES users_accounts(id)                        |
+| `trust_incident_access.granted_by`    | TEXT NOT NULL REFERENCES users_accounts(id)                        |
+| `trust_incident_access.justification` | TEXT NOT NULL; permiso contextual justificado, no autovinculación. |
+| `trust_incident_access.granted_at`    | INTEGER NOT NULL                                                   |
+| `trust_incident_access.revoked_at`    | INTEGER                                                            |
+
+### Campos de payments_media_links
+
+| Entity.field                              | Definición canónica                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| `payments_media_links.media_id`           | TEXT PK FK media_objects; una clasificación contextual por objeto.                |
+| `payments_media_links.purpose`            | TEXT NOT NULL enum PAYMENT_PROOF/REFUND_PROOF/PAYMENT_QR.                         |
+| `payments_media_links.agreement_id`       | TEXT FK agreements_agreements nullable; PROOF obligatorio desde staging, QR null. |
+| `payments_media_links.payment_details_id` | TEXT FK payments_details nullable; QR se vincula al claim, PROOF null.            |
+| `payments_media_links.created_at`         | INTEGER NOT NULL UTC.                                                             |
+
+### Campos de payments_refund_events
+
+| Entity.field                        | Definición canónica                                                    |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `payments_refund_events.id`         | TEXT UUID PK.                                                          |
+| `payments_refund_events.refund_id`  | TEXT FK payments_refunds NOT NULL.                                     |
+| `payments_refund_events.event_type` | TEXT NOT NULL enum REPORTED/REFUNDED; append-only.                     |
+| `payments_refund_events.actor_id`   | TEXT FK users_accounts NOT NULL; vendedor reporta, comprador confirma. |
+| `payments_refund_events.created_at` | INTEGER NOT NULL UTC; inmutable.                                       |
+
+### Campos de agreements_operation_guards
+
+| Entity.field                                             | Definición canónica                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `agreements_operation_guards.operation_id`               | TEXT UUID PK.                                                                                                                   |
+| `agreements_operation_guards.agreement_id`               | TEXT FK agreements_agreements nullable según acción: solicitud previa/primer acuerdo o gestión propia de medios/QR sin acuerdo. |
+| `agreements_operation_guards.request_id`                 | TEXT FK agreements_requests nullable según acción.                                                                              |
+| `agreements_operation_guards.actor_id`                   | TEXT FK users_accounts NOT NULL; actor autenticado.                                                                             |
+| `agreements_operation_guards.actor_session_id`           | TEXT FK users_sessions NOT NULL; activa y perteneciente al actor.                                                               |
+| `agreements_operation_guards.actor_auth_version`         | INTEGER NOT NULL; coincide con cuenta y sesión.                                                                                 |
+| `agreements_operation_guards.action`                     | TEXT NOT NULL allowlist de comandos mutantes del contrato; nunca libre del cliente.                                             |
+| `agreements_operation_guards.expected_agreement_version` | INTEGER nullable según acción; lock común CAS.                                                                                  |
+| `agreements_operation_guards.expected_request_version`   | INTEGER nullable según acción; CAS solicitud.                                                                                   |
+| `agreements_operation_guards.expected_payment_version`   | INTEGER nullable según acción; CAS pago.                                                                                        |
+| `agreements_operation_guards.expected_report_version`    | INTEGER nullable según acción; vigente para revisar.                                                                            |
+| `agreements_operation_guards.target_version`             | INTEGER nullable según acción; versión nueva/vigente de destino.                                                                |
+| `agreements_operation_guards.target_id`                  | TEXT UUID nullable según acción; recurso destino.                                                                               |
+| `agreements_operation_guards.created_at`                 | INTEGER NOT NULL UTC; reloj inyectado, sesión vigente a este instante.                                                          |
+
+### Campos de Pagination
+
+| Entity.field            | Definición canónica                        |
+| ----------------------- | ------------------------------------------ |
+| `Pagination.page`       | INTEGER >=1, default1.                     |
+| `Pagination.pageSize`   | INTEGER 1..50, default20.                  |
+| `Pagination.total`      | INTEGER >=0.                               |
+| `Pagination.totalPages` | INTEGER >=0; coherente con total/pageSize. |
