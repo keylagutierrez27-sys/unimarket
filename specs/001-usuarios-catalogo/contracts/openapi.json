@@ -37,11 +37,11 @@
           "Auth"
         ],
         "summary": "Register a STUDENT account pending email verification",
-        "description": "Register a STUDENT account pending email verification. Generic 202 for duplicate email; only new account queues verification. Strict institutional domain unless server-only DEV_ALLOW_ANY_EMAIL in development/test. Never grants ADMIN.",
+        "description": "Register a STUDENT account pending email verification. Generic 202 for duplicate email; only new account queues verification. Strict institutional domain unless server-only DEV_ALLOW_ANY_EMAIL in development/test. Never grants ADMIN. Development/test only: MAIL_MODE=test returns the newly issued verificationToken or resetToken. No token for nonexistent/ineligible or duplicate accounts; responses are no-store.",
         "security": [],
         "responses": {
           "202": {
-            "description": "Accepted; does not disclose whether email exists.",
+            "description": "Generic accepted response outside development/test mail mode; newly issued test tokens may be included only in development/test.",
             "content": {
               "application/json": {
                 "schema": {
@@ -234,11 +234,11 @@
           "Auth"
         ],
         "summary": "Queue new verification token for pending account, invalidate previous token",
-        "description": "Queue new verification token for pending account, invalidate previous token. Uniform response for missing, verified or pending account.",
+        "description": "Queue new verification token for pending account, invalidate previous token. Uniform response for missing, verified or pending account. Development/test only: MAIL_MODE=test returns the newly issued verificationToken or resetToken. No token for nonexistent/ineligible or duplicate accounts; responses are no-store.",
         "security": [],
         "responses": {
           "202": {
-            "description": "Accepted; does not disclose whether email exists.",
+            "description": "Generic accepted response outside development/test mail mode; newly issued test tokens may be included only in development/test.",
             "content": {
               "application/json": {
                 "schema": {
@@ -702,11 +702,11 @@
           "Auth"
         ],
         "summary": "Uniform acknowledgement for any syntactically valid email",
-        "description": "Uniform acknowledgement for any syntactically valid email. Queue recovery only for registered account. Never discloses account existence.",
+        "description": "Uniform acknowledgement for any syntactically valid email. Queue recovery only for registered account. Never discloses account existence. Development/test only: MAIL_MODE=test returns the newly issued verificationToken or resetToken. No token for nonexistent/ineligible or duplicate accounts; responses are no-store.",
         "security": [],
         "responses": {
           "202": {
-            "description": "Accepted; does not disclose whether email exists.",
+            "description": "Generic accepted response outside development/test mail mode; newly issued test tokens may be included only in development/test.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2924,6 +2924,16 @@
         "properties": {
           "message": {
             "type": "string"
+          },
+          "verificationToken": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Only development/test with MAIL_MODE=test; never present in staging/production or resend mode."
+          },
+          "resetToken": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "Only development/test with MAIL_MODE=test; never present in staging/production or resend mode."
           }
         },
         "required": [
@@ -3388,7 +3398,7 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "description": "Exactly one nonempty JPEG, PNG or WebP image. Maximum 5,000,000 bytes, inclusive. Validate actual bytes, signature and structure, not only filename or declared MIME."
+            "description": "Exactly one JPEG (including JFIF with image/jpeg or image/pjpeg), PNG or WebP image, at most 5,000,000 bytes inclusive. Validate actual bytes; pjpeg is stored as image/jpeg."
           }
         },
         "required": [

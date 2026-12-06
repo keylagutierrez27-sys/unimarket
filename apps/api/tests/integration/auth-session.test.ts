@@ -48,7 +48,12 @@ describe('sesiones revocables y recuperación', () => {
     const unknown = await f.request('/auth/forgot-password', 'POST', {
       email: 'missing@unsch.edu.pe',
     });
-    expect(await known.json()).toEqual(await unknown.json());
+    // MAIL_MODE=test deliberately adds a development-only shortcut; the message stays generic.
+    const knownBody = (await known.json()) as { message: string; resetToken: string };
+    const unknownBody = (await unknown.json()) as { message: string };
+    expect(knownBody.message).toBe(unknownBody.message);
+    expect(knownBody.resetToken).toBeTruthy();
+    expect(unknownBody).not.toHaveProperty('resetToken');
     await f.mail.flush();
     const token = f.mails.at(-1)!.url.split('#token=')[1];
     expect(

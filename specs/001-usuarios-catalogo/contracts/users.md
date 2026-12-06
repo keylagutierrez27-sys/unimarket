@@ -93,3 +93,20 @@ Reglas puras en users/domain; SQL en users/infrastructure/d1-users-repository.ts
 Web Crypto/jose en users/infrastructure/web-crypto-security.ts; rutas Hono en users/presentation/routes.ts.
 El flujo de perfil es PATCH parcial, como define la especificación; OpenAPI fue alineado
 para no exigir reemplazo completo de los campos editables.
+
+## Ajustes autorizados posteriores — 2026-12-06
+
+Se admite JFIF declarado como image/jpeg o image/pjpeg, validando bytes JPEG reales.
+El alias pjpeg se normaliza a image/jpeg antes de guardar en R2/D1; no requiere migración
+ni amplía el límite de 5 000 000 bytes ni los cupos. Frontend incluye .jfif en accept.
+
+Excepción de desarrollo solicitada expresamente: APP_ENV development/test junto con
+MAIL_MODE=test devuelve verificationToken al registrar/reenviar y resetToken al recuperar,
+solo cuando realmente se emite un token. No hay token en duplicados, cuentas inexistentes
+o no elegibles. Respuestas no-store; los tokens conservan propósito, 24 h y un solo uso.
+Con Resend no se exponen; staging/producción rechazan MAIL_MODE=test.
+El frontend los mantiene exclusivamente en memoria, sin URL ni storage, y ofrece el botón
+«Verificar ahora (Modo Prueba)» en /verificar y atajo a /restablecer. Este modo permite
+activar cuentas de prueba sin acreditar control real del correo; no se utiliza en producción.
+Esta excepción sustituye las afirmaciones anteriores de respuesta siempre genérica en modo
+de prueba; en operación real la respuesta permanece genérica y no incluye tokens.

@@ -18,20 +18,46 @@ export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: bool
   const ip = (c: { req: { header(name: string): string | undefined } }) =>
     c.req.header('CF-Connecting-IP') ?? 'local';
   app.post('/api/v1/auth/register', async (c) => {
-    await users.register(registerInput.parse(await jsonBody(c)), ip(c));
-    return c.json({ message: 'Si corresponde, recibirá instrucciones por correo.' }, 202);
+    const verificationToken = await users.register(registerInput.parse(await jsonBody(c)), ip(c));
+    return c.json(
+      {
+        message: 'Si corresponde, recibirá instrucciones por correo.',
+        ...(verificationToken ? { verificationToken } : {}),
+      },
+      202,
+    );
   });
   app.post('/api/v1/auth/verify-email', async (c) => {
     await users.consumeToken(tokenInput.parse(await jsonBody(c)).token, 'VERIFY_EMAIL');
     return c.body(null, 204);
   });
   app.post('/api/v1/auth/resend-verification', async (c) => {
-    await users.resend(emailInput.parse(await jsonBody(c)).email, ip(c), 'VERIFY_EMAIL');
-    return c.json({ message: 'Si corresponde, recibirá instrucciones por correo.' }, 202);
+    const verificationToken = await users.resend(
+      emailInput.parse(await jsonBody(c)).email,
+      ip(c),
+      'VERIFY_EMAIL',
+    );
+    return c.json(
+      {
+        message: 'Si corresponde, recibirá instrucciones por correo.',
+        ...(verificationToken ? { verificationToken } : {}),
+      },
+      202,
+    );
   });
   app.post('/api/v1/auth/forgot-password', async (c) => {
-    await users.resend(emailInput.parse(await jsonBody(c)).email, ip(c), 'RESET_PASSWORD');
-    return c.json({ message: 'Si corresponde, recibirá instrucciones por correo.' }, 202);
+    const resetToken = await users.resend(
+      emailInput.parse(await jsonBody(c)).email,
+      ip(c),
+      'RESET_PASSWORD',
+    );
+    return c.json(
+      {
+        message: 'Si corresponde, recibirá instrucciones por correo.',
+        ...(resetToken ? { resetToken } : {}),
+      },
+      202,
+    );
   });
   app.post('/api/v1/auth/reset-password', async (c) => {
     const b = resetInput.parse(await jsonBody(c));

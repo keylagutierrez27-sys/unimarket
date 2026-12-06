@@ -19,7 +19,12 @@ export class UsersService {
     private repo: UserRepository,
     private security: Security,
     private clock: Clock,
-    private config: { allowAny: boolean; origin: string; keyVersion: string },
+    private config: {
+      allowAny: boolean;
+      origin: string;
+      keyVersion: string;
+      exposeTestTokens?: boolean;
+    },
   ) {}
   async limit(scope: string, key: string, window: number, max: number) {
     const retry = await this.repo.limit(
@@ -31,24 +36,30 @@ export class UsersService {
     );
     if (retry) throw new AppError(429, 'RATE_LIMITED', 'Demasiados intentos', retry);
   }
-  private async issueData(email: string, purpose: TokenPurpose): Promise<TokenIssue> {
+  private async issueData(
+    email: string,
+    purpose: TokenPurpose,
+  ): Promise<{ issue: TokenIssue; token: string }> {
     const token = this.security.opaque(),
       now = this.clock.now();
     return {
-      id: this.security.id(),
-      hash: await this.security.hash(token),
-      purpose,
-      now,
-      encryptedPayload: await this.security.encrypt(
-        JSON.stringify({
-          to: email,
-          url: `${this.config.origin}/${purpose === 'VERIFY_EMAIL' ? 'verificar' : 'restablecer'}#token=${token}`,
-          expiresAt: now + 86400,
-        }),
-      ),
-      keyVersion: this.config.keyVersion,
-      eventId: this.security.id(),
-      taskId: this.security.id(),
+      token,
+      issue: {
+        id: this.security.id(),
+        hash: await this.security.hash(token),
+        purpose,
+        now,
+        encryptedPayload: await this.security.encrypt(
+          JSON.stringify({
+            to: email,
+            url: `${this.config.origin}/${purpose === 'VERIFY_EMAIL' ? 'verificar' : 'restablecer'}#token=${token}`,
+            expiresAt: now + 86400,
+          }),
+        ),
+        keyVersion: this.config.keyVersion,
+        eventId: this.security.id(),
+        taskId: this.security.id(),
+      },
     };
   }
   async register(input: { displayName: string; email: string; password: string }, ip: string) {
@@ -57,7 +68,7 @@ export class UsersService {
     validateProfile(input.displayName, '');
     await this.limit('register-ip', ip, 3600, 10);
     if (await this.repo.accountByEmail(email)) return;
-    const issue = await this.issueData(email, 'VERIFY_EMAIL');
+    const { issue, token } = await this.issueData(email, 'VERIFY_EMAIL');
     try {
       await this.repo.register(
         this.security.id(),
@@ -68,7 +79,9 @@ export class UsersService {
       );
     } catch (e) {
       if (!(await this.repo.accountByEmail(email))) throw e;
+      return;
     }
+    return this.config.exposeTestTokens ? token : undefined;
   }
   async resend(email: string, ip: string, purpose: TokenPurpose) {
     email = email.trim().toLowerCase();
@@ -76,7 +89,9 @@ export class UsersService {
     await this.limit(purpose + '-ip', ip, 3600, 20);
     const a = await this.repo.accountByEmail(email);
     if (!a || (purpose === 'VERIFY_EMAIL' && a.verifiedAt !== null)) return;
-    await this.repo.issue(a.id, await this.issueData(email, purpose));
+    const { issue, token } = await this.issueData(email, purpose);
+    await this.repo.issue(a.id, issue);
+    return this.config.exposeTestTokens ? token : undefined;
   }
   async consumeToken(raw: string, purpose: TokenPurpose, password?: string) {
     if (password !== undefined) validatePassword(password);

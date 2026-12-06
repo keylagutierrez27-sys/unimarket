@@ -148,3 +148,20 @@ retiene outbox cifrado; el uso manual con correo real requiere configurar Resend
 Staging/producción requieren recursos, origen, dominio/remitente y secretos propios.
 No se modificaron los checklists de requisitos ni la constitución.
 `.specify/extensions.yml` no existe: sin hooks de implementación registrados.
+
+## Verificación de ajustes posteriores — 2026-12-06
+
+JFIF JPEG/pjpeg con normalización de MIME y atajos de cuenta en MAIL_MODE=test implementados.
+Resultado nuevo: `npm test` PASS, 75 pruebas API (17 archivos) y 23 web (7 archivos), total 98;
+`npm run test:e2e` PASS, 16 recorridos Chromium en escritorio/móvil (1.9 min);
+`npm run build` PASS sin publicar; `npm run typecheck` PASS en API/web/contratos/tooling.
+Se prueba contenido real JFIF, preview R2 como image/jpeg, falsificación, exceso de 5 MB,
+tokens utilizables una sola vez, ausencia de tokens con Resend y rechazo de modo test en
+staging/producción. Navegador prueba registro/verificación, foto JFIF y recuperación sin correo.
+
+Se actualizó la aserción antigua de respuesta idéntica durante MAIL_MODE=test: esa excepción
+ahora está autorizada explícitamente; modo real mantiene mensaje genérico sin token.
+Un test de edición esperaba antes de cargar categorías: ahora espera la opción disponible.
+E2E detectó otro Vite del usuario en 5173; configuración de pruebas usa --bypass-lock solo
+para lanzar su servidor separado en 5189, sin detener el servidor del usuario.
+T103 sigue pendiente de evaluación humana; no se modifica el checklist del Slice 1.

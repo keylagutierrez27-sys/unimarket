@@ -1,6 +1,32 @@
 import { it, expect } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { mockApi, renderApp, response, failure, authenticated } from './support';
+it('recupera desde resetToken de prueba sin ponerlo en la URL', async () => {
+  const token = 'r'.repeat(43),
+    fetch = mockApi((p) =>
+      p === '/auth/forgot-password'
+        ? response({ message: 'ok', resetToken: token }, 202)
+        : p === '/auth/reset-password'
+          ? response(null, 204)
+          : undefined,
+    );
+  renderApp('/recuperar');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'dev@unsch.edu.pe' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar instrucciones' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Restablecer ahora (Modo Prueba)' }));
+  fireEvent.change(screen.getByLabelText('Nueva contraseña'), {
+    target: { value: 'another strong password' },
+  });
+  fireEvent.change(screen.getByLabelText('Repetir contraseña'), {
+    target: { value: 'another strong password' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar nueva contraseña' }));
+  await screen.findByRole('heading', { name: 'Contraseña actualizada' });
+  const call = fetch.mock.calls.find(([p]) => String(p).endsWith('/auth/reset-password'));
+  expect(JSON.parse(call![1]!.body as string).token).toBe(token);
+});
 it('un 401 conserva el borrador al volver a iniciar sesión en la misma cuenta', async () => {
   mockApi(
     (p, o) =>

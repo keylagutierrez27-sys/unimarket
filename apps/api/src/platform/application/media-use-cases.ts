@@ -13,6 +13,8 @@ export class MediaService {
   ) {}
   async upload(actor: Actor, purpose: 'PROFILE' | 'LISTING', bytes: Uint8Array, mime: string) {
     validateImagePolicy(bytes.length, mime);
+    // JFIF/pjpeg contains JPEG bytes; persist the canonical MIME accepted by D1.
+    if (mime === 'image/pjpeg') mime = 'image/jpeg';
     const inspected = await this.inspector.inspect(bytes, mime);
     const id = this.ids.id(),
       objectKey = `${purpose.toLowerCase()}/${this.ids.id()}`;

@@ -6,7 +6,8 @@ import { apiRequest, errorMessage } from '../../app/api-client';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
 export function ResetPasswordPage() {
-  const { token, clear } = useMailToken(),
+  const { token: mailToken, testResetToken, clear } = useMailToken(),
+    token = testResetToken || mailToken,
     session = useSession();
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),

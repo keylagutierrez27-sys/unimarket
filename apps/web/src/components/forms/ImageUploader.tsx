@@ -87,12 +87,12 @@ export function ImageUploader({
     if (
       files.some(
         (f) =>
-          !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ||
+          !['image/jpeg', 'image/pjpeg', 'image/png', 'image/webp'].includes(f.type) ||
           f.size === 0 ||
           f.size > 5000000,
       )
     ) {
-      setError('Elige imágenes JPG, PNG o WebP de hasta 5 MB cada una.');
+      setError('Elige imágenes JPG, JFIF, PNG o WebP de hasta 5 MB cada una.');
       return;
     }
     const added = files.map((file) => ({
@@ -128,7 +128,8 @@ export function ImageUploader({
     <fieldset className="image-field">
       <legend>{label}</legend>
       <p className="muted">
-        JPG, PNG o WebP · Hasta 5 MB por imagen · {max === 1 ? 'Una foto' : `Hasta ${max} imágenes`}
+        JPG, JFIF, PNG o WebP · Hasta 5 MB por imagen ·{' '}
+        {max === 1 ? 'Una foto' : `Hasta ${max} imágenes`}
       </p>
       <ErrorNotice message={error} />
       <div className="upload-list">
@@ -196,7 +197,7 @@ export function ImageUploader({
         <input
           aria-label={label}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept=".jpg,.jpeg,.jfif,.png,.webp,image/jpeg,image/pjpeg,image/png,image/webp"
           multiple={max > 1}
           disabled={disabled || uploading || items.length >= max}
           onChange={(e) => void select(e)}

@@ -1,3 +1,9 @@
+/** Tokens exist only in development/test with MAIL_MODE=test. Never persist them. */
+export interface AuthActionDto {
+  message: string;
+  verificationToken?: string;
+  resetToken?: string;
+}
 export interface FacultyDto {
   id: string;
   name: string;

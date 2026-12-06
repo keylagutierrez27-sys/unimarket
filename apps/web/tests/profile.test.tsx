@@ -1,6 +1,29 @@
 import { it, expect } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { mockApi, renderApp, response, failure, authenticated, user } from './support';
+it('permite seleccionar JFIF pjpeg y mantiene el límite de 5 MB', async () => {
+  let uploads = 0;
+  mockApi(
+    (p, o) =>
+      p === '/me/media' && o.method === 'POST'
+        ? (uploads++, response({ mediaId: 'jfif', previewUrl: '/jfif' }, 201))
+        : undefined,
+    authenticated,
+  );
+  renderApp('/perfil');
+  const input = await screen.findByLabelText('Foto de perfil');
+  expect(input.getAttribute('accept')).toContain('.jfif');
+  fireEvent.change(input, {
+    target: { files: [new File([new Uint8Array(5000001)], 'large.jfif', { type: 'image/pjpeg' })] },
+  });
+  await screen.findByText(/Elige imágenes JPG/);
+  expect(uploads).toBe(0);
+  fireEvent.change(input, {
+    target: { files: [new File(['jpeg'], 'foto.jfif', { type: 'image/pjpeg' })] },
+  });
+  await screen.findByText('Imagen 1');
+  expect(uploads).toBe(1);
+});
 it('conserva el borrador ante conflicto y envía versión y CSRF', async () => {
   let attempts = 0;
   const fetch = mockApi(

@@ -237,3 +237,20 @@ Los errores de dominio no contienen códigos HTTP; el borde los traduce. Actor e
 contrato del núcleo compartido. Auditoría es propiedad de administration y se inyecta
 para participar en unidades de trabajo D1. Las páginas de catálogo hidratan imágenes y
 perfiles por lotes, sin una consulta de imágenes por resultado.
+
+## Ajustes autorizados posteriores — 2026-12-06
+
+Se admite JFIF declarado como image/jpeg o image/pjpeg, validando bytes JPEG reales.
+El alias pjpeg se normaliza a image/jpeg antes de guardar en R2/D1; no requiere migración
+ni amplía el límite de 5 000 000 bytes ni los cupos. Frontend incluye .jfif en accept.
+
+Excepción de desarrollo solicitada expresamente: APP_ENV development/test junto con
+MAIL_MODE=test devuelve verificationToken al registrar/reenviar y resetToken al recuperar,
+solo cuando realmente se emite un token. No hay token en duplicados, cuentas inexistentes
+o no elegibles. Respuestas no-store; los tokens conservan propósito, 24 h y un solo uso.
+Con Resend no se exponen; staging/producción rechazan MAIL_MODE=test.
+El frontend los mantiene exclusivamente en memoria, sin URL ni storage, y ofrece el botón
+«Verificar ahora (Modo Prueba)» en /verificar y atajo a /restablecer. Este modo permite
+activar cuentas de prueba sin acreditar control real del correo; no se utiliza en producción.
+Esta excepción sustituye las afirmaciones anteriores de respuesta siempre genérica en modo
+de prueba; en operación real la respuesta permanece genérica y no incluye tokens.

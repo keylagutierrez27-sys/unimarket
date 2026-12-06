@@ -4,8 +4,10 @@ import { apiRequest, errorMessage } from '../../app/api-client';
 import { useMailToken } from '../../app/mail-token';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
+import type { AuthActionDto } from '@unimarket/contracts/responses';
 export function VerifyEmailPage() {
-  const { token, clear } = useMailToken();
+  const { token: mailToken, testVerificationToken, setTestToken, clear } = useMailToken();
+  const token = testVerificationToken || mailToken;
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [verified, setVerified] = useState(false),
@@ -29,10 +31,12 @@ export function VerifyEmailPage() {
     setBusy(true);
     setError('');
     try {
-      await apiRequest('/auth/resend-verification', {
+      const result = await apiRequest<AuthActionDto>('/auth/resend-verification', {
         method: 'POST',
         body: JSON.stringify({ email: d.get('email') }),
       });
+      clear();
+      setTestToken('verification', result.verificationToken ?? '');
       setSent(true);
     } catch (e) {
       setError(errorMessage(e));
@@ -61,7 +65,11 @@ export function VerifyEmailPage() {
         <>
           {token && (
             <button className="button full" disabled={busy} onClick={() => void verify()}>
-              {busy ? 'Verificando…' : 'Confirmar mi correo'}
+              {busy
+                ? 'Verificando…'
+                : testVerificationToken
+                  ? 'Verificar ahora (Modo Prueba)'
+                  : 'Confirmar mi correo'}
             </button>
           )}
           <h3>¿Necesitas otro enlace?</h3>

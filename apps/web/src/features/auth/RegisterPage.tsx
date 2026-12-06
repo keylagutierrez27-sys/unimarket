@@ -3,7 +3,10 @@ import { Link } from 'react-router-dom';
 import { apiRequest, errorMessage } from '../../app/api-client';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
+import type { AuthActionDto } from '@unimarket/contracts/responses';
+import { useMailToken } from '../../app/mail-token';
 export function RegisterPage() {
+  const mail = useMailToken();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [sent, setSent] = useState(false);
@@ -15,7 +18,7 @@ export function RegisterPage() {
     try {
       if (d.get('password') !== d.get('confirmation'))
         throw new Error('Las contraseñas no coinciden.');
-      await apiRequest('/auth/register', {
+      const result = await apiRequest<AuthActionDto>('/auth/register', {
         method: 'POST',
         body: JSON.stringify({
           displayName: d.get('displayName'),
@@ -23,6 +26,7 @@ export function RegisterPage() {
           password: d.get('password'),
         }),
       });
+      mail.setTestToken('verification', result.verificationToken ?? '');
       setSent(true);
     } catch (e) {
       setError(errorMessage(e));
@@ -42,7 +46,9 @@ export function RegisterPage() {
       {sent ? (
         <div className="notice success" role="status">
           <p>Antes de publicar, confirma el acceso a tu correo institucional.</p>
-          <Link to="/verificar">Reenviar verificación</Link>
+          <Link to="/verificar">
+            {mail.testVerificationToken ? 'Continuar en Modo Prueba' : 'Reenviar verificación'}
+          </Link>
           <p>
             <Link to="/login">Ir a ingresar</Link>
           </p>

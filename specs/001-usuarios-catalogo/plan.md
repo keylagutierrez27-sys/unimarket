@@ -212,3 +212,20 @@ Workers/D1/R2 locales en escritorio/móvil. Configuración E2E usa puertos 8789/
 persistencia aislada `.wrangler/e2e`; desarrollo conserva 8787/5173 y `.wrangler/state`.
 106/107 tareas completas. T103 conserva únicamente la evaluación humana con 10 participantes
 pendiente, según instrucción del usuario. Evidencia y límites en [validation.md](validation.md).
+
+## Ajustes autorizados posteriores — 2026-12-06
+
+Se admite JFIF declarado como image/jpeg o image/pjpeg, validando bytes JPEG reales.
+El alias pjpeg se normaliza a image/jpeg antes de guardar en R2/D1; no requiere migración
+ni amplía el límite de 5 000 000 bytes ni los cupos. Frontend incluye .jfif en accept.
+
+Excepción de desarrollo solicitada expresamente: APP_ENV development/test junto con
+MAIL_MODE=test devuelve verificationToken al registrar/reenviar y resetToken al recuperar,
+solo cuando realmente se emite un token. No hay token en duplicados, cuentas inexistentes
+o no elegibles. Respuestas no-store; los tokens conservan propósito, 24 h y un solo uso.
+Con Resend no se exponen; staging/producción rechazan MAIL_MODE=test.
+El frontend los mantiene exclusivamente en memoria, sin URL ni storage, y ofrece el botón
+«Verificar ahora (Modo Prueba)» en /verificar y atajo a /restablecer. Este modo permite
+activar cuentas de prueba sin acreditar control real del correo; no se utiliza en producción.
+Esta excepción sustituye las afirmaciones anteriores de respuesta siempre genérica en modo
+de prueba; en operación real la respuesta permanece genérica y no incluye tokens.

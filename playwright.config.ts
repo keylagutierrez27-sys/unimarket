@@ -20,7 +20,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'npm run dev --workspace apps/web -- --host 127.0.0.1 --port 5189 --strictPort',
+      command:
+        'npm run dev --workspace apps/web -- --host 127.0.0.1 --port 5189 --strictPort --bypass-lock',
       url: 'http://127.0.0.1:5189',
       env: { API_PROXY_TARGET: 'http://127.0.0.1:8789' },
       reuseExistingServer: false,

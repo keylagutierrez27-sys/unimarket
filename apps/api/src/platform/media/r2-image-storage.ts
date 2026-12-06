@@ -47,7 +47,7 @@ export class StructuralImageInspector implements ImageInspector {
         }
       }
       if (!ihdr || !idat || !end) invalid();
-    } else if (mime === 'image/jpeg') {
+    } else if (mime === 'image/jpeg' || mime === 'image/pjpeg') {
       if (
         b.length < 12 ||
         b[0] !== 255 ||

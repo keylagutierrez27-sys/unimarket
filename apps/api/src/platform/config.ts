@@ -33,5 +33,6 @@ export function validateConfig(env: Bindings) {
     origin: env.APP_ORIGIN,
     keyVersion: env.AUTH_DATA_KEY_VERSION,
     secure: !local,
+    exposeTestTokens: local && env.MAIL_MODE === 'test',
   };
 }
