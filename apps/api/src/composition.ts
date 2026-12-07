@@ -1,3 +1,23 @@
+import { sessionMiddleware } from './platform/http/session-middleware';
+import { D1AgreementsRepository } from './modules/agreements/infrastructure/d1-agreements-repository';
+import { D1PaymentsRepository } from './modules/payments/infrastructure/d1-payments-repository';
+import { D1ListingReader } from './modules/catalog/infrastructure/d1-listing-reader';
+import { D1AgreementMutations } from './modules/agreements/infrastructure/d1-agreement-mutations';
+import { D1PaymentMutations } from './modules/payments/infrastructure/d1-payment-mutations';
+import { D1OperationSupport } from './modules/administration/infrastructure/d1-operation-support';
+import { D1OperationEvents } from './modules/notifications/infrastructure/d1-operation-events';
+import { D1OperationUnitOfWork } from './platform/infrastructure/d1-operation-unit-of-work';
+import { D1AgreementEvidenceGrants } from './modules/trust/infrastructure/d1-agreement-evidence-grants';
+import { D1EvidenceReadAudit } from './modules/administration/infrastructure/d1-evidence-read-audit';
+import {
+  FinancialEvidenceInspector,
+  R2EvidenceStorage,
+} from './modules/payments/infrastructure/r2-evidence-storage';
+import { AgreementsService } from './modules/agreements/application/agreements-service';
+import { PaymentsService } from './modules/payments/application/payments-service';
+import { FinancialMediaService } from './modules/payments/application/financial-media-service';
+import { mountAgreements } from './modules/agreements/presentation/routes';
+import { mountPayments } from './modules/payments/presentation/routes';
 import { D1AuditWriter } from './modules/administration/infrastructure/d1-audit-writer';
 import type { AuditStatement } from './platform/d1';
 import { Hono } from 'hono';
@@ -56,12 +76,78 @@ export function createApplication(
     },
   };
   const catalogCache = new CatalogCache(db, cache);
+  const agreementRepo = new D1AgreementsRepository(db),
+    paymentRepo = new D1PaymentsRepository(db, security);
+  const operationUow = new D1OperationUnitOfWork(
+    db,
+    [
+      new D1AgreementMutations(db),
+      new D1PaymentMutations(db),
+      new D1OperationEvents(db, () => security.id()),
+      new D1OperationSupport(db),
+    ],
+    clock,
+  );
+  const operationSecurity = {
+    id: () => security.id(),
+    hash: (value: string) => security.abuseKey(value),
+  };
+  const agreements = new AgreementsService(
+    agreementRepo,
+    new D1ListingReader(db),
+    paymentRepo,
+    operationUow,
+    operationSecurity,
+    clock,
+  );
+  const payments = new PaymentsService(
+    paymentRepo,
+    agreementRepo,
+    security,
+    config.keyVersion,
+    operationUow,
+    operationSecurity,
+    clock,
+  );
+  const financialMedia = new FinancialMediaService(
+    paymentRepo,
+    agreementRepo,
+    new FinancialEvidenceInspector(),
+    new R2EvidenceStorage(env.MEDIA),
+    new D1AgreementEvidenceGrants(db),
+    new D1EvidenceReadAudit(db, () => security.id()),
+    operationUow,
+    operationSecurity,
+    clock,
+  );
   const app = new Hono<HttpEnv>();
   configureHttp(app, env.APP_ORIGIN);
   mountUsers(app, users, config.secure);
+  const privateAuth = sessionMiddleware(users);
+  for (const prefix of ['/api/v1/requests', '/api/v1/agreements', '/api/v1/payments']) {
+    app.use(prefix, privateAuth);
+    app.use(prefix + '/*', privateAuth);
+  }
+  app.use('/api/v1/payments/media', async (c, next) => {
+    if (c.req.method === 'POST') await users.limit('upload', c.get('actor').id, 3600, 30);
+    await next();
+  });
+  mountAgreements(app, agreements);
+  mountPayments(app, payments, financialMedia);
   mountCatalog(app, catalog, (q) =>
     catalogCache.respond(env.APP_ORIGIN, q, () => catalog.search(q)),
   );
   mountMedia(app, media, users);
-  return { app, users, catalog, media, mail, security, profiles };
+  return {
+    app,
+    users,
+    catalog,
+    media,
+    mail,
+    security,
+    profiles,
+    agreements,
+    payments,
+    financialMedia,
+  };
 }

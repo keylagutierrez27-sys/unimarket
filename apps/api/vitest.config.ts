@@ -29,7 +29,20 @@ export default defineConfig({
         ],
         test: {
           name: 'workers',
-          deps: { optimizer: { ssr: { enabled: true, include: ['jsonschema'] } } },
+          deps: {
+            optimizer: {
+              ssr: {
+                enabled: true,
+                include: [
+                  'jsonschema',
+                  'pdf-lib',
+                  'pako',
+                  '@pdf-lib/standard-fonts',
+                  '@pdf-lib/upng',
+                ],
+              },
+            },
+          },
           include: ['tests/integration/**/*.test.ts', 'tests/contracts/**/*.test.ts'],
           setupFiles: ['./tests/setup.ts'],
         },

@@ -3,12 +3,12 @@
 Base `/api/v1`, JSON UTF-8; OpenAPI normativo de forma en [openapi.json](openapi.json).
 Reglas/estados de [modelo](../data-model.md) complementan el esquema, no se reducen a tipos.
 Todas las rutas son privadas y `Cache-Control: no-store`, incluidos binarios/errores.
-Este contrato describe endpoints futuros, no declara que estén implementados.
+Las 31 operaciones están implementadas en el backend y contrastadas con OpenAPI en Vitest.
 
 ## Autenticación, autorización y reintentos
 
 - Cookie `um_session` HttpOnly validada por users; cuenta habilitada/verificada y rol desde
-  sesión. ADMIN usa MFA. Extraer middleware común: el actual solo cubre /me.
+  sesión. ADMIN usa MFA. Middleware común montado en /me, /requests, /agreements y /payments.
 - Toda mutación exige Origin exacto, X-CSRF-Token válido e Idempotency-Key UUID, incluso
   uploads. Campos inesperados rechazados, nunca buyerId/sellerId/receptor enviados por cliente.
 - expectedVersion es lock del agregado, distinto de versionNumber de condiciones y

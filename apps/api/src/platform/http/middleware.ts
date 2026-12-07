@@ -41,6 +41,10 @@ export function configureHttp(app: Hono<HttpEnv>, origin: string) {
     const known = error instanceof DomainError ? error : null;
     const statuses: Record<string, number> = {
       VALIDATION_ERROR: 422,
+      STATE_CONFLICT: 409,
+      OPERATION_FORBIDDEN: 403,
+      FILE_TOO_LARGE: 413,
+      UNSUPPORTED_FILE: 415,
       EMPTY_IMAGE: 422,
       NOT_FOUND: 404,
       CONFLICT: 409,

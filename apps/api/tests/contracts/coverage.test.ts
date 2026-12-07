@@ -66,6 +66,6 @@ describe('contratos de respuestas y rutas', () => {
           const honoPath = '/api/v1' + path.replace(/\{([^}]+)\}/g, ':$1');
           expect(routes).toContain(method.toUpperCase() + ' ' + honoPath);
         }
-    expect(routes.some((r) => /\/payments|\/reservations|\/agreements/.test(r))).toBe(false);
+    expect(routes.some((r) => /\/reservations|\/reschedules|\/admin\/reports/.test(r))).toBe(false);
   });
 });

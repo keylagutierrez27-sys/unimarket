@@ -6,7 +6,9 @@
     "./users": "./src/users.ts",
     "./catalog": "./src/catalog.ts",
     "./errors": "./src/errors.ts",
-    "./responses": "./src/responses.ts"
+    "./responses": "./src/responses.ts",
+    "./agreements": "./src/agreements.ts",
+    "./payments": "./src/payments.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

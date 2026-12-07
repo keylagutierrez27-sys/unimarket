@@ -1,8 +1,8 @@
 # Guía de implementación y validación — Slice 2
 
-Este es un plan: los endpoints y vistas M04/M05 **aún no están implementados**. Los comandos
-de herramientas existen en el monorepo; los escenarios siguientes se ejecutarán durante
-implementación. Modelo y contratos: [datos](data-model.md), [HTTP](contracts/api.md),
+El backend M04/M05 está implementado: 31 operaciones HTTP y migración 0006 aplicada
+en D1 local. Las vistas y los recorridos E2E de Slice 2 siguen pendientes. Los escenarios
+API se comprueban en Vitest con D1/R2 aislados; los pasos de UI son el siguiente corte. Modelo y contratos: [datos](data-model.md), [HTTP](contracts/api.md),
 [OpenAPI](contracts/openapi.json), [UI](contracts/frontend.md), [migración](contracts/migration-0006.md).
 
 ## Preparación
@@ -17,8 +17,8 @@ npm run db:migrate --workspace apps/api
 ```
 
 Generar claves solo si `.dev.vars` no existe; el script no reemplaza claves existentes.
-Cuando se implemente0006, db:migrate aplicará ese incremento después de0001–0005;
-esta planificación no ha añadido/aplicado la migración operativa. Nunca editar0002
+`db:migrate` aplica 0006 después de 0001–0005; en este workspace ya está aplicada.
+El preflight rechaza historia financiera ambigua y conserva datos e identificadores. Nunca editar0002
 para incorporar cambios M04/M05. No ejecutar el contrato documental como si fuera SQL.
 
 Abrir terminales independientes con `npm run dev:api` y `npm run dev:web`;

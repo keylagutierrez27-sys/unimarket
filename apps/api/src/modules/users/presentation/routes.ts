@@ -1,4 +1,5 @@
-import type { Hono, MiddlewareHandler } from 'hono';
+import { AppError } from '../../../platform/application/errors';
+import type { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
 import {
@@ -13,7 +14,7 @@ import {
 import type { UsersService } from '../application/users-service';
 import type { HttpEnv } from '../../../platform/http/types';
 import { jsonBody } from '../../../platform/http/middleware';
-import { AppError } from '../../../platform/application/errors';
+import { sessionMiddleware } from '../../../platform/http/session-middleware';
 export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: boolean) {
   const ip = (c: { req: { header(name: string): string | undefined } }) =>
     c.req.header('CF-Connecting-IP') ?? 'local';
@@ -102,15 +103,7 @@ export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: bool
     deleteCookie(c, 'um_session', { path: '/api', secure, httpOnly: true, sameSite: 'Lax' });
     return c.body(null, 204);
   });
-  const auth: MiddlewareHandler<HttpEnv> = async (c, next) => {
-    const cookie = getCookie(c, 'um_session');
-    if (!cookie) throw new AppError(401, 'UNAUTHENTICATED', 'Inicie sesión');
-    const actor = await users.authenticate(cookie);
-    c.set('actor', actor);
-    if (!['GET', 'HEAD'].includes(c.req.method))
-      await users.checkCsrf(actor, c.req.header('X-CSRF-Token') ?? '');
-    await next();
-  };
+  const auth = sessionMiddleware(users);
   app.use('/api/v1/me', auth);
   app.use('/api/v1/me/*', auth);
   app.get('/api/v1/me', async (c) => c.json(await users.ownProfile(c.get('actor'))));

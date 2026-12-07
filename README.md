@@ -6,6 +6,11 @@ RF-01 a RF-13 implementados en API y SPA: catálogo público, detalle/oferente, 
 verificación, login/recuperación, perfil y gestión de productos/servicios.
 La evaluación humana de SC-006/SC-007 con 10 participantes queda pendiente.
 
+Slice 2: backend M04/M05 implementado (31 operaciones HTTP), acuerdos versionados,
+pagos P2P manuales, pruebas privadas en R2, entrega, cancelaciones y devoluciones.
+La migración `0006_slice2_operations.sql` está disponible y aplicada en D1 local.
+El frontend de Slice 2 sigue pendiente; [validación y alcance](specs/002-acuerdos-pagos-p2p/validation.md).
+
 ## Ejecutar en local
 
 Requiere Node 24 y npm. Desde la raíz:
