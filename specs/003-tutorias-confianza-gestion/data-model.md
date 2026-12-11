@@ -140,3 +140,314 @@ Si una tarea legada recibe un nuevo intento, su modo actual se registra explíci
 como el de ese intento, sin afirmar cómo fueron intentos anteriores. Un intento real
 anterior de resultado incierto sin fecha verificable requiere revisión ADMIN, no envío
 ciego. Nuevas tareas de acceso incluyen delivery_mode desde el mismo batch del usuario.
+
+## Registro de campos canonicos
+
+Identificadores exactos para trazabilidad de tareas. Las restricciones transversales y
+relacionales de los apartados anteriores se aplican además del tipo/constraint listado.
+Esto registra nombres existentes/aditivos; no crea columnas ni modifica reglas aprobadas.
+Los campos no alterados de S1/S2 se preservan al integrar nuevas funciones.
+
+| Entity.field | Definición canónica y sección aplicable |
+| --- | --- |
+| `tutoring_offers.listing_id` | TEXT PRIMARY KEY REFERENCES catalog_listings(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_offers.tutor_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_offers.course` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_offers.topic` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_offers.duration_minutes` | INTEGER NOT NULL CHECK (duration_minutes>0); columna existente, invariantes del apartado propietario. |
+| `tutoring_offers.school_id` | TEXT NULL FK users_schools; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_offers.allowed_modalities_json` | TEXT NULL (array sin duplicados de IN_PERSON/ONLINE); adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_offers.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_offers.updated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_availability.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `tutoring_availability.tutor_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_availability.starts_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_availability.ends_at` | INTEGER NOT NULL CHECK (ends_at>starts_at); columna existente, invariantes del apartado propietario. |
+| `tutoring_availability.active` | INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)); columna existente, invariantes del apartado propietario. |
+| `tutoring_availability.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_availability.updated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_requests.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `agreements_requests.listing_id` | TEXT NOT NULL REFERENCES catalog_listings(id); columna existente, invariantes del apartado propietario. |
+| `agreements_requests.buyer_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `agreements_requests.seller_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `agreements_requests.status` | TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','CONTINUE','REJECTED')); columna existente, invariantes del apartado propietario. |
+| `agreements_requests.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `agreements_requests.resolved_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `agreements_requests.lock_version` | INTEGER NOT NULL DEFAULT 1 CHECK(lock_version>=1); columna existente de 0006. |
+| `agreements_requests.tutoring_availability_id` | TEXT NULL FK; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_requests.tutoring_starts_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_requests.tutoring_ends_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_requests.tutoring_modality` | TEXT NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.agreement_id` | TEXT NOT NULL REFERENCES agreements_agreements(id); columna existente, invariantes del apartado propietario. |
+| `agreements_versions.version` | INTEGER NOT NULL CHECK (version>=1); columna existente, invariantes del apartado propietario. |
+| `agreements_versions.amount_cents` | INTEGER NOT NULL CHECK (amount_cents>0); columna existente, invariantes del apartado propietario. |
+| `agreements_versions.currency` | TEXT NOT NULL DEFAULT 'PEN' CHECK (currency='PEN'); columna existente, invariantes del apartado propietario. |
+| `agreements_versions.conditions` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `agreements_versions.due_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `agreements_versions.created_by` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `agreements_versions.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `agreements_versions.tutoring_availability_id` | TEXT NULL FK; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.tutoring_starts_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.tutoring_ends_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.tutoring_modality` | TEXT NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.tutoring_duration_minutes` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `agreements_versions.tutoring_access_not_before` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.listing_id` | TEXT NOT NULL REFERENCES tutoring_offers(listing_id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.agreement_id` | TEXT NOT NULL UNIQUE REFERENCES agreements_agreements(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.tutor_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.student_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.starts_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.ends_at` | INTEGER NOT NULL CHECK (ends_at>starts_at); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.modality` | TEXT NOT NULL CHECK (modality IN ('IN_PERSON','ONLINE')); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.status` | TEXT NOT NULL DEFAULT 'REQUESTED' CHECK (status IN ('REQUESTED','PENDING_PAYMENT','CONFIRMED','REJECTED','CANCELLED')); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.version` | INTEGER NOT NULL DEFAULT 1 CHECK (version>=1); columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_reservations.availability_id` | TEXT NULL FK; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.agreement_version` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.duration_minutes` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.reschedule_count` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.updated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.last_confirmation_code` | TEXT NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reservations.last_confirmation_attempt_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reschedules.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.reservation_id` | TEXT NOT NULL REFERENCES tutoring_reservations(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.proposed_by` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.starts_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.ends_at` | INTEGER NOT NULL CHECK (ends_at>starts_at); columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.status` | TEXT NOT NULL DEFAULT 'PROPOSED' CHECK (status IN ('PROPOSED','ACCEPTED','REJECTED')); columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.resolved_by` | TEXT REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.resolved_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `tutoring_reschedules.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reschedules.reservation_version` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reschedules.previous_starts_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reschedules.previous_ends_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_reschedules.availability_id` | TEXT NULL FK; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_session_access.reservation_id` | TEXT PRIMARY KEY REFERENCES tutoring_reservations(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_session_access.access_encrypted` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_session_access.key_version` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_session_access.updated_by` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `tutoring_session_access.updated_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `tutoring_session_access.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `tutoring_session_access.not_before` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_reviews.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `trust_reviews.agreement_id` | TEXT NOT NULL REFERENCES agreements_agreements(id); columna existente, invariantes del apartado propietario. |
+| `trust_reviews.author_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_reviews.subject_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_reviews.rating` | INTEGER NOT NULL CHECK (typeof(rating)='integer' AND rating BETWEEN 1 AND 5); columna existente, invariantes del apartado propietario. |
+| `trust_reviews.comment` | TEXT NOT NULL DEFAULT ''; columna existente, invariantes del apartado propietario. |
+| `trust_reviews.valid` | INTEGER NOT NULL DEFAULT 1 CHECK (valid IN (0,1)); columna existente, invariantes del apartado propietario. |
+| `trust_reviews.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incidents.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `trust_incidents.reporter_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incidents.target_user_id` | TEXT REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incidents.target_listing_id` | TEXT REFERENCES catalog_listings(id); columna existente, invariantes del apartado propietario. |
+| `trust_incidents.target_agreement_id` | TEXT REFERENCES agreements_agreements(id); columna existente, invariantes del apartado propietario. |
+| `trust_incidents.reason` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incidents.status` | TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','IN_REVIEW','RESOLVED')); columna existente, invariantes del apartado propietario. |
+| `trust_incidents.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incidents.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incidents.updated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incidents.resolved_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incidents.access_scope` | TEXT NOT NULL DEFAULT REPORTER_ONLY; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incidents.target_agreement_status_snapshot` | TEXT NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incident_evidence.incident_id` | TEXT NOT NULL REFERENCES trust_incidents(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_evidence.media_id` | TEXT NOT NULL REFERENCES media_objects(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_evidence.added_by` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_evidence.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.incident_id` | TEXT NOT NULL REFERENCES trust_incidents(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.user_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.granted_by` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.justification` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.granted_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.revoked_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `trust_incident_access.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incident_resolutions.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `trust_incident_resolutions.incident_id` | TEXT NOT NULL REFERENCES trust_incidents(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_resolutions.admin_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `trust_incident_resolutions.resolution` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incident_resolutions.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `trust_incident_resolutions.operation_id` | TEXT NULL UNIQUE; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `trust_incident_resolutions.incident_version` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `media_objects.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `media_objects.owner_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `media_objects.object_key` | TEXT NOT NULL UNIQUE; columna existente, invariantes del apartado propietario. |
+| `media_objects.context` | TEXT NOT NULL CHECK (context IN ('PROFILE','LISTING','PAYMENT','INCIDENT')); columna existente, invariantes del apartado propietario. |
+| `media_objects.content_type` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `media_objects.size_bytes` | INTEGER NOT NULL CHECK (size_bytes>0); columna existente, invariantes del apartado propietario. |
+| `media_objects.sha256` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `media_objects.state` | TEXT NOT NULL DEFAULT 'STAGED' CHECK (state IN ('STAGED','CLAIMED','ABANDONED')); columna existente, invariantes del apartado propietario. |
+| `media_objects.claimed_entity_id` | TEXT; columna existente, invariantes del apartado propietario. |
+| `media_objects.claimed_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `media_objects.abandoned_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `media_objects.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `media_objects.visibility` | TEXT NOT NULL DEFAULT 'PRIVATE' CHECK(visibility='PRIVATE'); columna existente de 0006. |
+| `notifications_events.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `notifications_events.event_type` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_events.aggregate_type` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_events.aggregate_id` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_events.payload_json` | TEXT NOT NULL CHECK (json_valid(payload_json)); columna existente, invariantes del apartado propietario. |
+| `notifications_events.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_events.published_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.event_id` | TEXT NOT NULL REFERENCES notifications_events(id); columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.user_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.type` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.target_path` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_notifications.read_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.event_id` | TEXT NOT NULL REFERENCES notifications_events(id); columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.user_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.template` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.encrypted_payload` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.key_version` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.status` | TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','SENDING','SENT','FAILED')); columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.attempts` | INTEGER NOT NULL DEFAULT 0 CHECK (attempts>=0); columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.next_attempt_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.lease_until` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.provider_message_id` | TEXT; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.last_error_code` | TEXT; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.sent_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `notifications_email_tasks.delivery_mode` | TEXT NULL CHECK(TEST/RESEND); adición de 0007 según la tabla y reglas del apartado propietario. |
+| `notifications_email_tasks.simulated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `notifications_email_tasks.lease_token` | TEXT NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `notifications_email_tasks.last_attempt_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `notifications_email_tasks.first_attempt_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `catalog_categories.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `catalog_categories.slug` | TEXT NOT NULL UNIQUE; columna existente, invariantes del apartado propietario. |
+| `catalog_categories.name` | TEXT NOT NULL UNIQUE; columna existente, invariantes del apartado propietario. |
+| `catalog_categories.listing_type` | TEXT NOT NULL CHECK (listing_type IN ('PRODUCT','SERVICE')); columna existente, invariantes del apartado propietario. |
+| `catalog_categories.active` | INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)); columna existente, invariantes del apartado propietario. |
+| `catalog_categories.lock_version` | INTEGER NOT NULL DEFAULT 1; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `catalog_categories.created_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `catalog_categories.updated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `catalog_categories.deactivated_at` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `users_accounts.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `users_accounts.email` | TEXT NOT NULL COLLATE NOCASE UNIQUE CHECK (email=lower(trim(email))); columna existente, invariantes del apartado propietario. |
+| `users_accounts.password_hash` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_accounts.password_salt` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_accounts.password_algorithm` | TEXT NOT NULL DEFAULT 'PBKDF2-SHA256' CHECK (password_algorithm='PBKDF2-SHA256'); columna existente, invariantes del apartado propietario. |
+| `users_accounts.password_iterations` | INTEGER NOT NULL CHECK (password_iterations>0); columna existente, invariantes del apartado propietario. |
+| `users_accounts.password_pepper_version` | TEXT NOT NULL DEFAULT 'v1'; columna existente, invariantes del apartado propietario. |
+| `users_accounts.role` | TEXT NOT NULL DEFAULT 'STUDENT' CHECK (role IN ('STUDENT','ADMIN')); columna existente, invariantes del apartado propietario. |
+| `users_accounts.verified_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `users_accounts.enabled` | INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)); columna existente, invariantes del apartado propietario. |
+| `users_accounts.auth_version` | INTEGER NOT NULL DEFAULT 1 CHECK (auth_version>=1); columna existente, invariantes del apartado propietario. |
+| `users_accounts.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_accounts.updated_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_sessions.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `users_sessions.user_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `users_sessions.auth_version` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_sessions.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_sessions.expires_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `users_sessions.revoked_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `users_sessions.mfa_verified_at` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `catalog_listings.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `catalog_listings.owner_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.type` | TEXT NOT NULL CHECK (type IN ('PRODUCT','SERVICE')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.category_id` | TEXT NOT NULL REFERENCES catalog_categories(id); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.title` | TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 5 AND 120); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.description` | TEXT NOT NULL CHECK (length(trim(description)) BETWEEN 10 AND 5000); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.search_text` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `catalog_listings.price_kind` | TEXT NOT NULL CHECK (price_kind IN ('FIXED','QUOTE')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.price_cents` | INTEGER; columna existente, invariantes del apartado propietario. |
+| `catalog_listings.currency` | TEXT NOT NULL DEFAULT 'PEN' CHECK (currency='PEN'); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.condition` | TEXT CHECK (condition IN ('LIKE_NEW','GOOD','FAIR')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.service_kind` | TEXT CHECK (service_kind IN ('TUTORING','PROGRAMMING','DESIGN','PRINTING')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.modality` | TEXT CHECK (modality IN ('IN_PERSON','ONLINE','BOTH')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.status` | TEXT NOT NULL DEFAULT 'PAUSED' CHECK (status IN ('AVAILABLE','PAUSED','SOLD','UNAVAILABLE')); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.restricted` | INTEGER NOT NULL DEFAULT 0 CHECK (restricted IN (0,1)); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.version` | INTEGER NOT NULL DEFAULT 1 CHECK (version>=1); columna existente, invariantes del apartado propietario. |
+| `catalog_listings.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `catalog_listings.updated_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.actor_id` | TEXT REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.action` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.entity_type` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.entity_id` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.metadata_json` | TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(metadata_json)); columna existente, invariantes del apartado propietario. |
+| `administration_audit_entries.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.id` | TEXT PRIMARY KEY; columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.admin_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.user_id` | TEXT REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.listing_id` | TEXT REFERENCES catalog_listings(id); columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.action` | TEXT NOT NULL CHECK (action IN ('RESTRICT','REHABILITATE')); columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.reason` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_moderation_actions.operation_id` | TEXT NULL UNIQUE; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `administration_idempotency_keys.actor_id` | TEXT NOT NULL REFERENCES users_accounts(id); columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.operation` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.request_key` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.request_hash` | TEXT NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.status_code` | INTEGER NOT NULL CHECK (status_code BETWEEN 200 AND 599); columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.response_json` | TEXT NOT NULL CHECK (json_valid(response_json)); columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.created_at` | INTEGER NOT NULL; columna existente, invariantes del apartado propietario. |
+| `administration_idempotency_keys.actor_session_id` | TEXT NULL FK users_sessions; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `administration_idempotency_keys.actor_auth_version` | INTEGER NULL; adición de 0007 según la tabla y reglas del apartado propietario. |
+| `administration_idempotency_keys.guard_json` | TEXT NULL CHECK(json_valid cuando no NULL); adición de 0007 según la tabla y reglas del apartado propietario. |
+| `ReportCriteria.kind` | agreements/payments/tutoring/incidents/audit; proyección allowlist de contracts/reports.md. |
+| `ReportCriteria.from` | RFC3339/UTC inclusivo; rango coherente con to. |
+| `ReportCriteria.to` | RFC3339/UTC exclusivo, posterior a from. |
+| `ReportCriteria.categoryId` | Opcional; UNKNOWN no equivale a TODOS; incompatible con audit. |
+| `ReportCriteria.facultyId` | Opcional, afiliación actual explícita; incompatible con audit. |
+| `ReportCriteria.fingerprint` | Firmado y ligado a actor/criterios/corte/marcador; cambio relevante exige refrescar. |
+| `ReportCriteria.asOf` | Corte observable consistente, no reconstrucción histórica inventada. |
+| `ReportCriteria.auditCutoff` | Prefijo rowid de auditoría inmutable del preview; no incluir registros posteriores. |
+| `ExportWorkbook.rowCount` | Máximo5000 filas no vacías en todas las hojas, encabezados/resumen/criterios incluidos; no truncar. |
+| `ExportWorkbook.cellCount` | Máximo100000 celdas no vacías en todo el libro; exceso rechaza. |
+| `ExportWorkbook.sheets` | Datos/Resumen/Criterios, más Reembolsos en payments; sin hojas ocultas/macros. |
+| `ExportWorkbook.cells` | Allowlist, strings t=s sin f/F ni links, números t=n, fechas ISO UTC; sin secretos. |
+| `ExportWorkbook.mime` | application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; attachment/no-store/nosniff. |
+| `ExportWorkbook.bytes` | ZIP/OOXML válido y abrible por lector independiente; no CSV renombrado. |
+| `agreements_agreements.id` | TEXT PRIMARY KEY; campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.request_id` | TEXT NOT NULL UNIQUE REFERENCES agreements_requests(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.listing_id` | TEXT NOT NULL REFERENCES catalog_listings(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.buyer_id` | TEXT NOT NULL REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.seller_id` | TEXT NOT NULL REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.status` | TEXT NOT NULL DEFAULT 'PENDING_ACCEPTANCE' CHECK (status IN ('PENDING_ACCEPTANCE','ACCEPTED','CANCELLED','COMPLETED')); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.current_version` | INTEGER NOT NULL DEFAULT 1 CHECK (current_version>=1); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.lock_version` | INTEGER NOT NULL DEFAULT 1 CHECK (lock_version>=1); campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.created_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `agreements_agreements.updated_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.id` | TEXT PRIMARY KEY; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.agreement_id` | TEXT NOT NULL UNIQUE REFERENCES agreements_agreements(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.receiver_id` | TEXT NOT NULL REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.status` | TEXT NOT NULL DEFAULT 'UNREPORTED' CHECK (status IN ('UNREPORTED','REPORTED','OBSERVED','RECEIVED')); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.received_by` | TEXT REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.received_at` | INTEGER; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.lock_version` | INTEGER NOT NULL DEFAULT 1 CHECK (lock_version>=1); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.created_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_records.confirmed_report_version` | INTEGER; definición existente0006, no cambiar su semántica. |
+| `payments_reports.payment_id` | TEXT NOT NULL REFERENCES payments_records(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.report_version` | INTEGER NOT NULL CHECK (report_version>=1); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.reporter_id` | TEXT NOT NULL REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.amount_cents` | INTEGER NOT NULL CHECK (amount_cents>0); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.method` | TEXT NOT NULL CHECK (method IN ('YAPE','PLIN','TRANSFER')); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.paid_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.reference` | TEXT; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.evidence_id` | TEXT NOT NULL REFERENCES media_objects(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.created_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_reports.payment_details_id` | TEXT REFERENCES payments_details(id); definición existente0006, no cambiar su semántica. |
+| `payments_reports.details_version` | INTEGER; definición existente0006, no cambiar su semántica. |
+| `payments_reports.details_snapshot_encrypted` | TEXT; definición existente0006, no cambiar su semántica. |
+| `payments_reports.snapshot_key_version` | TEXT; definición existente0006, no cambiar su semántica. |
+| `payments_reports.clarification` | TEXT; definición existente0006, no cambiar su semántica. |
+| `payments_refunds.id` | TEXT PRIMARY KEY; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.payment_id` | TEXT NOT NULL REFERENCES payments_records(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.amount_cents` | INTEGER NOT NULL CHECK (amount_cents>0); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.reason` | TEXT NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.status` | TEXT NOT NULL CHECK (status IN ('REPORTED','CONFIRMED','DISPUTED')); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.evidence_id` | TEXT REFERENCES media_objects(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.reported_by` | TEXT NOT NULL REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.confirmed_by` | TEXT REFERENCES users_accounts(id); campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.created_at` | INTEGER NOT NULL; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.confirmed_at` | INTEGER; campo S2 conservado al coordinar o proyectar Slice3. |
+| `payments_refunds.lock_version` | INTEGER NOT NULL DEFAULT 1 CHECK(lock_version>=1); definición existente0006, no cambiar su semántica. |
+| `payments_refunds.source_report_version` | INTEGER; definición existente0006, no cambiar su semántica. |
+| `payments_refunds.source_payment_status` | TEXT; definición existente0006, no cambiar su semántica. |
+| `payments_refunds.cancelled_agreement_version` | INTEGER; definición existente0006, no cambiar su semántica. |
+| `catalog_cache_state.id` | INTEGER PK, único registro id=1 existente en0002; preservar ADR-10. |
+| `catalog_cache_state.revision` | INTEGER NOT NULL DEFAULT0, revision>=0; incrementar en cambios públicos pertinentes dentro del batch, sin resetear. |
