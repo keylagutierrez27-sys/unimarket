@@ -8,7 +8,12 @@
     "./errors": "./src/errors.ts",
     "./responses": "./src/responses.ts",
     "./agreements": "./src/agreements.ts",
-    "./payments": "./src/payments.ts"
+    "./payments": "./src/payments.ts",
+    "./slice3": "./src/slice3.ts",
+    "./tutoring": "./src/tutoring.ts",
+    "./trust": "./src/trust.ts",
+    "./notifications": "./src/notifications.ts",
+    "./administration": "./src/administration.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

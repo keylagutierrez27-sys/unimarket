@@ -1,0 +1,1 @@
+export const usersStockQuery = `SELECT count(*) AS count FROM users_accounts a LEFT JOIN users_profiles u ON u.user_id=a.id LEFT JOIN users_schools s ON s.id=u.school_id WHERE a.enabled=1 AND a.verified_at IS NOT NULL AND (? IS NULL OR COALESCE(s.faculty_id,'UNKNOWN')=?)`;

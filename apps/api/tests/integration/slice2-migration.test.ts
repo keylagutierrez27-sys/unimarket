@@ -16,29 +16,44 @@ async function legacy(receivedEvent: boolean) {
       .map((o) =>
         db.prepare(`DROP ${o.type.toUpperCase()} IF EXISTS "${o.name.replace(/"/g, '""')}"`),
       ),
-    ...env.TEST_MIGRATIONS.slice(0, -1).flatMap((m) => m.queries.map((q) => db.prepare(q))),
+    ...env.TEST_MIGRATIONS.slice(0, 5).flatMap((m) => m.queries.map((q) => db.prepare(q))),
   ]);
-  const f = await fixture(),
-    s = await f.student(),
-    b = await f.student('legacy@unsch.edu.pe'),
-    image = await upload(f, s);
-  const response = await f.request(
-    '/me/listings',
-    'POST',
-    {
-      type: 'PRODUCT',
-      title: 'Libro legado',
-      description: 'Un libro universitario conservado.',
-      categoryId: 'cat-libros',
-      pricingMode: 'FIXED',
-      priceCents: 1000,
-      condition: 'GOOD',
-      imageIds: [image],
-    },
-    s,
-  );
-  expect(response.status).toBe(201);
-  const { listing } = (await response.json()) as { listing: { id: string } };
+  // Seed the historical schema directly; current authentication requires 0007.
+  const f = { now: () => 1800000000 },
+    s = { id: crypto.randomUUID() },
+    b = { id: crypto.randomUUID() },
+    image = crypto.randomUUID(),
+    listing = { id: crypto.randomUUID() };
+  await db.batch([
+    ...[s, b].map((u, i) =>
+      db
+        .prepare(
+          "INSERT INTO users_accounts(id,email,password_hash,password_salt,password_iterations,verified_at,created_at,updated_at) VALUES(?,?,'hash','salt',1,?,?,?)",
+        )
+        .bind(u.id, 'legacy' + i + '@unsch.edu.pe', f.now(), f.now(), f.now()),
+    ),
+    db
+      .prepare(
+        "INSERT INTO media_objects(id,owner_id,object_key,context,content_type,size_bytes,sha256,created_at) VALUES(?,?,'legacy/image','LISTING','image/png',1,'hash',?)",
+      )
+      .bind(image, s.id, f.now()),
+    db
+      .prepare(
+        "INSERT INTO catalog_listings(id,owner_id,type,category_id,title,description,search_text,price_kind,price_cents,condition,status,created_at,updated_at) VALUES(?,?,'PRODUCT','cat-libros','Libro legado','Un libro conservado','libro','FIXED',1000,'GOOD','PAUSED',?,?)",
+      )
+      .bind(listing.id, s.id, f.now(), f.now()),
+  ]);
+  await db.batch([
+    db
+      .prepare(
+        "UPDATE media_objects SET state='CLAIMED',claimed_entity_id=?,claimed_at=? WHERE id=?",
+      )
+      .bind(listing.id, f.now(), image),
+    db
+      .prepare('INSERT INTO catalog_listing_images(listing_id,media_id,position) VALUES(?,?,1)')
+      .bind(listing.id, image),
+    db.prepare("UPDATE catalog_listings SET status='AVAILABLE' WHERE id=?").bind(listing.id),
+  ]);
   const request = crypto.randomUUID(),
     agreement = crypto.randomUUID(),
     payment = crypto.randomUUID();
@@ -82,7 +97,7 @@ async function legacy(receivedEvent: boolean) {
 }
 it('0006 conserva identificadores e historia y deriva únicamente revisión confirmada determinista', async () => {
   const { db, payment, agreement } = await legacy(true);
-  await db.batch(env.TEST_MIGRATIONS.at(-1)!.queries.map((q) => db.prepare(q)));
+  await db.batch(env.TEST_MIGRATIONS[5]!.queries.map((q) => db.prepare(q)));
   expect(
     await db
       .prepare('SELECT id,status,confirmed_report_version FROM payments_records WHERE id=?')
@@ -101,7 +116,7 @@ it('0006 conserva identificadores e historia y deriva únicamente revisión conf
 it('preflight ambiguo aborta todo el batch, incluyendo ALTER, sin borrar registros', async () => {
   const { db, payment } = await legacy(false);
   await expect(
-    db.batch(env.TEST_MIGRATIONS.at(-1)!.queries.map((q) => db.prepare(q))),
+    db.batch(env.TEST_MIGRATIONS[5]!.queries.map((q) => db.prepare(q))),
   ).rejects.toThrow();
   expect(
     await db.prepare('SELECT id,status FROM payments_records WHERE id=?').bind(payment).first(),

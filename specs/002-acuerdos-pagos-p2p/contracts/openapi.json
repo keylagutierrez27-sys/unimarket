@@ -32,7 +32,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["buyer", "seller"]
+              "enum": [
+                "buyer",
+                "seller"
+              ]
             }
           },
           {
@@ -41,7 +44,11 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["PENDING", "CONTINUE", "REJECTED"]
+              "enum": [
+                "PENDING",
+                "CONTINUE",
+                "REJECTED"
+              ]
             }
           },
           {
@@ -798,7 +805,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["buyer", "seller"]
+              "enum": [
+                "buyer",
+                "seller"
+              ]
             }
           },
           {
@@ -807,7 +817,12 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["PENDING_ACCEPTANCE", "ACCEPTED", "CANCELLED", "COMPLETED"]
+              "enum": [
+                "PENDING_ACCEPTANCE",
+                "ACCEPTED",
+                "CANCELLED",
+                "COMPLETED"
+              ]
             }
           },
           {
@@ -4820,11 +4835,17 @@
                 }
               }
             },
-            "required": ["code", "message", "requestId"],
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "additionalProperties": false
       },
       "MutationResult": {
@@ -4849,7 +4870,10 @@
                 "format": "uuid"
               }
             },
-            "required": ["type", "id"],
+            "required": [
+              "type",
+              "id"
+            ],
             "additionalProperties": false
           },
           "replayed": {
@@ -4860,7 +4884,11 @@
             "minimum": 1
           }
         },
-        "required": ["resource", "replayed", "currentVersion"],
+        "required": [
+          "resource",
+          "replayed",
+          "currentVersion"
+        ],
         "additionalProperties": false
       },
       "Pagination": {
@@ -4884,7 +4912,12 @@
             "minimum": 0
           }
         },
-        "required": ["page", "pageSize", "total", "totalPages"],
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ],
         "additionalProperties": false
       },
       "Request": {
@@ -4913,7 +4946,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["PENDING", "CONTINUE", "REJECTED"]
+            "enum": [
+              "PENDING",
+              "CONTINUE",
+              "REJECTED"
+            ]
           },
           "version": {
             "type": "integer",
@@ -4968,6 +5005,16 @@
                 "CONFIRM_REFUND"
               ]
             }
+          },
+          "tutoringSelection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutoringIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4994,7 +5041,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["UNREPORTED", "REPORTED", "OBSERVED", "CONFIRMED"]
+            "enum": [
+              "UNREPORTED",
+              "REPORTED",
+              "OBSERVED",
+              "CONFIRMED"
+            ]
           },
           "version": {
             "type": "integer",
@@ -5067,7 +5119,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["NONE", "REPORTED", "REFUNDED", "DISPUTED"]
+            "enum": [
+              "NONE",
+              "REPORTED",
+              "REFUNDED",
+              "DISPUTED"
+            ]
           },
           "version": {
             "anyOf": [
@@ -5104,7 +5161,13 @@
             ]
           }
         },
-        "required": ["id", "status", "version", "amountCents", "confirmedAt"],
+        "required": [
+          "id",
+          "status",
+          "version",
+          "amountCents",
+          "confirmedAt"
+        ],
         "additionalProperties": false
       },
       "Cancellation": {
@@ -5118,7 +5181,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["UNILATERAL", "MUTUAL"]
+                "enum": [
+                  "UNILATERAL",
+                  "MUTUAL"
+                ]
               },
               {
                 "type": "null"
@@ -5127,7 +5193,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["REQUESTED", "ACCEPTED", "REJECTED"]
+            "enum": [
+              "REQUESTED",
+              "ACCEPTED",
+              "REJECTED"
+            ]
           },
           "version": {
             "type": "integer",
@@ -5273,7 +5343,12 @@
           },
           "status": {
             "type": "string",
-            "enum": ["PENDING_ACCEPTANCE", "ACCEPTED", "CANCELLED", "COMPLETED"]
+            "enum": [
+              "PENDING_ACCEPTANCE",
+              "ACCEPTED",
+              "CANCELLED",
+              "COMPLETED"
+            ]
           },
           "version": {
             "type": "integer",
@@ -5298,7 +5373,11 @@
           },
           "deliveryStatus": {
             "type": "string",
-            "enum": ["PENDING", "FULFILLMENT_REPORTED", "RECEIPT_CONFIRMED"]
+            "enum": [
+              "PENDING",
+              "FULFILLMENT_REPORTED",
+              "RECEIPT_CONFIRMED"
+            ]
           },
           "fulfilledAt": {
             "anyOf": [
@@ -5369,6 +5448,16 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "tutoringTerms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutoringTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -5443,9 +5532,22 @@
                   "format": "date-time"
                 }
               },
-              "required": ["userId", "acceptedAt"],
+              "required": [
+                "userId",
+                "acceptedAt"
+              ],
               "additionalProperties": false
             }
+          },
+          "tutoringTerms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutoringTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -5470,7 +5572,9 @@
             }
           }
         },
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "additionalProperties": false
       },
       "PaymentDetails": {
@@ -5482,7 +5586,11 @@
           },
           "method": {
             "type": "string",
-            "enum": ["YAPE", "PLIN", "TRANSFER"]
+            "enum": [
+              "YAPE",
+              "PLIN",
+              "TRANSFER"
+            ]
           },
           "holderName": {
             "type": "string",
@@ -5539,7 +5647,9 @@
             }
           }
         },
-        "required": ["items"],
+        "required": [
+          "items"
+        ],
         "additionalProperties": false
       },
       "InstructionsSnapshot": {
@@ -5547,7 +5657,11 @@
         "properties": {
           "method": {
             "type": "string",
-            "enum": ["YAPE", "PLIN", "TRANSFER"]
+            "enum": [
+              "YAPE",
+              "PLIN",
+              "TRANSFER"
+            ]
           },
           "holderName": {
             "type": "string",
@@ -5571,7 +5685,12 @@
             ]
           }
         },
-        "required": ["method", "holderName", "destination", "qrMediaId"],
+        "required": [
+          "method",
+          "holderName",
+          "destination",
+          "qrMediaId"
+        ],
         "additionalProperties": false
       },
       "PaymentReport": {
@@ -5595,7 +5714,11 @@
           },
           "method": {
             "type": "string",
-            "enum": ["YAPE", "PLIN", "TRANSFER"]
+            "enum": [
+              "YAPE",
+              "PLIN",
+              "TRANSFER"
+            ]
           },
           "paidAt": {
             "type": "string",
@@ -5680,7 +5803,11 @@
           },
           "status": {
             "type": "string",
-            "enum": ["REPORTED", "REFUNDED", "DISPUTED"]
+            "enum": [
+              "REPORTED",
+              "REFUNDED",
+              "DISPUTED"
+            ]
           },
           "amountCents": {
             "type": "integer",
@@ -5707,7 +5834,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": ["REPORTED", "CONFIRMED"]
+                "enum": [
+                  "REPORTED",
+                  "CONFIRMED"
+                ]
               },
               {
                 "type": "null"
@@ -5804,7 +5934,11 @@
             ]
           }
         },
-        "required": ["payment", "reports", "refund"],
+        "required": [
+          "payment",
+          "reports",
+          "refund"
+        ],
         "additionalProperties": false
       },
       "HistoryItem": {
@@ -5855,7 +5989,15 @@
             ]
           }
         },
-        "required": ["id", "action", "actorId", "entityId", "createdAt", "reason", "versionNumber"],
+        "required": [
+          "id",
+          "action",
+          "actorId",
+          "entityId",
+          "createdAt",
+          "reason",
+          "versionNumber"
+        ],
         "additionalProperties": false
       },
       "RequestPage": {
@@ -5871,7 +6013,10 @@
             "$ref": "#/components/schemas/Pagination"
           }
         },
-        "required": ["items", "pagination"],
+        "required": [
+          "items",
+          "pagination"
+        ],
         "additionalProperties": false
       },
       "AgreementPage": {
@@ -5887,7 +6032,10 @@
             "$ref": "#/components/schemas/Pagination"
           }
         },
-        "required": ["items", "pagination"],
+        "required": [
+          "items",
+          "pagination"
+        ],
         "additionalProperties": false
       },
       "HistoryPage": {
@@ -5903,7 +6051,10 @@
             "$ref": "#/components/schemas/Pagination"
           }
         },
-        "required": ["items", "pagination"],
+        "required": [
+          "items",
+          "pagination"
+        ],
         "additionalProperties": false
       },
       "FinancialMedia": {
@@ -5915,7 +6066,11 @@
           },
           "purpose": {
             "type": "string",
-            "enum": ["PAYMENT_PROOF", "REFUND_PROOF", "PAYMENT_QR"]
+            "enum": [
+              "PAYMENT_PROOF",
+              "REFUND_PROOF",
+              "PAYMENT_QR"
+            ]
           },
           "visibility": {
             "type": "string",
@@ -5923,7 +6078,12 @@
           },
           "mime": {
             "type": "string",
-            "enum": ["image/jpeg", "image/png", "image/webp", "application/pdf"]
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf"
+            ]
           },
           "sizeBytes": {
             "type": "integer",
@@ -5932,7 +6092,11 @@
           },
           "state": {
             "type": "string",
-            "enum": ["STAGED", "CLAIMED", "ABANDONED"]
+            "enum": [
+              "STAGED",
+              "CLAIMED",
+              "ABANDONED"
+            ]
           },
           "previewUrl": {
             "type": "string",
@@ -5956,9 +6120,14 @@
           "listingId": {
             "type": "string",
             "format": "uuid"
+          },
+          "tutoringSelection": {
+            "$ref": "#/components/schemas/TutoringIntent"
           }
         },
-        "required": ["listingId"],
+        "required": [
+          "listingId"
+        ],
         "additionalProperties": false
       },
       "DecideRequest": {
@@ -5970,10 +6139,16 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["CONTINUE", "REJECT"]
+            "enum": [
+              "CONTINUE",
+              "REJECT"
+            ]
           }
         },
-        "required": ["expectedVersion", "decision"],
+        "required": [
+          "expectedVersion",
+          "decision"
+        ],
         "additionalProperties": false
       },
       "CreateAgreement": {
@@ -5996,9 +6171,17 @@
           "dueAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "tutoringTerms": {
+            "$ref": "#/components/schemas/TutoringSelection"
           }
         },
-        "required": ["expectedRequestVersion", "amountCents", "conditions", "dueAt"],
+        "required": [
+          "expectedRequestVersion",
+          "amountCents",
+          "conditions",
+          "dueAt"
+        ],
         "additionalProperties": false
       },
       "ProposeVersion": {
@@ -6021,9 +6204,17 @@
           "dueAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "tutoringTerms": {
+            "$ref": "#/components/schemas/TutoringSelection"
           }
         },
-        "required": ["expectedVersion", "amountCents", "conditions", "dueAt"],
+        "required": [
+          "expectedVersion",
+          "amountCents",
+          "conditions",
+          "dueAt"
+        ],
         "additionalProperties": false
       },
       "AcceptVersion": {
@@ -6038,7 +6229,10 @@
             "minimum": 1
           }
         },
-        "required": ["expectedVersion", "versionNumber"],
+        "required": [
+          "expectedVersion",
+          "versionNumber"
+        ],
         "additionalProperties": false
       },
       "VersionCommand": {
@@ -6049,7 +6243,9 @@
             "minimum": 1
           }
         },
-        "required": ["expectedVersion"],
+        "required": [
+          "expectedVersion"
+        ],
         "additionalProperties": false
       },
       "CancelAgreement": {
@@ -6061,7 +6257,10 @@
           },
           "mode": {
             "type": "string",
-            "enum": ["UNILATERAL", "MUTUAL"]
+            "enum": [
+              "UNILATERAL",
+              "MUTUAL"
+            ]
           },
           "reason": {
             "type": "string",
@@ -6069,7 +6268,11 @@
             "maxLength": 1000
           }
         },
-        "required": ["expectedVersion", "mode", "reason"],
+        "required": [
+          "expectedVersion",
+          "mode",
+          "reason"
+        ],
         "additionalProperties": false
       },
       "DecideCancellation": {
@@ -6085,10 +6288,17 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["ACCEPT", "REJECT"]
+            "enum": [
+              "ACCEPT",
+              "REJECT"
+            ]
           }
         },
-        "required": ["expectedVersion", "expectedCancellationVersion", "decision"],
+        "required": [
+          "expectedVersion",
+          "expectedCancellationVersion",
+          "decision"
+        ],
         "additionalProperties": false
       },
       "CreatePaymentDetails": {
@@ -6096,7 +6306,11 @@
         "properties": {
           "method": {
             "type": "string",
-            "enum": ["YAPE", "PLIN", "TRANSFER"]
+            "enum": [
+              "YAPE",
+              "PLIN",
+              "TRANSFER"
+            ]
           },
           "holderName": {
             "type": "string",
@@ -6120,7 +6334,12 @@
             ]
           }
         },
-        "required": ["method", "holderName", "destination", "qrMediaId"],
+        "required": [
+          "method",
+          "holderName",
+          "destination",
+          "qrMediaId"
+        ],
         "additionalProperties": false
       },
       "UpdatePaymentDetails": {
@@ -6132,7 +6351,11 @@
           },
           "method": {
             "type": "string",
-            "enum": ["YAPE", "PLIN", "TRANSFER"]
+            "enum": [
+              "YAPE",
+              "PLIN",
+              "TRANSFER"
+            ]
           },
           "holderName": {
             "type": "string",
@@ -6156,7 +6379,13 @@
             ]
           }
         },
-        "required": ["expectedVersion", "method", "holderName", "destination", "qrMediaId"],
+        "required": [
+          "expectedVersion",
+          "method",
+          "holderName",
+          "destination",
+          "qrMediaId"
+        ],
         "additionalProperties": false
       },
       "ReportPayment": {
@@ -6234,7 +6463,11 @@
             "minimum": 1
           }
         },
-        "required": ["expectedVersion", "expectedPaymentVersion", "expectedReportVersion"],
+        "required": [
+          "expectedVersion",
+          "expectedPaymentVersion",
+          "expectedReportVersion"
+        ],
         "additionalProperties": false
       },
       "ObservePayment": {
@@ -6313,7 +6546,10 @@
             "minimum": 1
           }
         },
-        "required": ["expectedVersion", "expectedRefundVersion"],
+        "required": [
+          "expectedVersion",
+          "expectedRefundVersion"
+        ],
         "additionalProperties": false
       },
       "UploadFinancialMedia": {
@@ -6326,14 +6562,21 @@
           },
           "purpose": {
             "type": "string",
-            "enum": ["PAYMENT_PROOF", "REFUND_PROOF", "PAYMENT_QR"]
+            "enum": [
+              "PAYMENT_PROOF",
+              "REFUND_PROOF",
+              "PAYMENT_QR"
+            ]
           },
           "agreementId": {
             "type": "string",
             "format": "uuid"
           }
         },
-        "required": ["file", "purpose"],
+        "required": [
+          "file",
+          "purpose"
+        ],
         "additionalProperties": false,
         "oneOf": [
           {
@@ -6343,17 +6586,144 @@
               }
             },
             "not": {
-              "required": ["agreementId"]
+              "required": [
+                "agreementId"
+              ]
             }
           },
           {
             "properties": {
               "purpose": {
-                "enum": ["PAYMENT_PROOF", "REFUND_PROOF"]
+                "enum": [
+                  "PAYMENT_PROOF",
+                  "REFUND_PROOF"
+                ]
               }
             },
-            "required": ["agreementId"]
+            "required": [
+              "agreementId"
+            ]
           }
+        ]
+      },
+      "TutoringSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "availabilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "IN_PERSON",
+              "ONLINE"
+            ]
+          },
+          "accessNotBefore": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "availabilityId",
+          "startAt",
+          "endAt",
+          "modality"
+        ]
+      },
+      "TutoringTerms": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "availabilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "IN_PERSON",
+              "ONLINE"
+            ]
+          },
+          "accessNotBefore": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "availabilityId",
+          "startAt",
+          "endAt",
+          "modality",
+          "durationMinutes"
+        ]
+      },
+      "TutoringIntent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "availabilityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "IN_PERSON",
+              "ONLINE"
+            ]
+          }
+        },
+        "required": [
+          "availabilityId",
+          "startAt",
+          "endAt",
+          "modality"
         ]
       }
     }

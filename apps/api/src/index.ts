@@ -8,10 +8,7 @@ export default {
     try {
       const { app, mail } = createApplication(env);
       const response = await app.fetch(request, env, ctx);
-      if (
-        request.method === 'POST' &&
-        /\/auth\/(register|resend-verification|forgot-password)$/.test(path)
-      )
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && response.ok)
         ctx.waitUntil(mail.flush());
       return response;
     } catch {

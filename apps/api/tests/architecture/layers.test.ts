@@ -62,4 +62,25 @@ describe('Arquitectura Limpia', () => {
       for (const l of ['domain', 'application', 'infrastructure', 'presentation'])
         expect(existsSync(join('src/modules', m, l))).toBe(true);
   });
+  it('keeps SheetJS in the exporter adapter and rejects prohibited server stacks', () => {
+    const source = files(resolve('src'));
+    for (const file of source) {
+      const path = relative(resolve('src'), file).replaceAll('\\', '/'),
+        text = readFileSync(file, 'utf8');
+      if (/from ['"]xlsx['"]/.test(text))
+        expect(path).toBe('modules/administration/infrastructure/xlsx-exporter.ts');
+      if (/\/(domain|application)\//.test(path))
+        expect(text).not.toMatch(
+          /\b(?:SELECT\s|UPDATE\s+\w+\s+SET|DELETE\s+FROM|wrangler|Hono|D1PreparedStatement|R2Bucket)\b/,
+        );
+    }
+    const manifest = JSON.parse(readFileSync(resolve('package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    expect(
+      Object.keys(manifest.dependencies).some((name) =>
+        /^(?:express|prisma|@prisma\/client|next|@supabase\/supabase-js)$/.test(name),
+      ),
+    ).toBe(false);
+  });
 });

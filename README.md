@@ -93,3 +93,20 @@ No se ha desplegado ni medido capacidad, costos o disponibilidad de producción.
 
 Diseño, contratos y tareas: [Slice 1](specs/001-usuarios-catalogo/plan.md).
 Resultados reproducibles: [validación](specs/001-usuarios-catalogo/validation.md).
+
+
+### Slice 3: backend de tutorías, confianza y gestión
+
+El backend incorpora48 operaciones de tutorías, reseñas/incidentes, notificaciones y administración. La migración `0007_slice3_tutoring_trust_admin.sql` ya fue aplicada en la base local de esta sesión. En una copia nueva, ejecutar desde la raíz:
+
+```powershell
+npm install
+npm run db:migrate --workspace apps/api
+npm run typecheck
+npm test
+npm run build
+```
+
+Para desarrollo, usar dos terminales: `npm run dev:api` y `npm run dev:web` (configuración y secretos locales descritos arriba). MAIL_MODE=test simula la entrega y registra simulated_at sin contactar al proveedor. El backend de administración exige una sesión ADMIN con MFA; los comprobantes/evidencias se descargan por endpoints autenticados, nunca por URL pública de R2. Excel genera archivos .xlsx reales con un máximo agregado de 5000 filas/100000 celdas, incluido resumen y criterios.
+
+La UI del Slice 3 y sus recorridos Playwright quedan para el siguiente corte. Detalles, resultados y límites de validación: [validation.md](specs/003-tutorias-confianza-gestion/validation.md). Para comprobar un archivo con tooling independiente: `python scripts/verify-xlsx.py reporte.xlsx` (requiere openpyxl 3.1.5).

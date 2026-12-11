@@ -1,3 +1,4 @@
+import type { TutoringTermsPort } from '../../tutoring/application/public-contracts';
 import type { Actor } from '../../../platform/domain/actor';
 import { notFound, requireThat } from '../../../platform/domain/errors';
 import type { Clock } from '../../../platform/application/ports';
@@ -37,6 +38,7 @@ export class AgreementsService extends OperationService {
     uow: OperationUnitOfWork,
     security: OperationSecurity,
     clock: Clock,
+    private tutoringTerms?: TutoringTermsPort,
   ) {
     super(uow, security, clock);
   }
@@ -63,7 +65,14 @@ export class AgreementsService extends OperationService {
       const l = await this.listings.available(str(b, 'listingId'));
       if (!l) notFound();
       assertActor(canRequest(actor.id, l.ownerId, true));
-      return { resourceType: 'REQUEST', data: { ...b, sellerId: l.ownerId } };
+      const selection =
+        b.tutoringSelection && this.tutoringTerms
+          ? await this.tutoringTerms.validate(l.id, b.tutoringSelection)
+          : null;
+      return {
+        resourceType: 'REQUEST',
+        data: { ...b, tutoringSelection: selection, sellerId: l.ownerId },
+      };
     });
   }
   decide(actor: Actor, id: string, key: string, b: Record<string, unknown>) {
@@ -93,6 +102,10 @@ export class AgreementsService extends OperationService {
           ...b,
           dueAt: due,
           listingId: r.listingId,
+          tutoringTerms:
+            b.tutoringTerms && this.tutoringTerms
+              ? await this.tutoringTerms.validate(r.listingId, b.tutoringTerms)
+              : null,
           buyerId: r.buyerId,
           sellerId: r.sellerId,
           paymentId: this.security.id(),
@@ -160,6 +173,11 @@ export class AgreementsService extends OperationService {
       status: a.status,
       version: a.version,
       currentVersionNumber: a.currentVersionNumber,
+      tutoringTerms:
+        (
+          versions.find((v) => v.versionNumber === a.currentVersionNumber) as
+            { tutoringTerms?: unknown } | undefined
+        )?.tutoringTerms ?? null,
       amountCents: a.amountCents,
       currency: 'PEN',
       dueAt: iso(a.dueAt),
@@ -232,7 +250,14 @@ export class AgreementsService extends OperationService {
         agreementId: id,
         expectedVersion: n(b, 'expectedVersion'),
         targetVersion: a.currentVersionNumber + 1,
-        data: { ...b, dueAt: due },
+        data: {
+          ...b,
+          dueAt: due,
+          tutoringTerms:
+            b.tutoringTerms && this.tutoringTerms
+              ? await this.tutoringTerms.validate(a.listingId, b.tutoringTerms)
+              : null,
+        },
       };
     });
   }
@@ -285,7 +310,7 @@ export class AgreementsService extends OperationService {
       if (mode === 'UNILATERAL')
         assertState(
           canCancelUnilateral(a.status, p.status, deliveryStatus(a.fulfilledAt, a.receivedAt)),
-          'No procede cancelaciÃƒÂ³n unilateral',
+          'No procede cancelación unilateral',
         );
       const source = this.source(p);
       return {

@@ -1,6 +1,20 @@
 import { z } from 'zod';
+export const tutoringSelection = z
+  .object({
+    availabilityId: z.string().uuid(),
+    startAt: z.string().datetime({ offset: true }),
+    endAt: z.string().datetime({ offset: true }),
+    modality: z.enum(['IN_PERSON', 'ONLINE']),
+    accessNotBefore: z.string().datetime({ offset: true }).nullable().optional(),
+  })
+  .strict();
 // Shapes shared by presentation and web, never imported by the domain core.
-export const createRequest = z.object({ listingId: z.string().uuid() }).strict();
+export const createRequest = z
+  .object({
+    listingId: z.string().uuid(),
+    tutoringSelection: tutoringSelection.omit({ accessNotBefore: true }).optional(),
+  })
+  .strict();
 export const decideRequest = z
   .object({ expectedVersion: z.number().int().min(1), decision: z.enum(['CONTINUE', 'REJECT']) })
   .strict();
@@ -10,6 +24,7 @@ export const createAgreement = z
     amountCents: z.number().int().min(1).max(100000000),
     conditions: z.string().min(10).max(5000),
     dueAt: z.string().datetime({ offset: true }),
+    tutoringTerms: tutoringSelection.optional(),
   })
   .strict();
 export const proposeVersion = z
@@ -18,6 +33,7 @@ export const proposeVersion = z
     amountCents: z.number().int().min(1).max(100000000),
     conditions: z.string().min(10).max(5000),
     dueAt: z.string().datetime({ offset: true }),
+    tutoringTerms: tutoringSelection.optional(),
   })
   .strict();
 export const acceptVersion = z
@@ -118,6 +134,7 @@ export type S2MutationResult = {
 };
 export type S2Pagination = { page: number; pageSize: number; total: number; totalPages: number };
 export type S2Request = {
+  tutoringSelection?: S2TutoringSelection | null;
   id: string;
   listingId: string;
   listingTitle: string;
@@ -180,6 +197,7 @@ export type S2Cancellation = {
   sourceAmountCents: number | null;
 };
 export type S2Agreement = {
+  tutoringTerms?: S2TutoringTerms | null;
   id: string;
   requestId: string;
   listingId: string;
@@ -220,6 +238,7 @@ export type S2Agreement = {
   updatedAt: string;
 };
 export type S2Version = {
+  tutoringTerms?: S2TutoringTerms | null;
   versionNumber: number;
   amountCents: number;
   currency: 'PEN';
@@ -304,3 +323,6 @@ export type S2FinancialMedia = {
   state: 'STAGED' | 'CLAIMED' | 'ABANDONED';
   previewUrl: string;
 };
+
+export type S2TutoringSelection = z.infer<typeof tutoringSelection>;
+export type S2TutoringTerms = S2TutoringSelection & { durationMinutes: number };

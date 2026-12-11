@@ -8,16 +8,24 @@ export class D1AgreementMutations {
     const q = (query: string, ...v: (string | number | null)[]) => sql(this.db, query, ...v);
     const text = (k: string) => String(d[k] ?? '');
     const num = (k: string) => Number(d[k]);
+    const selection = (d.tutoringSelection ?? null) as Record<string, unknown> | null;
+    const terms = (d.tutoringTerms ?? null) as Record<string, unknown> | null;
+    const term = (r: Record<string, unknown> | null, k: string) =>
+      (r?.[k] as string | number | null) ?? null;
     switch (c.action) {
       case 'CREATE_REQUEST':
         s.push(
           q(
-            'INSERT INTO agreements_requests(id,listing_id,buyer_id,seller_id,created_at) VALUES(?,?,?,?,?)',
+            'INSERT INTO agreements_requests(id,listing_id,buyer_id,seller_id,created_at,tutoring_availability_id,tutoring_starts_at,tutoring_ends_at,tutoring_modality) VALUES(?,?,?,?,?,?,?,?,?)',
             c.id,
             text('listingId'),
             c.actor.id,
             text('sellerId'),
             c.now,
+            term(selection, 'availabilityId'),
+            term(selection, 'startsAt'),
+            term(selection, 'endsAt'),
+            term(selection, 'modality'),
           ),
         );
         break;
@@ -44,13 +52,20 @@ export class D1AgreementMutations {
             c.now,
           ),
           q(
-            'INSERT INTO agreements_versions(agreement_id,version,amount_cents,conditions,due_at,created_by,created_at) VALUES(?,1,?,?,?,?,?)',
+            `INSERT INTO agreements_versions(agreement_id,version,amount_cents,conditions,due_at,created_by,created_at,tutoring_availability_id,tutoring_starts_at,tutoring_ends_at,tutoring_modality,tutoring_duration_minutes,tutoring_access_not_before) SELECT ?,1,?,?,?,?,?,COALESCE(?,r.tutoring_availability_id),COALESCE(?,r.tutoring_starts_at),COALESCE(?,r.tutoring_ends_at),COALESCE(?,r.tutoring_modality),COALESCE(?,(r.tutoring_ends_at-r.tutoring_starts_at)/60),? FROM agreements_requests r WHERE r.id=?`,
             c.id,
             num('amountCents'),
             text('conditions'),
             num('dueAt'),
             c.actor.id,
             c.now,
+            term(terms, 'availabilityId'),
+            term(terms, 'startsAt'),
+            term(terms, 'endsAt'),
+            term(terms, 'modality'),
+            term(terms, 'durationMinutes'),
+            term(terms, 'accessNotBefore'),
+            c.requestId!,
           ),
           q('INSERT INTO agreements_deliveries(agreement_id) VALUES(?)', c.id),
         );
@@ -58,7 +73,7 @@ export class D1AgreementMutations {
       case 'PROPOSE_VERSION':
         s.push(
           q(
-            'INSERT INTO agreements_versions(agreement_id,version,amount_cents,conditions,due_at,created_by,created_at) VALUES(?,?,?,?,?,?,?)',
+            'INSERT INTO agreements_versions(agreement_id,version,amount_cents,conditions,due_at,created_by,created_at,tutoring_availability_id,tutoring_starts_at,tutoring_ends_at,tutoring_modality,tutoring_duration_minutes,tutoring_access_not_before) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
             c.id,
             c.targetVersion!,
             num('amountCents'),
@@ -66,6 +81,12 @@ export class D1AgreementMutations {
             num('dueAt'),
             c.actor.id,
             c.now,
+            term(terms, 'availabilityId'),
+            term(terms, 'startsAt'),
+            term(terms, 'endsAt'),
+            term(terms, 'modality'),
+            term(terms, 'durationMinutes'),
+            term(terms, 'accessNotBefore'),
           ),
           q(
             'UPDATE agreements_agreements SET current_version=? WHERE id=?',

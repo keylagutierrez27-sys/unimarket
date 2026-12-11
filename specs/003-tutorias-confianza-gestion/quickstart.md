@@ -69,3 +69,12 @@ Validación XLSX independiente se ejecuta sobre fixture exportado por Worker loc
 Se inspeccionaron spec/constitución, migraciones0001–0006, guardas/UoW, caché y despachador reales. [research.md](research.md) documenta decisiones, fuentes y alternativas. Verificación documental ejecutada: OpenAPI 3.1 formalmente válido con openapi-spec-validator, 48 operationId únicos, 64 esquemas y 585 referencias internas resueltas. Rutas/parametros, Origin/CSRF/idempotencia de mutaciones, cabeceras no-store, enlaces locales y ausencia de marcadores: correctos. git diff --check sin errores. No se ejecutaron pruebas de código S3 ni migración, porque no se implementó código.
 
 T103 humano de Slice1, T120 humano de Slice2 y SC-009/010 de este Slice requieren participantes reales. No se sustituyen por E2E. Metas de capacidad/costo/disponibilidad del PDF siguen sin medición de producción; no se despliega ni contrata nada en este comando.
+
+
+## Estado implementado del corte backend
+
+La base API, migración 0007 local y las 48 operaciones US1–US8 están implementadas. Los contratos TS/Zod se exportan por `@unimarket/contracts/slice3` y por módulo. La UI/E2E de este Slice no forma parte del corte actual; usar los contratos HTTP con sesiones reales y CSRF/Idempotency-Key para probar sus flujos.
+
+`npm run typecheck`, `npm test` y `npm run build` verifican el monorepo. `npm run db:migrate --workspace apps/api` actúa solo en D1 local; no editar migraciones ya aplicadas ni usar --remote para reproducir esta validación. Véase [evidencia y respaldo](validation.md).
+
+Exportación: consultar `/api/v1/admin/dashboard?from=...&to=...`, tomar fingerprint del tipo y descargar `/api/v1/admin/reports/{kind}/export.xlsx` con los mismos filtros y fingerprint. Un cambio relevante requiere refrescar el preview (409 REPORT_CHANGED); no se entrega un archivo recortado ante exceso de presupuesto. El centro de notificaciones y la administración se consumirán desde UI en el siguiente corte.

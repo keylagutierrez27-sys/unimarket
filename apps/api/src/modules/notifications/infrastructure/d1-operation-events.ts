@@ -82,6 +82,20 @@ export class D1OperationEvents {
         ),
       );
     }
+    if (c.action === 'ACCEPT_VERSION')
+      statements.push(
+        sql(
+          this.db,
+          "INSERT INTO notifications_notifications(id,event_id,user_id,type,target_path,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM agreements_agreements a WHERE a.id=? AND a.status='ACCEPTED')",
+          this.id(),
+          c.operationId,
+          c.actor.id,
+          c.action,
+          '/acuerdos/' + c.agreementId,
+          c.now,
+          c.agreementId!,
+        ),
+      );
     return statements;
   }
 }

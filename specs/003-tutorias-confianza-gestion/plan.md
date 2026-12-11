@@ -139,3 +139,10 @@ No hay violaciones que justificar. Los dos coordinadores S2/S3 son variantes de 
 ## Artefactos y estado
 
 Phase 0 completada con decisiones/fuentes en research.md. Phase 1 define modelo, migración contractual, OpenAPI, puertos, UI y guía de validación. Validación documental completada: OpenAPI3.1 formal válido, 48 operaciones,64 esquemas,585 referencias resueltas, parámetros/headers/enlaces/marcadores y git diff --check correctos; no equivalen a código implementado ni a mediciones Workers/SheetJS. No existe .specify/extensions.yml, sin hooks before/after_plan que ejecutar.
+
+
+## Registro de implementación del backend
+
+Se mantuvieron ocho módulos y cuatro capas. Las reglas pequeñas se consolidaron en `tutoring/domain/rules.ts` y `trust/domain/rules.ts`; administración y correo mantienen sus políticas puras separadas. La aplicación usa puertos TS y comandos discriminados S3; los DTO/Zod se concentran en `packages/contracts/src/slice3.ts` con exports por módulo. Composición inyecta factories D1 propietarias, UoW S3 separado de S2, almacenamiento/inspección privada de plataforma, dispatcher y exportador XLSX.
+
+Las referencias concretas consolidadas y las tareas pendientes se mantienen en [tasks.md](tasks.md). Estado de migración, hashes, pruebas, build y validación independiente XLSX: [validation.md](validation.md). Este registro no declara terminadas UI, Playwright ni evaluación humana.

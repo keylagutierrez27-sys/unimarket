@@ -85,6 +85,7 @@ export class D1UsersRepository implements UserRepository {
     private db: Database,
     private reputation: ReputationReader,
     private audit: AuditStatement,
+    private deliveryMode: 'TEST' | 'RESEND' = 'TEST',
   ) {}
   async accountByEmail(email: string) {
     return account(
@@ -140,7 +141,7 @@ export class D1UsersRepository implements UserRepository {
       ),
       sql(
         this.db,
-        'INSERT INTO notifications_email_tasks(id,event_id,user_id,template,encrypted_payload,key_version,next_attempt_at,created_at) VALUES(?,?,?,?,?,?,?,?)',
+        'INSERT INTO notifications_email_tasks(id,event_id,user_id,template,encrypted_payload,key_version,next_attempt_at,created_at,delivery_mode) VALUES(?,?,?,?,?,?,?,?,?)',
         i.taskId,
         i.eventId,
         userId,
@@ -149,6 +150,7 @@ export class D1UsersRepository implements UserRepository {
         i.keyVersion,
         i.now,
         i.now,
+        this.deliveryMode,
       ),
     ];
   }
