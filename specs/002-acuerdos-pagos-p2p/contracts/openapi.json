@@ -3,7 +3,7 @@
   "info": {
     "title": "UniMarket Slice 2 agreements/payments",
     "version": "1.0.0",
-    "description": "Backend implemented and verified against this contract; frontend pending. Policies in spec.md/api.md. All endpoints authenticated and no-store; unsafe require Origin, CSRF and Idempotency-Key. SQL RECEIVED maps to CONFIRMED; refund CONFIRMED maps to REFUNDED in separate axis. Reported original payment may remain REPORTED after refund closure."
+    "description": "Backend verified against this contract; frontend US1-US7 implemented and E2E validated. Policies in spec.md/api.md. All endpoints authenticated and no-store; unsafe require Origin, CSRF and Idempotency-Key. SQL RECEIVED maps to CONFIRMED; refund CONFIRMED maps to REFUNDED in separate axis. Reported original payment may remain REPORTED after refund closure."
   },
   "servers": [
     {

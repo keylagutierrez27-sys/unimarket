@@ -1,3 +1,4 @@
+import { RequestDialog } from '../agreements/RequestDialog';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { ListingDto } from '@unimarket/contracts/responses';
@@ -74,6 +75,7 @@ export function ListingDetailPage() {
                 </div>
               )}
             </dl>
+            <RequestDialog listing={l} />
             <h2>Acerca de esta publicación</h2>
             <p className="preserve-lines">{l.description}</p>
             <div className="seller-panel">

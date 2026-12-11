@@ -29,6 +29,8 @@ export default defineConfig({
         ],
         test: {
           name: 'workers',
+          // Real password derivation, D1 batches and R2 inspection run in Workers.
+          testTimeout: 15000,
           deps: {
             optimizer: {
               ssr: {

@@ -1167,3 +1167,145 @@ progress {
     scroll-behavior: auto !important;
   }
 }
+.operation-card {
+  background: white;
+  border: 1px solid #e2e6df;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 20px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.operation-form {
+  display: grid;
+  gap: 16px;
+  max-width: 860px;
+}
+.operation-form label {
+  display: grid;
+  gap: 7px;
+}
+.operation-form textarea {
+  min-height: 110px;
+}
+.operation-form input,
+.operation-form select,
+.operation-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+.operation-form form {
+  display: grid;
+  gap: 16px;
+}
+.operation-form > .button {
+  justify-self: start;
+}
+.operation-states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.operation-states dt {
+  color: #5d675d;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+.operation-states dd {
+  margin: 0;
+}
+.state-badge {
+  display: inline-block;
+  font-weight: 650;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #edf0f5;
+  color: #354259;
+}
+.state-ACCEPTED,
+.state-CONFIRMED,
+.state-REFUNDED,
+.state-COMPLETED,
+.state-RECEIPT_CONFIRMED {
+  background: #e0f3e9;
+  color: #205b41;
+}
+.state-CANCELLED,
+.state-OBSERVED {
+  background: #fff0e4;
+  color: #7d421e;
+}
+.operation-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+.operation-tabs [aria-pressed='true'] {
+  border-color: #477259;
+  background: #e9f1e9;
+}
+.version-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+.version-comparison article {
+  background: #f7f8f5;
+  padding: 18px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.private-evidence {
+  margin: 14px 0;
+}
+.private-image {
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  display: block;
+  margin-top: 14px;
+}
+.operation-dialog {
+  max-width: min(560px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 16px;
+  padding: 28px;
+  color: inherit;
+}
+.operation-dialog::backdrop {
+  background: rgb(20 36 29 / 55%);
+}
+.operation-history {
+  display: grid;
+  gap: 18px;
+  padding-left: 24px;
+}
+.report-entry {
+  border-top: 1px solid #e2e6df;
+  padding: 20px 0;
+}
+.evidence-uploader {
+  border: 1px dashed #a5b5a6;
+  border-radius: 10px;
+  padding: 18px;
+}
+@media (max-width: 640px) {
+  .operation-card {
+    padding: 18px;
+  }
+  .operation-states {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .operation-form .form-actions {
+    flex-wrap: wrap;
+  }
+  .operation-dialog {
+    padding: 20px;
+  }
+  .operation-card .button {
+    white-space: normal;
+  }
+}

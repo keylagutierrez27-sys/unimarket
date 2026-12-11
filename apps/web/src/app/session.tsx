@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { PrivateUserDto, SessionDto } from '@unimarket/contracts/responses';
-import { apiRequest, ApiError, errorMessage } from './api-client';
+import { apiRequest, apiBlob, ApiError, errorMessage } from './api-client';
 interface SessionContextValue {
   status: 'loading' | 'anonymous' | 'authenticated';
   user: PrivateUserDto | null;
@@ -19,6 +19,7 @@ interface SessionContextValue {
   accept(session: SessionDto): void;
   logout(): Promise<void>;
   request<T>(path: string, options?: RequestInit): Promise<T>;
+  blob(path: string, signal?: AbortSignal): Promise<Blob>;
   drafts: Map<string, unknown>;
 }
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -33,8 +34,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [error, setError] = useState(''),
     [generation, setGeneration] = useState(0);
   const drafts = useRef(new Map<string, unknown>()),
-    identity = useRef<string | null>(null);
+    identity = useRef<string | null>(null),
+    authRevision = useRef(0);
   const accept = useCallback((value: SessionDto) => {
+    authRevision.current++;
     if (value.user && identity.current && identity.current !== value.user.id) {
       drafts.current.clear();
       setGeneration((n) => n + 1);
@@ -46,9 +49,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setError('');
   }, []);
   const refresh = useCallback(async () => {
+    const startedRevision = authRevision.current;
     try {
-      accept(await apiRequest<SessionDto>('/auth/session'));
+      const value = await apiRequest<SessionDto>('/auth/session');
+      if (startedRevision === authRevision.current) accept(value);
     } catch (e) {
+      if (startedRevision !== authRevision.current) return;
       setStatus('anonymous');
       setError(errorMessage(e));
     }
@@ -57,6 +63,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
   const expire = useCallback(() => {
+    authRevision.current++;
     setSession({ user: null, expiresAt: null, csrfToken: null });
     setStatus('anonymous');
     setExpired(true);
@@ -78,6 +85,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [session.csrfToken, expire],
   );
+  const blob = useCallback(
+    async (path: string, signal?: AbortSignal) => {
+      try {
+        return await apiBlob(path, { signal });
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 401) expire();
+        throw e;
+      }
+    },
+    [expire],
+  );
   const logout = useCallback(async () => {
     await request('/auth/logout', { method: 'POST' });
     drafts.current.clear();
@@ -97,6 +115,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         accept,
         logout,
         request,
+        blob,
         drafts: drafts.current,
       }}
     >
@@ -129,7 +148,12 @@ export function safeReturnTo(value: string | null) {
   try {
     const url = new URL(value, window.location.origin);
     if (url.origin !== window.location.origin) return '/mis-publicaciones';
-    if (url.pathname === '/' || /^\/(perfil|mis-publicaciones)(\/|$)/.test(url.pathname))
+    if (
+      url.pathname === '/' ||
+      /^\/(perfil|mis-publicaciones|operaciones|solicitudes|acuerdos|medios-de-cobro|publicaciones)(\/|$)/.test(
+        url.pathname,
+      )
+    )
       return url.pathname + url.search;
   } catch {
     /* Invalid external return paths are ignored. */

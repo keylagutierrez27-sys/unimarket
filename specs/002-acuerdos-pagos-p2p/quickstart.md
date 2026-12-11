@@ -1,8 +1,9 @@
 # Guía de implementación y validación — Slice 2
 
 El backend M04/M05 está implementado: 31 operaciones HTTP y migración 0006 aplicada
-en D1 local. Las vistas y los recorridos E2E de Slice 2 siguen pendientes. Los escenarios
-API se comprueban en Vitest con D1/R2 aislados; los pasos de UI son el siguiente corte. Modelo y contratos: [datos](data-model.md), [HTTP](contracts/api.md),
+en D1 local. Las vistas React de US1–US7 están implementadas y los recorridos E2E
+usan dos sesiones independientes y D1/R2 locales aislados. Los resultados se registran
+en [validation.md](validation.md). Modelo y contratos: [datos](data-model.md), [HTTP](contracts/api.md),
 [OpenAPI](contracts/openapi.json), [UI](contracts/frontend.md), [migración](contracts/migration-0006.md).
 
 ## Preparación
@@ -88,7 +89,7 @@ npm run test:e2e
 
 typecheck incluye `tsc --noEmit` API/web app/config/tests/contratos/tooling; build no lo
 sustituye. Build de API usa Wrangler dry-run, no desplegar por este comando.
-Los tests nuevos deberán incorporarse a los scripts existentes, sin passWithNoTests ni
+Los tests nuevos están incorporados a los scripts existentes, sin passWithNoTests ni
 omitir regresiones Slice1. E2E usa Workers/R2/D1 locales aislados y dos contextos de sesión;
 conservar servidor Vite del usuario en5173 y usar configuración de pruebas separada.
 
@@ -116,3 +117,25 @@ capacidad/costos y despliegue no se automatizan sin su definición/medición.
 - No se modifica TypeScript ni SQL operativo: no se ejecutaron tsc, suites M04/M05 o D1
   inexistentes por este diseño. Las cinco migraciones actuales permanecen intactas.
   No existe .specify/extensions.yml: sin hooks de planificación registrados.
+
+## Recorrido local de Slice 2
+
+1. Entra con el vendedor, publica una oferta y configura `/medios-de-cobro`.
+2. En otro perfil de navegador entra como comprador; desde el detalle pulsa
+   **Solicitar acuerdo** y confirma el envío. No uses dos pestañas del mismo perfil
+   para representar cuentas distintas, pues comparten la cookie de sesión.
+3. El vendedor abre `/operaciones?role=seller`, acepta continuar y define la primera
+   versión. Ambos abren el acuerdo y aceptan la misma versión explícitamente.
+4. El comprador consulta instrucciones/QR, paga externamente y reporta comprobante.
+   El vendedor puede observar; el comprador aclara con una nueva prueba privada.
+5. El vendedor confirma dinero recibido e informa cumplimiento; el comprador confirma
+   recepción y cualquiera completa la operación cuando es elegible.
+6. Para cancelaciones usa motivo; si corresponde, propone anulación mutua. Tras cancelar
+   con pago reportado/confirmado, el vendedor registra devolución externa total y el
+   comprador confirma recepción. Pago y reembolso conservan sus indicadores separados.
+
+En `/acuerdos/:id/versiones` se comparan condiciones; `/operaciones` filtra solicitudes
+y acuerdos por comprador/vendedor, estado y página. Un conflicto conserva borradores:
+recarga explícitamente, revisa las condiciones y vuelve a enviar solo si procede.
+Los archivos privados se obtienen con sesión y URL Blob temporal; cerrar o salir libera
+la URL. PDF se ofrece para descargar, nunca se trata como imagen.

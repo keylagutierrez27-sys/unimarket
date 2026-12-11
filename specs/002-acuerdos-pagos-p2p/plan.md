@@ -10,7 +10,7 @@ Extender el monorepo existente con M04 `agreements` y M05 `payments`: solicitude
 ofertas disponibles, versiones inmutables y aceptación bilateral, instrucciones de cobro
 privadas, reportes/aclaraciones, revisión manual del receptor, entrega y cierre; cancelación
 unilateral condicionada, anulación bilateral y devolución externa total confirmada por comprador.
-Estado 2026-12-07: backend implementado y validado; frontend de Slice 2 pendiente.
+Estado 2026-12-11: backend y frontend US1–US7 implementados; evaluación humana pendiente.
 Véase [validation.md](validation.md) para comandos y evidencia del corte.
 
 Se reutilizan las tablas `agreements_*`, `payments_*`, avisos/auditoría y las primitivas de
@@ -92,7 +92,7 @@ specs/002-acuerdos-pagos-p2p/
 
 ```text
 apps/api/
-├── migrations/0006_slice2_operations.sql             # futuro; 0001–0005 intactos
+├── migrations/0006_slice2_operations.sql             # aplicado localmente; 0001–0005 intactos
 ├── src/modules/agreements/
 │   ├── domain/{agreement,request,acceptance,cancellation,delivery}.ts
 │   ├── application/{agreements-service,ports,public-contracts}.ts

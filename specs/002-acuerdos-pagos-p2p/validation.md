@@ -1,7 +1,7 @@
-# Validación del corte backend — Slice 2
+# Validación de implementación — Slice 2
 
-Fecha de cierre: 2026-12-07. Alcance autorizado: base compartida de API, migración
-0006 y backend US1–US7. El Slice 2 completo todavía requiere frontend y E2E.
+Registro inicial del backend: 2026-12-07. La sección de cierre frontend (2026-12-11)
+actualiza el alcance y los resultados; los apartados anteriores conservan evidencia histórica.
 
 ## Implementación comprobada
 
@@ -93,7 +93,7 @@ La suite de arquitectura recorre también los archivos nuevos y los ocho módulo
 frontend, E2E, verificaciones mixtas y evaluación humana; los contratos y backend US1–US7
 están implementados.
 
-## Pendientes fuera de este corte
+## Pendientes registrados al cerrar el backend (2026-12-07)
 
 Frontend Slice 2, cliente mutante/Blob y recorridos Playwright de las siete historias:
 pendientes. No se ejecutaron ni se declaran aprobadas pruebas E2E de estos flujos.
@@ -107,3 +107,87 @@ usabilidad móvil/teclado ni resultados de producción. No se habilitan operacio
 chat, IA, pasarela bancaria ni administración ajena a la lectura autorizada de evidencia.
 
 No existe `.specify/extensions.yml`; no hay hooks before/after_implement que ejecutar.
+
+## Cierre frontend US1–US7 — 2026-12-11
+
+Implementados React/TypeScript/Vite/Tailwind v4 y navegación privada:
+`/operaciones`, `/solicitudes/:id`, `/acuerdos/:id`, `/acuerdos/:id/versiones` y
+`/medios-de-cobro`. El CTA desde publicación usa retorno interno validado y diálogo
+con consentimiento explícito. La bandeja conserva tipo, participación, estado y página
+en query string. Versiones previas y aceptaciones se comparan sin heredar consentimiento.
+
+Los cuatro indicadores de acuerdo, pago, entrega y reembolso son independientes. Los
+medios/QR solo se consultan como comprador de ACCEPTED; el vendedor gestiona sus propios
+medios. Reporte, revisión, observación, aclaración, cumplimiento/recepción, cierre,
+cancelación y anulación mutua/reembolso usan las acciones autorizadas por el backend.
+El reporte muestra instrucciones históricas y discrepancia de importe sin reescribirlos.
+
+Los formularios retienen borradores en memoria ante 401/409 y reutilizan Idempotency-Key
+tras fallo de red para el mismo envío. No reintentan confirmaciones automáticamente.
+Campos cambiados generan otra clave; el botón queda bloqueado mientras hay envío.
+Ante 409 se requiere recargar y revisar; un medio de cobro obsoleto exige seleccionarlo
+de nuevo. Cambiar de cuenta o salir limpia los borradores.
+
+EvidenceUploader acepta JPG/JFIF/PNG/WebP/PDF de hasta 5 000 000 bytes; QR solo imágenes.
+PrivateEvidence descarga con sesión, muestra imágenes o descarga PDF mediante Blob,
+con no-store y revocación de URL al cerrar, desmontar, vencer sesión o cambiar cuenta.
+La prueba de logout comprueba explícitamente la revocación de URLs.
+
+Suites nuevas en `apps/web/tests`: operation-client, operation-requests, agreement-versions,
+payment-details, private-evidence, payment-reports, agreement-completion,
+cancellations-refunds y operation-history. Los recorridos `e2e/slice2-*.spec.ts` usan dos
+sesiones reales, fixtures sintéticos y Workers/D1/R2 locales; incluyen ADMIN con MFA,
+asignación justificada y revocación. Hay ejecución de escritorio y 360 px, comparador
+sin overflow y acceso a detalle por teclado. Son pruebas automáticas, no evaluación humana.
+
+Durante verificación se corrigieron selectores ambiguos entre indicadores/historial,
+espera del medio de cobro en el test y tipado de selectores Testing Library. Un bloqueo
+SQLITE_BUSY en sembrado sintético tiene reintento acotado solo en ese fixture. La primera
+regresión bajo carga agotó el timeout de 5 s de una prueba con contraseñas reales y D1;
+se fijó presupuesto Workers de 15 s, sin omitir archivos ni cambiar aserciones.
+
+Las migraciones y el backend de negocio conservan su implementación; este corte amplía
+la configuración de pruebas API, no introduce migraciones nuevas ni despliegues remotos.
+
+La ejecución completa también detectó una carrera real en el acceso: una respuesta
+anónima de `/auth/session` iniciada antes del login podía llegar después y reemplazar la
+sesión nueva. SessionProvider invalida esas respuestas con una revisión de autenticación;
+una prueba con respuesta diferida verifica que no se pierda el login. El presupuesto de
+espera de login de los fixtures es 15 s; los controles de sesión y MFA conservan sus reglas.
+
+Resultados finales del código frontend:
+
+| Comando | Resultado observado |
+| --- | --- |
+| `npm run typecheck` | Cero errores: API, web app/config/tests, contratos y tooling |
+| `npm test` | 104 API en 28 archivos + 42 web en 16 archivos = 146 pruebas aprobadas |
+| `npm run test:unit` | 23 API y 41 web aprobadas; la nueva prueba de carrera de sesión se añade al cierre de web (42) |
+| `npm run test:integration` | 81 pruebas en 22 archivos aprobadas |
+| `npm run test:contracts` | 6 pruebas en 3 archivos aprobadas |
+| `npm run build` | SPA y Worker dry-run aprobados; sin desplegar |
+| Playwright | 36 recorridos únicos validados en escritorio/móvil: 32 de la ejecución completa y 6 aprobados al repetir los dos archivos afectados y añadir PDF/JFIF (2 casos ya aprobados repetidos) |
+
+La ejecución Playwright usa `playwright.config.ts`, puertos aislados 5189/8789 y
+persistencia `.wrangler/e2e`. Se conserva el servidor de desarrollo del usuario.
+La ejecución completa inicial fue `npm run test:e2e` (34 casos: 32 aprobados y 2 fallos
+por la carrera de acceso). Después de corregir SessionProvider, se ejecutó:
+
+```powershell
+npm run test:e2e -- e2e/slice2-admin-evidence.spec.ts e2e/slice2-completion.spec.ts e2e/slice2-evidence.spec.ts
+```
+
+Resultado **6/6 aprobados**: los dos fallos móviles resueltos, los dos casos de escritorio
+revalidados y dos nuevos recorridos PDF/JFIF. En total se validaron 36 casos distintos,
+sin fallos pendientes. No se repitieron los demás casos que ya estaban aprobados. Se
+revisaron visualmente las capturas `acuerdo-reportes.png` de escritorio y 360 px,
+generadas en test-results (ignorado por Git). Comparador, indicadores, reportes y acciones
+se adaptan al ancho móvil; también hay aserción automática de ancho y acceso por teclado.
+
+**Estado de tareas:** 120 de 121 completadas; solo T120 requiere participantes reales.
+El código y los comandos locales están listos. T103 humana del Slice 1 permanece pendiente.
+`git diff --check` y Prettier sobre los archivos TypeScript/TSX/CSS cambiados: aprobados.
+Hooks after_implement: no existe `.specify/extensions.yml`, por lo que no hay hooks que ejecutar.
+
+La evaluación humana SC-006/SC-007 continúa pendiente: T103 del Slice 1 y T120 de Slice 2.
+T103 de Slice 2 corresponde a pruebas automáticas de cancelación/reembolso y se distingue
+de la tarea humana del Slice 1. Ningún test automático sustituye participantes reales.

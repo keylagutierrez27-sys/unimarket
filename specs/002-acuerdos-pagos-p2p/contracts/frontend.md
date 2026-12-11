@@ -2,7 +2,8 @@
 
 React+TypeScript+Vite+Tailwind v4 existentes. Español, react-router-dom y cliente `/api/v1`
 de mismo origen. Reutilizar SessionProvider/CSRF/borradores; JWT solo cookie HttpOnly.
-Este contrato diseña vistas futuras, no las declara implementadas.
+Las vistas de US1–US7 están implementadas en apps/web. Evidencia de pruebas y alcance
+en [validation.md](../validation.md).
 
 ## Navegación y acceso
 

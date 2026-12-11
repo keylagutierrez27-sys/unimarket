@@ -1,6 +1,32 @@
 import { it, expect } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, act } from '@testing-library/react';
 import { mockApi, renderApp, response, failure, authenticated } from './support';
+it('una respuesta anónima iniciada antes del login no reemplaza la sesión nueva', async () => {
+  let resolveSession!: (response: Response) => void;
+  const pending = new Promise<Response>((resolve) => {
+    resolveSession = resolve;
+  });
+  mockApi((path) =>
+    path === '/auth/session'
+      ? pending
+      : path === '/auth/login'
+        ? response(authenticated)
+        : undefined,
+  );
+  renderApp('/login');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'a@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'secure password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  await screen.findByRole('heading', { name: 'Mis publicaciones' });
+  await act(async () => {
+    resolveSession(response({ user: null, csrfToken: null, expiresAt: null }));
+  });
+  expect(screen.getByRole('heading', { name: 'Mis publicaciones' })).toBeTruthy();
+});
 it('recupera desde resetToken de prueba sin ponerlo en la URL', async () => {
   const token = 'r'.repeat(43),
     fetch = mockApi((p) =>

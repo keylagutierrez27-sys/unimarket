@@ -1,3 +1,7 @@
+import { OperationsInbox } from '../features/agreements/OperationsInbox';
+import { RequestPage } from '../features/agreements/RequestPage';
+import { AgreementPage } from '../features/agreements/AgreementPage';
+import { PaymentMethodsPage } from '../features/payments/PaymentMethodsPage';
 import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -26,13 +30,53 @@ function Protected({ children }: { children: ReactNode }) {
         replace
       />
     );
-  return <div key={session.generation}>{children}</div>;
+  return <div key={session.generation + ':' + location.pathname}>{children}</div>;
 }
 export function AppRouter() {
   return (
     <AppLayout>
       <Routes>
         <Route path="/" element={<CatalogPage />} />
+        <Route
+          path="/operaciones"
+          element={
+            <Protected>
+              <OperationsInbox />
+            </Protected>
+          }
+        />
+        <Route
+          path="/solicitudes/:id"
+          element={
+            <Protected>
+              <RequestPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/acuerdos/:id"
+          element={
+            <Protected>
+              <AgreementPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/acuerdos/:id/versiones"
+          element={
+            <Protected>
+              <AgreementPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/medios-de-cobro"
+          element={
+            <Protected>
+              <PaymentMethodsPage />
+            </Protected>
+          }
+        />
         <Route path="/publicaciones/:id" element={<ListingDetailPage />} />
         <Route path="/oferentes/:id" element={<PublicUserPage />} />
         <Route path="/registro" element={<RegisterPage />} />

@@ -48,14 +48,16 @@ export const test = base.extend<{}, { local: Local }>({
             email = `e2e-${id}@unsch.edu.pe`,
             now = Math.floor(Date.now() / 1000),
             c = await security.credential(password);
-          await proxy.env.DB.batch([
-            proxy.env.DB.prepare(
-              'INSERT INTO users_accounts(id,email,password_hash,password_salt,password_iterations,password_pepper_version,verified_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)',
-            ).bind(id, email, c.hash, c.salt, c.iterations, c.pepperVersion, now, now, now),
-            proxy.env.DB.prepare(
-              "INSERT INTO users_profiles(user_id,display_name,updated_at) VALUES(?,'Estudiante de prueba',?)",
-            ).bind(id, now),
-          ]);
+          await retryBusy(() =>
+            proxy.env.DB.batch([
+              proxy.env.DB.prepare(
+                'INSERT INTO users_accounts(id,email,password_hash,password_salt,password_iterations,password_pepper_version,verified_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)',
+              ).bind(id, email, c.hash, c.salt, c.iterations, c.pepperVersion, now, now, now),
+              proxy.env.DB.prepare(
+                "INSERT INTO users_profiles(user_id,display_name,updated_at) VALUES(?,'Estudiante de prueba',?)",
+              ).bind(id, now),
+            ]),
+          );
           return { email, id };
         },
       });
@@ -69,7 +71,9 @@ export async function login(page: Page, email: string, pw = password) {
   await page.getByLabel('Correo institucional', { exact: true }).fill(email);
   await page.getByLabel('Contraseña', { exact: true }).fill(pw);
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Mis publicaciones', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mis publicaciones', exact: true })).toBeVisible({
+    timeout: 15000,
+  });
 }
 export async function product(page: Page, title: string) {
   await page.goto('/mis-publicaciones/nueva');
@@ -85,3 +89,15 @@ export async function product(page: Page, title: string) {
   await expect(page.getByText('Publicación creada.', { exact: true })).toBeVisible();
 }
 export { expect };
+
+// Independent local Worker connections can briefly hold SQLite's write lock.
+async function retryBusy<T>(write: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await write();
+    } catch (error) {
+      if (!String(error).includes('SQLITE_BUSY') || attempt >= 5) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
+    }
+  }
+}

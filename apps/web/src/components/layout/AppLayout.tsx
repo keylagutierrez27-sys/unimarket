@@ -44,6 +44,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <>
                 <NavLink to="/mis-publicaciones">Mis publicaciones</NavLink>
                 <NavLink to="/perfil">Mi perfil</NavLink>
+                <NavLink to="/operaciones">Operaciones</NavLink>
+                <NavLink to="/medios-de-cobro">Medios de cobro</NavLink>
                 <button className="text-button" disabled={busy} onClick={() => void logout()}>
                   {busy ? 'Cerrando…' : 'Cerrar sesión'}
                 </button>

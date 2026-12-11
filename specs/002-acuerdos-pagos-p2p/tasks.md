@@ -17,7 +17,8 @@ una tarea de test redactada con prueba aprobada. Todo bloque con código exige t
 de marcarlo completado; cada checkpoint integra sus suites y registra evidencia.
 
 **Organization**: Siete historias (US1–US5 P1, US6–US7 P2) y fases compartidas. Todas las
-tareas conservan su alcance completo. El corte de backend se registra abajo; frontend, E2E y evaluación humana siguen pendientes.
+tareas conservan su alcance completo. Los cortes de backend y frontend se registran abajo;
+la evaluación humana sigue pendiente.
 
 
 ## Corte de implementación backend (2026-12-07)
@@ -37,8 +38,20 @@ Las suites por historia están consolidadas en `tests/domain/slice2-rules.test.t
 por historia que aparecen abajo identifican el desglose original; la evidencia ejecutada
 y los límites están en [validation.md](validation.md).
 
-Las tareas mixtas T002, T118 y T119 conservan casilla pendiente hasta completar también
-el frontend/E2E de Slice 2. T120 requiere evaluación humana real y sigue pendiente.
+El cierre frontend se registra a continuación. T120 requiere evaluación humana real
+y conserva su casilla pendiente, al igual que T103 del Slice 1.
+
+## Corte frontend US1–US7 (2026-12-11)
+
+Vistas/componentes y suites en los archivos previstos. Cliente común en
+`apps/web/src/app/{api-client,session,use-operation}.ts[x]`, funciones monetarias,
+indicadores y paginación compartidos en `features/agreements/shared.tsx`.
+Tests nuevos incluidos por los patrones existentes de Vitest/Playwright sin omitir pruebas.
+El fixture de dos actores se encuentra en `e2e/support/operations.ts`; ADMIN MFA y archivos
+PDF/JFIF reales tienen recorridos adicionales. Resultados concretos en [validation.md](validation.md).
+Estado final: 120/121 tareas completadas; solo T120 humana pendiente.
+T103 de este Slice prueba UI de reembolsos; la evaluación humana pendiente mencionada
+por el usuario es T103 del Slice 1, además de T120 aquí.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -81,7 +94,7 @@ responsabilidades, actualizando antes el desglose y sus referencias.
 
 - [X] T001 Registrar baseline, scripts y riesgos del corte en `specs/002-acuerdos-pagos-p2p/validation.md`, leyendo `plan.md`, `spec.md`, contratos y migraciones 0001–0005; distinguir pruebas previas de nuevas sin resultados inventados.
 
-- [ ] T002 Preparar inclusión de tests Slice2 en `apps/api/vitest.config.ts`, `apps/web/vitest.config.ts` y `playwright.config.ts`, preservando aislamiento Workers/D1/R2 y servidor Vite del usuario; no usar passWithNoTests.
+- [X] T002 Preparar inclusión de tests Slice2 en `apps/api/vitest.config.ts`, `apps/web/vitest.config.ts` y `playwright.config.ts`, preservando aislamiento Workers/D1/R2 y servidor Vite del usuario; no usar passWithNoTests.
 
 - [X] T003 Fijar `pdf-lib@1.17.1` en `apps/api/package.json` y `package-lock.json`, verificar ESM/runtime Workers y presupuesto del bundle con un fixture, manteniendo dependencia fuera del núcleo según research R06.
 
@@ -126,9 +139,9 @@ afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realiza
 
 - [X] T018 Exponer ListingReader público y adaptador en `apps/api/src/modules/catalog/application/listing-reader.ts` y `apps/api/src/modules/catalog/infrastructure/d1-listing-reader.ts`; oferta vigente/propietario verificables en guardas, sin repositorio privado importado por M04.
 
-- [ ] T019 [P] Crear `apps/web/tests/operation-client.test.ts` para idempotencia por envío, Blob privado y destinos internos permitidos, con fallo de red/401/409 y limpieza de URLs al cerrar/cambiar cuenta.
+- [X] T019 [P] Crear `apps/web/tests/operation-client.test.ts` para idempotencia por envío, Blob privado y destinos internos permitidos, con fallo de red/401/409 y limpieza de URLs al cerrar/cambiar cuenta.
 
-- [ ] T020 Ampliar `apps/web/src/app/api-client.ts`, `apps/web/src/app/session.tsx` y `apps/web/src/app/router.tsx` con cliente mutante idempotente, descarga Blob y allowlist returnTo de nuevas rutas; mantener drafts/CSRF en memoria y revocar URLs privadas al logout.
+- [X] T020 Ampliar `apps/web/src/app/api-client.ts`, `apps/web/src/app/session.tsx` y `apps/web/src/app/router.tsx` con cliente mutante idempotente, descarga Blob y allowlist returnTo de nuevas rutas; mantener drafts/CSRF en memoria y revocar URLs privadas al logout.
 
 - [X] T021 Cablear contratos/builder factories y middleware en `apps/api/src/composition.ts`, manteniendo ocho módulos y error mapping; conectar solo implementaciones reales y permitir extender métodos por historia, sin stub de éxito para operaciones futuras.
 
@@ -160,13 +173,13 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T028 [US1] Montar las cuatro operaciones de solicitudes en `apps/api/src/modules/agreements/presentation/routes.ts` y enlazar composición; DTO/errores/allowedActions según contrato.
 
-- [ ] T029 [US1] Crear `apps/web/src/features/agreements/RequestDialog.tsx` y CTA “Solicitar acuerdo” en `apps/web/src/features/catalog/ListingDetailPage.tsx`, con login/returnTo, oferta propia/retirada y envío explícito protegido contra doble clic.
+- [X] T029 [US1] Crear `apps/web/src/features/agreements/RequestDialog.tsx` y CTA “Solicitar acuerdo” en `apps/web/src/features/catalog/ListingDetailPage.tsx`, con login/returnTo, oferta propia/retirada y envío explícito protegido contra doble clic.
 
-- [ ] T030 [US1] Crear `apps/web/src/features/agreements/RequestPage.tsx` y pestaña solicitudes en `apps/web/src/features/agreements/OperationsInbox.tsx`, enlazando `apps/web/src/app/router.tsx`; comprador/vendedor y resolución solo del propietario.
+- [X] T030 [US1] Crear `apps/web/src/features/agreements/RequestPage.tsx` y pestaña solicitudes en `apps/web/src/features/agreements/OperationsInbox.tsx`, enlazando `apps/web/src/app/router.tsx`; comprador/vendedor y resolución solo del propietario.
 
-- [ ] T031 [US1] Cubrir CTA, permisos, vacío/carga/error/reintento y 409 de solicitudes en `apps/web/tests/operation-requests.test.tsx`.
+- [X] T031 [US1] Cubrir CTA, permisos, vacío/carga/error/reintento y 409 de solicitudes en `apps/web/tests/operation-requests.test.tsx`.
 
-- [ ] T032 [US1] Añadir recorrido de dos actores y visitante en `e2e/slice2-requests.spec.ts`; ejecutar sus suites y tsc afectados, registrar resultados reales en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T032 [US1] Añadir recorrido de dos actores y visitante en `e2e/slice2-requests.spec.ts`; ejecutar sus suites y tsc afectados, registrar resultados reales en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -204,15 +217,15 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T043 [US2] Montar createAgreement/getAgreement/listVersions/proposeVersion/acceptVersion en `apps/api/src/modules/agreements/presentation/routes.ts`, distinguiendo versión de condiciones y lock; conectar composición.
 
-- [ ] T044 [US2] Crear seguimiento base con badges independientes y acciones vigentes en `apps/web/src/features/agreements/AgreementPage.tsx` y ruta /acuerdos/:id.
+- [X] T044 [US2] Crear seguimiento base con badges independientes y acciones vigentes en `apps/web/src/features/agreements/AgreementPage.tsx` y ruta /acuerdos/:id.
 
-- [ ] T045 [US2] Crear `apps/web/src/features/agreements/VersionEditor.tsx` para v1/nuevas condiciones con soles exactos, plazo y borrador conservado ante conflicto.
+- [X] T045 [US2] Crear `apps/web/src/features/agreements/VersionEditor.tsx` para v1/nuevas condiciones con soles exactos, plazo y borrador conservado ante conflicto.
 
-- [ ] T046 [US2] Crear `apps/web/src/features/agreements/VersionComparison.tsx` e historial de condiciones, “Aceptar versión N” explícito y consentimientos de ambos, sin reenviar aceptación al recargar 409.
+- [X] T046 [US2] Crear `apps/web/src/features/agreements/VersionComparison.tsx` e historial de condiciones, “Aceptar versión N” explícito y consentimientos de ambos, sin reenviar aceptación al recargar 409.
 
-- [ ] T047 [US2] Probar primera/segunda aceptación, cambio de versión, comparador móvil y borrador ante 409 en `apps/web/tests/agreement-versions.test.tsx`.
+- [X] T047 [US2] Probar primera/segunda aceptación, cambio de versión, comparador móvil y borrador ante 409 en `apps/web/tests/agreement-versions.test.tsx`.
 
-- [ ] T048 [US2] Añadir recorrido de dos contextos y recarga directa en `e2e/slice2-agreements.spec.ts`; ejecutar suites de US2 y registrar tsc/resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T048 [US2] Añadir recorrido de dos contextos y recarga directa en `e2e/slice2-agreements.spec.ts`; ejecutar suites de US2 y registrar tsc/resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -254,15 +267,15 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T061 [US3] Montar las seis operaciones de medios/QR en `apps/api/src/modules/payments/presentation/routes.ts` y composición, con reautorización por cada descarga y verificación del medio activo de ese vendedor.
 
-- [ ] T062 [US3] Crear `apps/web/src/features/payments/EvidenceUploader.tsx` separado de ImageUploader para JPG/JFIF/PNG/WebP/PDF, y `apps/web/src/features/payments/PrivateEvidence.tsx` con Blob autenticado y revocación; QR usa modo imagen sin PDF.
+- [X] T062 [US3] Crear `apps/web/src/features/payments/EvidenceUploader.tsx` separado de ImageUploader para JPG/JFIF/PNG/WebP/PDF, y `apps/web/src/features/payments/PrivateEvidence.tsx` con Blob autenticado y revocación; QR usa modo imagen sin PDF.
 
-- [ ] T063 [US3] Crear `apps/web/src/features/payments/PaymentMethodsPage.tsx`, edición/QR/desactivación y ruta /medios-de-cobro en `apps/web/src/app/router.tsx`; nunca pedir credenciales bancarias.
+- [X] T063 [US3] Crear `apps/web/src/features/payments/PaymentMethodsPage.tsx`, edición/QR/desactivación y ruta /medios-de-cobro en `apps/web/src/app/router.tsx`; nunca pedir credenciales bancarias.
 
-- [ ] T064 [US3] Integrar instrucciones/QR solo para buyer de ACCEPTED en `apps/web/src/features/agreements/AgreementPage.tsx`, sin precargarlos ocultos antes de aceptación o mostrarlos al ADMIN.
+- [X] T064 [US3] Integrar instrucciones/QR solo para buyer de ACCEPTED en `apps/web/src/features/agreements/AgreementPage.tsx`, sin precargarlos ocultos antes de aceptación o mostrarlos al ADMIN.
 
-- [ ] T065 [US3] Probar uploader PDF/JFIF, rechazo por tamaño/QR-PDF, gates y limpieza de Blob en `apps/web/tests/payment-details.test.tsx` y `apps/web/tests/private-evidence.test.tsx`.
+- [X] T065 [US3] Probar uploader PDF/JFIF, rechazo por tamaño/QR-PDF, gates y limpieza de Blob en `apps/web/tests/payment-details.test.tsx` y `apps/web/tests/private-evidence.test.tsx`.
 
-- [ ] T066 [US3] Añadir recorrido de gestión y acceso privado en `e2e/slice2-payment-details.spec.ts`; ejecutar suites US3/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T066 [US3] Añadir recorrido de gestión y acceso privado en `e2e/slice2-payment-details.spec.ts`; ejecutar suites US3/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -296,15 +309,15 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T075 [US4] Montar getPayment/reportOrClarifyPayment/confirmPayment/observePayment en `apps/api/src/modules/payments/presentation/routes.ts`, validación de campos, mapeo SQL RECEIVED→CONFIRMED y no-store; conectar composición.
 
-- [ ] T076 [US4] Crear `apps/web/src/features/payments/PaymentReportForm.tsx` para monto/fecha/medio/referencia/prueba y aclaración; preservar idempotencyKey del mismo envío y pedir revisión tras cambio de medio/409.
+- [X] T076 [US4] Crear `apps/web/src/features/payments/PaymentReportForm.tsx` para monto/fecha/medio/referencia/prueba y aclaración; preservar idempotencyKey del mismo envío y pedir revisión tras cambio de medio/409.
 
-- [ ] T077 [US4] Crear `apps/web/src/features/payments/PaymentReviewPanel.tsx` con historial de revisiones, observación motivada y “Confirmar dinero recibido” solo del receptor; distinguir importe acordado/reportado/confirmado.
+- [X] T077 [US4] Crear `apps/web/src/features/payments/PaymentReviewPanel.tsx` con historial de revisiones, observación motivada y “Confirmar dinero recibido” solo del receptor; distinguir importe acordado/reportado/confirmado.
 
-- [ ] T078 [US4] Integrar paneles e historia de comprobantes en `apps/web/src/features/agreements/AgreementPage.tsx`, manteniendo badges y sin optimismo de hechos financieros.
+- [X] T078 [US4] Integrar paneles e historia de comprobantes en `apps/web/src/features/agreements/AgreementPage.tsx`, manteniendo badges y sin optimismo de hechos financieros.
 
-- [ ] T079 [US4] Probar estados, snapshots obsoletos, doble clic y drafts/401/409 en `apps/web/tests/payment-reports.test.tsx`.
+- [X] T079 [US4] Probar estados, snapshots obsoletos, doble clic y drafts/401/409 en `apps/web/tests/payment-reports.test.tsx`.
 
-- [ ] T080 [US4] Añadir recorrido completo de revisión y acceso negativo a archivos en `e2e/slice2-payments.spec.ts`; ejecutar suites/tsc y registrar evidencias en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T080 [US4] Añadir recorrido completo de revisión y acceso negativo a archivos en `e2e/slice2-payments.spec.ts`; ejecutar suites/tsc y registrar evidencias en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -332,11 +345,11 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T086 [US5] Montar reportFulfillment/confirmReceipt/completeAgreement en `apps/api/src/modules/agreements/presentation/routes.ts`, permisos por participación y conflictos neutrales.
 
-- [ ] T087 [US5] Crear `apps/web/src/features/agreements/DeliveryPanel.tsx` y conectarlo a `apps/web/src/features/agreements/AgreementPage.tsx`, acciones de cada parte y “Completar operación” solo elegible.
+- [X] T087 [US5] Crear `apps/web/src/features/agreements/DeliveryPanel.tsx` y conectarlo a `apps/web/src/features/agreements/AgreementPage.tsx`, acciones de cada parte y “Completar operación” solo elegible.
 
-- [ ] T088 [US5] Probar badges independientes, permisos y cierre incompleto/terminal en `apps/web/tests/agreement-completion.test.tsx`.
+- [X] T088 [US5] Probar badges independientes, permisos y cierre incompleto/terminal en `apps/web/tests/agreement-completion.test.tsx`.
 
-- [ ] T089 [US5] Añadir recorrido de recepción y cierre en `e2e/slice2-completion.spec.ts`; ejecutar suites/tsc y registrar resultado en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T089 [US5] Añadir recorrido de recepción y cierre en `e2e/slice2-completion.spec.ts`; ejecutar suites/tsc y registrar resultado en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -374,13 +387,13 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T100 [US6] Montar reportRefund/confirmRefund en `apps/api/src/modules/payments/presentation/routes.ts` y composición, SQL refund CONFIRMED→DTO REFUNDED, sin alterar payments_records.
 
-- [ ] T101 [US6] Crear `apps/web/src/features/agreements/CancellationPanel.tsx` con motivo, bloqueo unilateral explicado y propuesta/aceptación/rechazo MUTUAL de contraparte, sin reenviar automáticamente ante409.
+- [X] T101 [US6] Crear `apps/web/src/features/agreements/CancellationPanel.tsx` con motivo, bloqueo unilateral explicado y propuesta/aceptación/rechazo MUTUAL de contraparte, sin reenviar automáticamente ante409.
 
-- [ ] T102 [US6] Crear `apps/web/src/features/payments/RefundPanel.tsx` para devolución total con comprobante y recepción buyer; integrar ambos paneles en `apps/web/src/features/agreements/AgreementPage.tsx` sin cambiar badges del pago original.
+- [X] T102 [US6] Crear `apps/web/src/features/payments/RefundPanel.tsx` para devolución total con comprobante y recepción buyer; integrar ambos paneles en `apps/web/src/features/agreements/AgreementPage.tsx` sin cambiar badges del pago original.
 
-- [ ] T103 [US6] Probar permisos, gates, evidencia, conflictos y pagoREPORTED+refundREFUNDED en `apps/web/tests/cancellations-refunds.test.tsx`.
+- [X] T103 [US6] Probar permisos, gates, evidencia, conflictos y pagoREPORTED+refundREFUNDED en `apps/web/tests/cancellations-refunds.test.tsx`.
 
-- [ ] T104 [US6] Añadir recorridos unilateral/mutua y devolución de pagoREPORTED/CONFIRMED en `e2e/slice2-refunds.spec.ts`; ejecutar suites/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T104 [US6] Añadir recorridos unilateral/mutua y devolución de pagoREPORTED/CONFIRMED en `e2e/slice2-refunds.spec.ts`; ejecutar suites/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -406,11 +419,11 @@ para producto; usar fixtures válidos para comprobar la historia sin depender de
 
 - [X] T109 [US7] Montar listAgreements/getHistory en `apps/api/src/modules/agreements/presentation/routes.ts`, validación de participación/filtros/páginas y composición.
 
-- [ ] T110 [US7] Completar tabs comprador/vendedor, filtros y paginación de `apps/web/src/features/agreements/OperationsInbox.tsx` e historia en `apps/web/src/features/agreements/AgreementPage.tsx`, con rutas directas y estados de vacío/error/denegación.
+- [X] T110 [US7] Completar tabs comprador/vendedor, filtros y paginación de `apps/web/src/features/agreements/OperationsInbox.tsx` e historia en `apps/web/src/features/agreements/AgreementPage.tsx`, con rutas directas y estados de vacío/error/denegación.
 
-- [ ] T111 [US7] Probar lectura propia, filtros, orden, flags legado y denegación sin exponer datos en `apps/web/tests/operation-history.test.tsx`.
+- [X] T111 [US7] Probar lectura propia, filtros, orden, flags legado y denegación sin exponer datos en `apps/web/tests/operation-history.test.tsx`.
 
-- [ ] T112 [US7] Añadir recorrido de bandeja/historia y acceso ajeno en `e2e/slice2-history.spec.ts`; ejecutar suites/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
+- [X] T112 [US7] Añadir recorrido de bandeja/historia y acceso ajeno en `e2e/slice2-history.spec.ts`; ejecutar suites/tsc y registrar resultados en `specs/002-acuerdos-pagos-p2p/validation.md`.
 
 **Checkpoint**: No avanzar con fallos no resueltos de esta fase; ejecutar tsc en proyectos
 afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realizan en orden.
@@ -433,9 +446,9 @@ afectados y suites de comportamiento aplicables. Las tareas sin `[P]` se realiza
 
 - [X] T117 Ejecutar `npm run typecheck` y confirmar tsc --noEmit de `apps/api/tsconfig.json`, `apps/web/tsconfig.app.json`, `apps/web/tsconfig.node.json`, `apps/web/tsconfig.test.json`, contratos y tooling; guardar cero errores en `specs/002-acuerdos-pagos-p2p/validation.md` antes de cerrar código.
 
-- [ ] T118 Ejecutar `npm run test:unit`, `npm run test:integration`, `npm run test:contracts` y `npm test` con suites API/web nuevas y regresión Slice1 en verde; registrar comandos y conteos reales en `specs/002-acuerdos-pagos-p2p/validation.md` sin omitir fallos.
+- [X] T118 Ejecutar `npm run test:unit`, `npm run test:integration`, `npm run test:contracts` y `npm test` con suites API/web nuevas y regresión Slice1 en verde; registrar comandos y conteos reales en `specs/002-acuerdos-pagos-p2p/validation.md` sin omitir fallos.
 
-- [ ] T119 Ejecutar `npm run build` y `npm run test:e2e` con `playwright.config.ts`, dos actores y casos ADMIN, escritorio/360px/teclado, D1/R2 reales locales aislados; registrar resultados reales en `specs/002-acuerdos-pagos-p2p/validation.md`, sin desplegar por defecto.
+- [X] T119 Ejecutar `npm run build` y `npm run test:e2e` con `playwright.config.ts`, dos actores y casos ADMIN, escritorio/360px/teclado, D1/R2 reales locales aislados; registrar resultados reales en `specs/002-acuerdos-pagos-p2p/validation.md`, sin desplegar por defecto.
 
 - [ ] T120 Realizar evaluación real SC-006/SC-007 con10 participantes, consentimiento y datos sintéticos, tiempos/dificultades y reconocimiento de estados; registrar observaciones en `specs/002-acuerdos-pagos-p2p/validation.md`. Mantener pendiente si no hay participantes/resultados; no cerrar T103 del Slice1 ni sustituir por E2E.
 
@@ -613,7 +626,7 @@ automático de código; si falta, informar pendientes, no fabricar un estado de 
 
 ## Validación de la generación
 
-Todos los IDs son únicos/secuenciales y las tareas usan checkbox pendiente, etiqueta de
+Todos los IDs son únicos/secuenciales y las tareas se generaron con checkbox pendiente, etiqueta de
 historia cuando corresponde y ruta de archivo concreta. Se comprobaron cobertura31/31,
 citas exactas Entity.field y enlaces al modelo canónico. Ninguna tarea de implementación
 se marca realizada por haberse generado este archivo. Checklists de requisitos permanecen
