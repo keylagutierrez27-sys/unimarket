@@ -68,7 +68,7 @@ export function VerifyEmailPage() {
               {busy
                 ? 'Verificando…'
                 : testVerificationToken
-                  ? 'Verificar ahora (Modo Prueba)'
+                  ? 'Verificar correo ahora (Modo Prueba)'
                   : 'Confirmar mi correo'}
             </button>
           )}

@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { screen, fireEvent, waitFor } from '@testing-library/react';
-import { mockApi, renderApp, response } from './support';
+import { mockApi, renderApp, response, authenticated } from './support';
 import { takeMailToken } from '../src/app/mail-token';
 it('verifica en un clic desde la respuesta de prueba sin persistir el token', async () => {
   const token = 'd'.repeat(43);
@@ -23,9 +23,10 @@ it('verifica en un clic desde la respuesta de prueba sin persistir el token', as
     target: { value: 'strong password 123' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Crear mi cuenta' }));
-  fireEvent.click(await screen.findByRole('link', { name: 'Continuar en Modo Prueba' }));
   expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/auth/verify-email'))).toBe(false);
-  fireEvent.click(screen.getByRole('button', { name: 'Verificar ahora (Modo Prueba)' }));
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Verificar correo ahora (Modo Prueba)' }),
+  );
   await screen.findByRole('heading', { name: 'Correo verificado' });
   expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
 });
@@ -63,4 +64,76 @@ it('retira fragmento y no consume el token por abrir la página', async () => {
   expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/auth/verify-email'))).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar mi correo' }));
   expect(await screen.findByRole('heading', { name: 'Correo verificado' })).toBeTruthy();
+});
+
+it('permite verificar desde un login pendiente y luego ingresar con la misma cuenta', async () => {
+  const token = 'l'.repeat(43);
+  let verified = false;
+  const fetch = mockApi((p, o) => {
+    if (p === '/auth/login')
+      return verified
+        ? response(authenticated)
+        : response(
+            {
+              error: {
+                code: 'EMAIL_NOT_VERIFIED',
+                message: 'Verifica tu correo.',
+                requestId: 'test',
+                verificationToken: token,
+              },
+            },
+            403,
+          );
+    if (p === '/auth/verify-email') {
+      expect(JSON.parse(String(o.body))).toEqual({ token });
+      verified = true;
+      return response(null, 204);
+    }
+    return undefined;
+  });
+  renderApp('/login');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'alumno@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'strong password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  const verify = await screen.findByRole('button', {
+    name: 'Verificar correo ahora (Modo Prueba)',
+  });
+  expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/auth/verify-email'))).toBe(false);
+  fireEvent.click(verify);
+  await screen.findByText('Correo verificado. Ya puedes ingresar.');
+  expect(screen.queryByRole('button', { name: 'Verificar correo ahora (Modo Prueba)' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  await screen.findByRole('heading', { name: 'Mis publicaciones' });
+  expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+});
+it('no ofrece atajo sin token de prueba ni consume token ante credenciales inválidas', async () => {
+  const fetch = mockApi((p) =>
+    p === '/auth/login'
+      ? response(
+          {
+            error: {
+              code: 'EMAIL_NOT_VERIFIED',
+              message: 'Verifica tu correo.',
+              requestId: 'test',
+            },
+          },
+          403,
+        )
+      : undefined,
+  );
+  renderApp('/login');
+  fireEvent.change(screen.getByLabelText('Correo institucional'), {
+    target: { value: 'alumno@unsch.edu.pe' },
+  });
+  fireEvent.change(screen.getByLabelText('Contraseña'), {
+    target: { value: 'strong password 123' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+  await screen.findByRole('link', { name: 'Reenviar verificación' });
+  expect(screen.queryByRole('button', { name: 'Verificar correo ahora (Modo Prueba)' })).toBeNull();
+  expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/auth/verify-email'))).toBe(false);
 });

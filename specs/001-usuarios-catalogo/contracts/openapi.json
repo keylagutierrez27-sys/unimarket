@@ -2899,6 +2899,11 @@
               },
               "requestId": {
                 "type": "string"
+              },
+              "verificationToken": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$",
+                "description": "Solo EMAIL_NOT_VERIFIED tras contraseña válida, en desarrollo/pruebas con MAIL_MODE=test. Token de verificación de un uso, 24 horas; nunca en producción."
               }
             },
             "required": [

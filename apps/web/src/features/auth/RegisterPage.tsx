@@ -4,12 +4,14 @@ import { apiRequest, errorMessage } from '../../app/api-client';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
 import type { AuthActionDto } from '@unimarket/contracts/responses';
+import { TestEmailVerification } from './TestEmailVerification';
 import { useMailToken } from '../../app/mail-token';
 export function RegisterPage() {
   const mail = useMailToken();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [sent, setSent] = useState(false);
+    [sent, setSent] = useState(false),
+    [verified, setVerified] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
@@ -36,19 +38,28 @@ export function RegisterPage() {
   }
   return (
     <AuthShell
-      title={sent ? 'Revisa tu correo' : 'Forma parte de UniMarket'}
+      title={
+        verified ? 'Correo verificado' : sent ? 'Revisa tu correo' : 'Forma parte de UniMarket'
+      }
       description={
-        sent
-          ? 'Si corresponde, recibirás un enlace de verificación válido por 24 horas.'
-          : 'Una sola cuenta para ofrecer y descubrir.'
+        verified
+          ? 'Tu cuenta está lista para comenzar.'
+          : sent
+            ? 'Si corresponde, recibirás un enlace de verificación válido por 24 horas.'
+            : 'Una sola cuenta para ofrecer y descubrir.'
       }
     >
       {sent ? (
         <div className="notice success" role="status">
-          <p>Antes de publicar, confirma el acceso a tu correo institucional.</p>
-          <Link to="/verificar">
-            {mail.testVerificationToken ? 'Continuar en Modo Prueba' : 'Reenviar verificación'}
-          </Link>
+          {verified ? (
+            <p>Correo verificado. Ya puedes ingresar.</p>
+          ) : (
+            <>
+              <p>Antes de publicar, confirma el acceso a tu correo institucional.</p>
+              <TestEmailVerification onVerified={() => setVerified(true)} />
+              <Link to="/verificar">Reenviar verificación</Link>
+            </>
+          )}
           <p>
             <Link to="/login">Ir a ingresar</Link>
           </p>

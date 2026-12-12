@@ -74,6 +74,18 @@ it('no devuelve tokens con Resend y rechaza MAIL_MODE=test fuera de desarrollo/p
         message: 'Si corresponde, recibirá instrucciones por correo.',
       });
     }
+    const login = await app.app.fetch(
+      new Request(env.APP_ORIGIN + '/api/v1/auth/login', {
+        method: 'POST',
+        headers: { Origin: env.APP_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'strong password 123' }),
+      }),
+      env,
+    );
+    expect(login.status).toBe(403);
+    const pending = (await login.json()) as { error: { code: string } };
+    expect(pending.error.code).toBe('EMAIL_NOT_VERIFIED');
+    expect(pending.error).not.toHaveProperty('verificationToken');
   }
   for (const APP_ENV of ['staging', 'production'])
     expect(() => validateConfig({ ...f.bindings, APP_ENV })).toThrow();
@@ -100,4 +112,36 @@ it('acepta JFIF JPEG/pjpeg, normaliza metadatos y rechaza bytes falsos o exceso 
     form.set('file', new File([bytes], 'foto.jfif', { type: 'image/pjpeg' }));
     expect([413, 415]).toContain((await f.request('/me/media', 'POST', form, a)).status);
   }
+});
+
+it('login pendiente entrega un token nuevo solo tras contraseña válida y no habilita cuentas suspendidas', async () => {
+  const f = await fixture();
+  const { token: original } = await f.register();
+  const credentials = { email: 'a@unsch.edu.pe', password: 'strong password 123' };
+  const bad = await f.request('/auth/login', 'POST', { ...credentials, password: 'incorrect' });
+  expect(bad.status).toBe(401);
+  expect((await bad.json()) as object).not.toHaveProperty('error.verificationToken');
+  const pending = await f.request('/auth/login', 'POST', credentials);
+  expect(pending.status).toBe(403);
+  expect(pending.headers.get('Cache-Control')).toBe('no-store');
+  expect(pending.headers.get('Set-Cookie')).toBeNull();
+  const body = (await pending.json()) as { error: { code: string; verificationToken: string } };
+  expect(body.error.code).toBe('EMAIL_NOT_VERIFIED');
+  expect(body.error.verificationToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  expect((await f.request('/auth/verify-email', 'POST', { token: original })).status).toBe(400);
+  expect(
+    (await f.request('/auth/verify-email', 'POST', { token: body.error.verificationToken })).status,
+  ).toBe(204);
+  expect(
+    (await f.request('/auth/verify-email', 'POST', { token: body.error.verificationToken })).status,
+  ).toBe(400);
+  expect((await f.request('/auth/login', 'POST', credentials)).status).toBe(200);
+  await f.bindings.DB.prepare('UPDATE users_accounts SET enabled=0 WHERE email=?')
+    .bind(credentials.email)
+    .run();
+  const disabled = await f.request('/auth/login', 'POST', credentials);
+  const denied = (await disabled.json()) as { error: { code: string } };
+  expect(disabled.status).toBe(403);
+  expect(denied.error.code).toBe('ACCOUNT_DISABLED');
+  expect(denied.error).not.toHaveProperty('verificationToken');
 });

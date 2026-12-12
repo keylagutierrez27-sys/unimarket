@@ -165,3 +165,30 @@ Un test de edición esperaba antes de cargar categorías: ahora espera la opció
 E2E detectó otro Vite del usuario en 5173; configuración de pruebas usa --bypass-lock solo
 para lanzar su servidor separado en 5189, sin detener el servidor del usuario.
 T103 sigue pendiente de evaluación humana; no se modifica el checklist del Slice 1.
+
+## Ajuste de verificación directa en modo prueba — 11 de diciembre de 2026
+
+Tras el registro, la misma pantalla muestra **Verificar correo ahora (Modo Prueba)** cuando
+la respuesta incluye verificationToken. El botón consume el token por POST /auth/verify-email,
+lo elimina de memoria al confirmar y muestra que la cuenta puede ingresar. La pantalla de
+verificación mantiene el mismo nombre de botón. No consume tokens por montar la vista.
+
+Un login con contraseña válida distingue EMAIL_NOT_VERIFIED de ACCOUNT_DISABLED. En
+MAIL_MODE=test y APP_ENV development/test emite un token nuevo mediante el caso de uso normal
+de reenvío (D1, hash, caducidad 24 h, un uso, límites de abuso e invalidación del anterior), y lo
+incluye en error.verificationToken. La UI ofrece el mismo botón sin buscar tokens manualmente
+en D1 ni guardarlos en URL/localStorage/sessionStorage. Luego se ingresa con el formulario de
+login. Cambiar el correo o enviar otro login retira el atajo anterior. La respuesta pendiente
+es 403 no-store y no crea cookie de sesión. Credenciales inválidas y cuentas suspendidas no
+reciben tokens. Resend conserva el enlace de reenvío y nunca devuelve tokens en JSON; las
+configuraciones staging/producción siguen rechazando MAIL_MODE=test.
+
+Verificación efectiva:
+- `npm run typecheck`: todos los proyectos pasan tsc --noEmit.
+- `npm test`: 144 pruebas API y 67 web, **211 aprobadas**.
+- `npm run test:e2e -- e2e/dev-shortcuts.spec.ts`: **4 aprobados**, dos recorridos en
+  escritorio/móvil: registro-verificación-recuperación/JFIF y login pendiente tras perder
+  la memoria del registro. No se atribuye esta ejecución focalizada a toda la suite E2E.
+- OpenAPI de Slice 1 validado con openapi-spec-validator; git diff --check sin errores.
+
+No se editó ninguna migración ni se alteraron los checkboxes de evaluación humana pendiente.

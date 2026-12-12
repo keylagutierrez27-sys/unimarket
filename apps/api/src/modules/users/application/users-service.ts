@@ -146,6 +146,13 @@ export class UsersService {
     const dummy = this.security.dummyCredential();
     const valid = await this.security.verifyPassword(password, a?.credential ?? dummy);
     if (!a || !valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'Credenciales inválidas');
+    if (!a.enabled) this.eligible(a);
+    if (a.verifiedAt === null) {
+      const verificationToken = this.config.exposeTestTokens
+        ? await this.resend(email, ip, 'VERIFY_EMAIL')
+        : undefined;
+      return { requiresEmailVerification: true as const, verificationToken };
+    }
     this.eligible(a);
     if (this.security.needsRehash(a.credential))
       await this.repo.rehash(

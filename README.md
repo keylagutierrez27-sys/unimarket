@@ -33,8 +33,10 @@ Abrir dos terminales y ejecutar `npm run dev:api` y `npm run dev:web`. Vite sirv
 
 `MAIL_MODE=test` con `APP_ENV=development` o `test` devuelve el `verificationToken`
 al registrar o reenviar verificación y `resetToken` al solicitar recuperación. El frontend
-conserva esos tokens solo en memoria: tras registrar, pulsa **Continuar en Modo Prueba**
-y luego **Verificar ahora (Modo Prueba)** en la vista de verificación. También puedes abrir
+conserva esos tokens solo en memoria: tras registrar, pulsa **Verificar correo ahora (Modo Prueba)**
+para activar la cuenta en esa misma pantalla. Si intentas ingresar con contraseña válida y correo
+pendiente, el login ofrece ese mismo botón con un token nuevo; tras verificar, pulsa **Ingresar**.
+No se crea sesión antes de confirmar el token. También puedes abrir
 `/verificar` y reenviar para una cuenta pendiente. Recuperación ofrece **Restablecer ahora
 (Modo Prueba)**. Recargar pierde el atajo en memoria; se puede volver a solicitar con los
 límites de abuso habituales. Los tokens siguen siendo de un uso y válidos por 24 horas.
