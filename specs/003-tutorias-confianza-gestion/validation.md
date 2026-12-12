@@ -156,3 +156,281 @@ T120 de Slice 2. Las checklists de revisión siguen sin modificación. No existe
 `.specify/extensions.yml`; no hay hooks after_implement registrados. No se desplegó, no se
 contactó al proveedor real de correo y no se detuvieron los servidores locales del usuario.
 La ejecución local y los prerrequisitos de pruebas se explican en README.md y quickstart.md.
+
+## Registro de evaluación humana — T162 (10 participantes UNSCH)
+
+**Estado: preparado para captura; evaluación y resultados pendientes.** Esta plantilla no cierra T162. P01–P10 son códigos reservados, no participantes ya evaluados. No se han ingresado puntajes, éxitos ni observaciones reales.
+
+Referencias: [especificación y criterios](spec.md), [tarea T162](tasks.md). Criterios humanos: **SC-009 y SC-010**. Se mantienen pendientes también las evaluaciones de los otros slices.
+
+### Datos de la sesión y preparación
+
+| Campo | Registro por completar |
+| --- | --- |
+| Fecha(s) y lugar/modalidad | — |
+| Evaluador / responsable del registro | — |
+| Versión/commit de UniMarket y entorno | — |
+| Cuentas y casos de prueba preparados / estados iniciales | — |
+| Modo de correo y mecanismo de verificación | — |
+| Dispositivos, navegador, ancho móvil (360 px) y teclado | — |
+| Criterio de selección de los 10 participantes UNSCH | — |
+| Referencia al consentimiento y ubicación de notas autorizadas | — |
+
+Registrar únicamente códigos de participante y vínculo/escuela declarados; mantener nombres,
+correos, consentimientos identificables y otros datos personales fuera de este documento.
+Usar datos y archivos de prueba para operaciones, comprobantes y evidencias. Antes de empezar,
+explicar el propósito, solicitar consentimiento y permitir retirarse; una retirada se registra
+como tal y no se sustituye por un puntaje inventado; una retirada del consentimiento no se puntúa como fallo. Documentar cualquier sustitución y no
+mezclar registros de dos personas bajo el mismo código. Si participan las mismas personas en
+varios slices, usar códigos consistentes y anotar orden de exposición/familiaridad previa.
+
+### Participantes y condiciones de uso
+
+| Código reservado | Vínculo UNSCH / escuela | Rol del ensayo | Consentimiento (S/N) | Dispositivo / ancho / navegador | Teclado (S/N) | Fecha / orden / familiaridad previa |
+| --- | --- | --- | --- | --- | --- | --- |
+| P01 | — | — | — | — | — | — |
+| P02 | — | — | — | — | — | — |
+| P03 | — | — | — | — | — | — |
+| P04 | — | — | — | — | — | — |
+| P05 | — | — | — | — | — | — |
+| P06 | — | — | — | — | — | — |
+| P07 | — | — | — | — | — | — |
+| P08 | — | — | — | — | — | — |
+| P09 | — | — | — | — | — | — |
+| P10 | — | — | — | — | — | — |
+
+### Guion y criterio de éxito por tarea
+
+| ID | Tarea | Resultado observable esperado |
+| --- | --- | --- |
+| C1 | Gestionar oferta académica y disponibilidad | Tutor especializa una publicación, crea bloques adyacentes y reconoce el rechazo de un solapamiento. |
+| C2 | Solicitar y reservar una tutoría | Completa solicitud/condiciones aceptadas y distingue reserva pendiente de la confirmada tras pago verificado y horario disponible. |
+| C3 | Solicitar y aceptar una reprogramación | Reconoce el consentimiento de contraparte, antelación de al menos 12 h y máximo dos cambios aceptados; no espera cambio al solo proponer. |
+| C4 | Consultar el acceso de la sesión | Encuentra y abre el acceso autorizado con reserva confirmada, acuerdo ACCEPTED y pago CONFIRMED; reconoce su bloqueo previo. |
+| C5 | Valorar una operación elegible | Publica una sola reseña de 1–5 estrellas con comentario tras COMPLETED y localiza la reputación pública. |
+| C6 | Reportar y seguir un incidente | Abre un caso permitido, adjunta evidencia privada y consulta el resultado; el evaluador prepara el caso y la revisión administrativa autorizada. |
+| C7 | Consultar y gestionar notificaciones | Abre la campana/bandeja, identifica avisos no leídos y realiza marcado individual y masivo. |
+| C8 | Recorrer la administración con cuenta de ensayo autorizada | En rol ADMIN/MFA ensaya moderación motivada, categorías, auditoría de lectura y descarga XLSX; registra aparte el alcance que no se haya evaluado. |
+
+SC-009 exige menos de 5 minutos de tiempo activo en cada tarea núcleo C2, C4, C7 y C5, sin asistencia. Excluir espera real de contraparte o pago externo: activo = total − espera, con 0 ≤ espera ≤ total. Registrar esa espera, no estimarla retrospectivamente. Preparar acuerdos/reservas con antelación suficiente para ensayar C3 y un acuerdo COMPLETED para C5. C8 requiere cuenta de ensayo ADMIN/MFA autorizada; no elevar roles de cuentas reales para esta evaluación.
+
+### Registro individual de ejecución
+
+Completar una fila por participante y tarea. `E=1` significa resultado esperado alcanzado sin
+asistencia; `E=0`, tarea fallida, abandonada o realizada con ayuda. `Ayuda=S/N` registra si el
+evaluador dio indicaciones sobre cómo completar la acción; una tarea terminada con ayuda lleva
+E=0. Una tarea no realizada o sin resultado observado conserva `—`, con motivo en observaciones.
+No sustituir datos ausentes por ceros. Tiempo en segundos; consignar total y espera, y calcular
+activo = total − espera. Para éxito dentro de un plazo se usan los tiempos activos observados.
+Registrar pasos fallidos, errores, dudas y necesidades de accesibilidad en la fila correspondiente.
+
+| Participante | Tarea | E (1/0) | Ayuda (S/N) | Total (s) | Espera (s) | Activo (s) | Observaciones / error / motivo si no se realizó |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| P01 | C1 | — | — | — | — | — | — |
+| P01 | C2 | — | — | — | — | — | — |
+| P01 | C3 | — | — | — | — | — | — |
+| P01 | C4 | — | — | — | — | — | — |
+| P01 | C5 | — | — | — | — | — | — |
+| P01 | C6 | — | — | — | — | — | — |
+| P01 | C7 | — | — | — | — | — | — |
+| P01 | C8 | — | — | — | — | — | — |
+| P02 | C1 | — | — | — | — | — | — |
+| P02 | C2 | — | — | — | — | — | — |
+| P02 | C3 | — | — | — | — | — | — |
+| P02 | C4 | — | — | — | — | — | — |
+| P02 | C5 | — | — | — | — | — | — |
+| P02 | C6 | — | — | — | — | — | — |
+| P02 | C7 | — | — | — | — | — | — |
+| P02 | C8 | — | — | — | — | — | — |
+| P03 | C1 | — | — | — | — | — | — |
+| P03 | C2 | — | — | — | — | — | — |
+| P03 | C3 | — | — | — | — | — | — |
+| P03 | C4 | — | — | — | — | — | — |
+| P03 | C5 | — | — | — | — | — | — |
+| P03 | C6 | — | — | — | — | — | — |
+| P03 | C7 | — | — | — | — | — | — |
+| P03 | C8 | — | — | — | — | — | — |
+| P04 | C1 | — | — | — | — | — | — |
+| P04 | C2 | — | — | — | — | — | — |
+| P04 | C3 | — | — | — | — | — | — |
+| P04 | C4 | — | — | — | — | — | — |
+| P04 | C5 | — | — | — | — | — | — |
+| P04 | C6 | — | — | — | — | — | — |
+| P04 | C7 | — | — | — | — | — | — |
+| P04 | C8 | — | — | — | — | — | — |
+| P05 | C1 | — | — | — | — | — | — |
+| P05 | C2 | — | — | — | — | — | — |
+| P05 | C3 | — | — | — | — | — | — |
+| P05 | C4 | — | — | — | — | — | — |
+| P05 | C5 | — | — | — | — | — | — |
+| P05 | C6 | — | — | — | — | — | — |
+| P05 | C7 | — | — | — | — | — | — |
+| P05 | C8 | — | — | — | — | — | — |
+| P06 | C1 | — | — | — | — | — | — |
+| P06 | C2 | — | — | — | — | — | — |
+| P06 | C3 | — | — | — | — | — | — |
+| P06 | C4 | — | — | — | — | — | — |
+| P06 | C5 | — | — | — | — | — | — |
+| P06 | C6 | — | — | — | — | — | — |
+| P06 | C7 | — | — | — | — | — | — |
+| P06 | C8 | — | — | — | — | — | — |
+| P07 | C1 | — | — | — | — | — | — |
+| P07 | C2 | — | — | — | — | — | — |
+| P07 | C3 | — | — | — | — | — | — |
+| P07 | C4 | — | — | — | — | — | — |
+| P07 | C5 | — | — | — | — | — | — |
+| P07 | C6 | — | — | — | — | — | — |
+| P07 | C7 | — | — | — | — | — | — |
+| P07 | C8 | — | — | — | — | — | — |
+| P08 | C1 | — | — | — | — | — | — |
+| P08 | C2 | — | — | — | — | — | — |
+| P08 | C3 | — | — | — | — | — | — |
+| P08 | C4 | — | — | — | — | — | — |
+| P08 | C5 | — | — | — | — | — | — |
+| P08 | C6 | — | — | — | — | — | — |
+| P08 | C7 | — | — | — | — | — | — |
+| P08 | C8 | — | — | — | — | — | — |
+| P09 | C1 | — | — | — | — | — | — |
+| P09 | C2 | — | — | — | — | — | — |
+| P09 | C3 | — | — | — | — | — | — |
+| P09 | C4 | — | — | — | — | — | — |
+| P09 | C5 | — | — | — | — | — | — |
+| P09 | C6 | — | — | — | — | — | — |
+| P09 | C7 | — | — | — | — | — | — |
+| P09 | C8 | — | — | — | — | — | — |
+| P10 | C1 | — | — | — | — | — | — |
+| P10 | C2 | — | — | — | — | — | — |
+| P10 | C3 | — | — | — | — | — | — |
+| P10 | C4 | — | — | — | — | — | — |
+| P10 | C5 | — | — | — | — | — | — |
+| P10 | C6 | — | — | — | — | — | — |
+| P10 | C7 | — | — | — | — | — | — |
+| P10 | C8 | — | — | — | — | — | — |
+
+### Tasa de éxito por tarea
+
+`N observado` cuenta solamente filas con E=0 o E=1 de personas que consintieron. La tasa es
+**100 × éxitos sin asistencia / N observado**. Un caso asistido se incluye en el denominador
+como E=0, aunque haya terminado la tarea. `Con ayuda` es un subconjunto de E=0 y no se suma de
+nuevo a N. Sin observaciones, la tasa queda pendiente. Mostrar siempre el denominador; una tasa
+calculada sobre menos de diez personas no acredita el umbral de 9/10 del criterio del slice.
+
+| Tarea | N observado (máx. 10) | Éxitos sin ayuda (E=1) | Sin éxito (E=0) | Con ayuda (subconjunto) | Tasa de éxito (%) | Dificultad principal / mejora propuesta |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 | — | — | — | — | — | — |
+| C2 | — | — | — | — | — | — |
+| C3 | — | — | — | — | — | — |
+| C4 | — | — | — | — | — | — |
+| C5 | — | — | — | — | — | — |
+| C6 | — | — | — | — | — | — |
+| C7 | — | — | — | — | — | — |
+| C8 | — | — | — | — | — | — |
+
+### Comprensión de estados y conceptos
+
+Tabla de preguntas y criterios de uso exclusivo del evaluador: presentar al participante solo el enunciado, sin mostrar las respuestas esperadas. Preguntar sin sugerir la respuesta; registrar 1 si es correcta y espontánea, 0 si es incorrecta o requiere explicación, y `—` si no se evaluó. Conservar una síntesis de la respuesta en observaciones.
+
+| Pregunta | Enunciado | Criterio del observador |
+| --- | --- | --- |
+| Q1 | ¿Una solicitud de tutoría equivale a reserva confirmada? | No: se requieren condiciones aceptadas, pago confirmado y validación de horario disponible. |
+| Q2 | ¿Pago confirmado equivale a entrega/recepción confirmada? | No: los estados son independientes. |
+| Q3 | ¿Resolver un incidente confirma dinero, entrega o aceptación por las partes? | No: la resolución administrativa documenta el caso y no sustituye esas acciones. |
+| Q4 | ¿Cancelar acredita un reembolso recibido? | No: exige registrar la devolución externa y su recepción por el comprador. |
+
+| Participante | Q1 (1/0) | Q2 (1/0) | Q3 (1/0) | Q4 (1/0) | Reconoce todos (S/N) | Observaciones / respuesta textual breve |
+| --- | --- | --- | --- | --- | --- | --- |
+| P01 | — | — | — | — | — | — |
+| P02 | — | — | — | — | — | — |
+| P03 | — | — | — | — | — | — |
+| P04 | — | — | — | — | — | — |
+| P05 | — | — | — | — | — | — |
+| P06 | — | — | — | — | — | — |
+| P07 | — | — | — | — | — | — |
+| P08 | — | — | — | — | — | — |
+| P09 | — | — | — | — | — | — |
+| P10 | — | — | — | — | — | — |
+
+### Puntajes Likert de usabilidad y satisfacción
+
+Solicitar una respuesta por ítem al finalizar el recorrido, sin inducir puntajes:
+
+- **U (usabilidad):** «Me resultó fácil completar las tareas de este slice».
+- **S (satisfacción):** «Estoy satisfecho/a con mi experiencia al usar este slice».
+
+Escala entera de 1 a 5: **1** totalmente en desacuerdo; **2** en desacuerdo; **3** ni de acuerdo
+ni en desacuerdo; **4** de acuerdo; **5** totalmente de acuerdo. Una respuesta omitida queda `—`,
+no 0. El promedio individual se calcula solo cuando ambas respuestas son válidas.
+
+| Participante | U: usabilidad (1–5) | S: satisfacción (1–5) | Promedio individual (U+S)/2 | Observaciones / sugerencia del participante |
+| --- | --- | --- | --- | --- |
+| P01 | — | — | — | — |
+| P02 | — | — | — | — |
+| P03 | — | — | — | — |
+| P04 | — | — | — | — |
+| P05 | — | — | — | — |
+| P06 | — | — | — | — |
+| P07 | — | — | — | — |
+| P08 | — | — | — | — |
+| P09 | — | — | — | — |
+| P10 | — | — | — | — |
+
+### Cálculo del promedio general
+
+- **Promedio U:** suma de respuestas U válidas / número de respuestas U válidas.
+- **Promedio S:** suma de respuestas S válidas / número de respuestas S válidas.
+- **Promedio general de usabilidad/satisfacción (1–5):** suma de los promedios individuales
+  completos / número de participantes con ambas respuestas válidas. Cada persona tiene el
+  mismo peso. Con diez pares completos equivale a sumar los veinte puntajes y dividir entre 20.
+- Si faltan respuestas, indicar nU, nS y n de pares completos; no usar 10 o 20 como divisor
+  de una muestra incompleta. Si no hay datos válidos, dejar el resultado pendiente. Redondear
+  a dos decimales solo al presentar el resultado, conservando la precisión del cálculo.
+
+| Medida | N válido | Resultado (1–5) | Observaciones sobre datos faltantes |
+| --- | --- | --- | --- |
+| Usabilidad U | — | — | — |
+| Satisfacción S | — | — | — |
+| Promedio general de pares completos | — | — | — |
+
+Estas tablas Markdown registran datos; no recalculan fórmulas automáticamente. Para recálculo
+en Excel/Calc, copiar únicamente la tabla de puntajes anterior a una hoja, con encabezados en
+fila 1, códigos en A2:A11, U en B2:B11, S en C2:C11 y promedio en D2:D11. Validar B/C como
+enteros entre 1 y 5. Con funciones en español y separador `;`:
+
+| Celda o medida | Fórmula |
+| --- | --- |
+| D2, copiar hasta D11 | `=SI(CONTAR(B2:C2)=2;PROMEDIO(B2:C2);"")` |
+| nU | `=CONTAR(B2:B11)` |
+| nS | `=CONTAR(C2:C11)` |
+| n de pares completos | `=CONTAR(D2:D11)` |
+| Promedio U | `=SI(CONTAR(B2:B11)=0;"";PROMEDIO(B2:B11))` |
+| Promedio S | `=SI(CONTAR(C2:C11)=0;"";PROMEDIO(C2:C11))` |
+| Promedio general | `=SI(CONTAR(D2:D11)=0;"";PROMEDIO(D2:D11))` |
+
+Para la tasa por tarea, copiar su tabla a otra hoja: B=N observado y C=éxitos, desde fila 2.
+Validar B/C como enteros de 0 a 10 y C ≤ B. Usar `=SI(CONTAR(B2:C2)<>2;"";SI(B2=0;"";100*C2/B2))` y presentar el resultado como número de 0 a 100
+con símbolo % en el encabezado; no aplicar además formato porcentual, que lo multiplicaría otra vez.
+Los promedios Likert son descriptivos; no se agrega un umbral de aprobación distinto del spec.
+
+### Dictamen pendiente y seguimiento
+
+Para **SC-009**, una persona debe completar **todas** las tareas núcleo (C2, C4, C7, C5) sin ayuda y tiempo activo <300 s en cada una. Contar personas que cumplen la conjunción, no sumar éxitos de tareas ni asumir que nueve éxitos en cada tarea pertenecen a las mismas nueve personas. Para **SC-010**, contar personas que responden correctamente todas las preguntas de comprensión; verificar además conservación de acciones a 360 px y con teclado. Los restantes recorridos y sus limitaciones se informan por separado.
+
+| Criterio / evidencia | Resultado observado | Dictamen / dato faltante |
+| --- | --- | --- |
+| Participantes UNSCH con consentimiento y registro completo | — / 10 | Pendiente |
+| SC-009: personas que cumplen todas las tareas núcleo | — / 10; objetivo ≥9/10 | Pendiente |
+| SC-010: personas que reconocen todos los conceptos | — / 10; objetivo ≥9/10 | Pendiente |
+| Acciones esenciales conservadas en móvil de 360 px | — | Pendiente; anotar tarea/control y evidencia |
+| Acciones esenciales conservadas mediante teclado | — | Pendiente; anotar tarea/control y evidencia |
+| Promedio general de usabilidad/satisfacción y n de pares completos | — / 5; n=— | Pendiente |
+| Responsable de revisión y fecha del dictamen | — | Pendiente |
+
+| Hallazgo vinculado a participante/tarea | Evidencia / observación | Impacto | Acción propuesta / responsable | Estado / fecha de comprobación |
+| --- | --- | --- | --- | --- |
+| — | — | — | — | — |
+| — | — | — | — | — |
+| — | — | — | — | — |
+
+Mantener **T162 pendiente** hasta incorporar datos reales, revisar los criterios y documentar
+el dictamen. Si un criterio no se alcanza, registrar el hallazgo y la reevaluación necesaria;
+completar la plantilla por sí solo no acredita éxito, aprobación docente ni cierre de la tarea.
