@@ -1,6 +1,6 @@
-# Guía de validación prevista — Slice 3
+# Ejecución y validación — Slice 3
 
-Este documento diseña el recorrido de implementación. Las rutas S3, 0007 y SheetJS **no se han implementado/aplicado/instalado** al generar este plan. Contratos: [HTTP](contracts/api.md), [modelo](data-model.md), [migración](contracts/migration-0007.md), [UI](contracts/frontend.md), [eventos](contracts/events.md).
+Las rutas S3, la migración 0007 y SheetJS están implementadas; 0007 se aplicó en D1 local. La SPA cubre US1–US8. Los resultados efectivos están en [validation.md](validation.md). Contratos: [HTTP](contracts/api.md), [modelo](data-model.md), [migración](contracts/migration-0007.md), [UI](contracts/frontend.md), [eventos](contracts/events.md).
 
 ## Prerrequisitos y ejecución local
 
@@ -13,9 +13,9 @@ npm run build
 npm run db:migrate --workspace apps/api
 ```
 
-El script no reemplaza claves existentes. db:migrate aplicará 0007 solo después de crear y probar su archivo operativo; nunca ejecutar este contrato Markdown como SQL ni editar 0001–0006. Migración exclusivamente local; preflight ambiguo detiene el proceso sin borrar historia.
+El script no reemplaza claves existentes. db:migrate aplica las migraciones faltantes, incluida 0007; nunca ejecutar este contrato Markdown como SQL ni editar 0001–0006. Migración exclusivamente local; preflight ambiguo detiene el proceso sin borrar historia.
 
-Abrir terminales separadas con npm run dev:api y npm run dev:web, http://localhost:5173. E2E usa5189/8789 y .wrangler/e2e, no detener servidores del usuario. MAIL_MODE=test/APP_ENV=development simula despacho en memoria y persiste resultado TEST en D1, sin cuenta Resend ni entrega real. Staging/production mantienen configuración real obligatoria. La instalación exacta de SheetJS desde tarball oficial se hará en la fase de implementación con integridad de lockfile, no por ejecutar esta guía.
+Abrir terminales separadas con npm run dev:api y npm run dev:web, http://localhost:5173. E2E usa5189/8789 y .wrangler/e2e, no detener servidores del usuario. MAIL_MODE=test/APP_ENV=development simula despacho en memoria y persiste resultado TEST en D1, sin cuenta Resend ni entrega real. Staging/production mantienen configuración real obligatoria. SheetJS CE 0.20.3 está fijado al tarball oficial con integridad en el lockfile y se instala con npm ci.
 
 ## Recorrido de aceptación funcional
 
@@ -60,21 +60,33 @@ npm run test:e2e
 npm exec --workspace apps/api -- wrangler d1 execute DB --local --command 'PRAGMA foreign_key_check; PRAGMA quick_check;'
 ```
 
-Los tests nuevos se incorporarán a scripts existentes sin passWithNoTests, sin omitir regresión S1/S2. tsc --noEmit cubre API,web app/config/tests,contratos/tooling; Vitebuild no lo sustituye. build API es dry-run, no despliegue.
+Los tests nuevos se incorporaron a scripts existentes sin passWithNoTests, sin omitir regresión S1/S2. tsc --noEmit cubre API,web app/config/tests,contratos/tooling; Vitebuild no lo sustituye. build API es dry-run, no despliegue.
 
-Validación XLSX independiente se ejecuta sobre fixture exportado por Worker local, con openpyxl como herramienta de prueba fuera del runtime; verificar contenido y ausencia de fórmulas, no solo prefijo PK. El comando concreto/fixture se agregará en tasks/implement, no se inventa uno hoy.
+Validación XLSX independiente se ejecuta sobre fixture exportado por Worker local, con openpyxl como herramienta de prueba fuera del runtime; verificar contenido y ausencia de fórmulas, no solo prefijo PK. E2E descarga el archivo en test-results y ejecuta `python scripts/verify-xlsx.py <archivo.xlsx>`. Instalar antes `python -m pip install openpyxl==3.1.5` y Chromium con `npm exec playwright -- install chromium`.
 
 ## Validación documental de este plan
 
-Se inspeccionaron spec/constitución, migraciones0001–0006, guardas/UoW, caché y despachador reales. [research.md](research.md) documenta decisiones, fuentes y alternativas. Verificación documental ejecutada: OpenAPI 3.1 formalmente válido con openapi-spec-validator, 48 operationId únicos, 64 esquemas y 585 referencias internas resueltas. Rutas/parametros, Origin/CSRF/idempotencia de mutaciones, cabeceras no-store, enlaces locales y ausencia de marcadores: correctos. git diff --check sin errores. No se ejecutaron pruebas de código S3 ni migración, porque no se implementó código.
+Se inspeccionaron spec/constitución, migraciones0001–0006, guardas/UoW, caché y despachador reales. [research.md](research.md) documenta decisiones, fuentes y alternativas. Verificación documental ejecutada: OpenAPI 3.1 formalmente válido con openapi-spec-validator, 48 operationId únicos, 64 esquemas y 585 referencias internas resueltas. Rutas/parametros, Origin/CSRF/idempotencia de mutaciones, cabeceras no-store, enlaces locales y ausencia de marcadores: correctos. git diff --check sin errores. Ese resultado describe la fase del plan. La implementación y sus verificaciones posteriores se registran en validation.md.
 
 T103 humano de Slice1, T120 humano de Slice2 y SC-009/010 de este Slice requieren participantes reales. No se sustituyen por E2E. Metas de capacidad/costo/disponibilidad del PDF siguen sin medición de producción; no se despliega ni contrata nada en este comando.
 
 
-## Estado implementado del corte backend
+## Estado implementado
 
-La base API, migración 0007 local y las 48 operaciones US1–US8 están implementadas. Los contratos TS/Zod se exportan por `@unimarket/contracts/slice3` y por módulo. La UI/E2E de este Slice no forma parte del corte actual; usar los contratos HTTP con sesiones reales y CSRF/Idempotency-Key para probar sus flujos.
+La base API, migración 0007 local y las 48 operaciones US1–US8 están implementadas. Los contratos TS/Zod se exportan por `@unimarket/contracts/slice3` y por módulo. La UI cubre US1–US8 con sesiones reales y CSRF/Idempotency-Key. Playwright usa D1/R2 y API reales en persistencia aislada.
 
 `npm run typecheck`, `npm test` y `npm run build` verifican el monorepo. `npm run db:migrate --workspace apps/api` actúa solo en D1 local; no editar migraciones ya aplicadas ni usar --remote para reproducir esta validación. Véase [evidencia y respaldo](validation.md).
 
-Exportación: consultar `/api/v1/admin/dashboard?from=...&to=...`, tomar fingerprint del tipo y descargar `/api/v1/admin/reports/{kind}/export.xlsx` con los mismos filtros y fingerprint. Un cambio relevante requiere refrescar el preview (409 REPORT_CHANGED); no se entrega un archivo recortado ante exceso de presupuesto. El centro de notificaciones y la administración se consumirán desde UI en el siguiente corte.
+Exportación: consultar `/api/v1/admin/dashboard?from=...&to=...`, tomar fingerprint del tipo y descargar `/api/v1/admin/reports/{kind}/export.xlsx` con los mismos filtros y fingerprint. Un cambio relevante requiere refrescar el preview (409 REPORT_CHANGED); no se entrega un archivo recortado ante exceso de presupuesto. La UI permite estos pasos en `/administracion?tab=reports`, con descarga autenticada y refresh explícito ante 409. El centro está en `/notificaciones`; las consultas privadas no se precargan para roles sin permiso.
+
+## Rutas de la SPA
+
+- `/tutorias` y `/tutorias/ofertas/:listingId`: catálogo académico y disponibilidad libre.
+- `/mis-tutorias`: crear publicación de servicio y especializarla, gestionar bloques (America/Lima).
+- `/acuerdos/:id`: condiciones y reserva del acuerdo aceptado; reseña tras completarlo.
+- `/tutorias/reservas` y `/tutorias/reservas/:id`: agenda, decisiones de reprogramación y acceso condicionado.
+- `/incidentes/nuevo`, `/incidentes` y `/incidentes/:id`: reportes y evidencias autenticadas.
+- `/notificaciones`: bandeja propia, filtro y marcado individual/masivo hasta corte visible.
+- `/administracion`: pestañas listings/users/incidents/categories/audit/reports/mail mediante `?tab=`; requiere ADMIN/MFA.
+
+Los borradores viven en memoria y se limpian al cambiar de cuenta; un conflicto no reenvía automáticamente una decisión. Las fechas de tutoría usan America/Lima; los filtros de reportes identifican UTC. En E2E, cada caso limpia solo users_rate_limits en su D1 aislado para no heredar bloqueos de otros casos; el límite funciona dentro de cada recorrido. No se envía correo real.

@@ -47,7 +47,7 @@ de desarrollo/pruebas. `MAIL_MODE=resend` nunca devuelve tokens; staging/producc
 
 El catálogo inicial vacío es esperado: las semillas solo contienen directorios. E2E crea
 cuentas/publicaciones sintéticas en una persistencia separada. El Slice 2 está especificado
-en [acuerdos y pagos P2P](specs/002-acuerdos-pagos-p2p/spec.md), aún sin implementar.
+en [acuerdos y pagos P2P](specs/002-acuerdos-pagos-p2p/spec.md) e implementado en API y SPA.
 
 ## Verificación
 
@@ -64,7 +64,7 @@ npm run test:e2e
 
 `typecheck` ejecuta `tsc --noEmit` en API, web (app/config/tests), contratos y tooling.
 `npm test` ejecuta reglas/arquitectura, endpoints D1/R2/Web Crypto/Cache API en Workers
-y pruebas de interfaz con Vitest/JSDOM. Playwright recorre US1–US6 en Chromium de
+y pruebas de interfaz con Vitest/JSDOM. Playwright recorre los tres slices (US1–US8 del Slice 3) en Chromium de
 escritorio y móvil, con API real local, puertos 8789/5189 y persistencia separada
 `apps/api/.wrangler/e2e`. Requiere `.dev.vars` y el build previos; aplica migraciones
 automáticamente. Lee correo sintético cifrado desde el fixture local, sin envío real.
@@ -84,8 +84,8 @@ Cada caso D1 reconstruye solo su binding sintético; no toca persistencia local 
 
 SQL inicial de los ocho módulos en `apps/api/migrations/0001_initial.sql`; migraciones
 aditivas preparan revisión de caché, guardas MFA/sesión, vista pública y elegibilidad.
-No se activan reservas, acuerdos, pagos, chat, IA ni flujos M03–M08 fuera de los lectores
-y mecanismos esenciales de reputación, correo y auditoría.
+Los slices 2 y 3 incorporan acuerdos, pagos P2P externos, reservas, reputación, incidentes,
+notificaciones y administración. No hay chat interno, IA ni pasarela bancaria.
 
 Para staging/producción se deben provisionar recursos, completar APP_ORIGIN/MAIL_FROM,
 database_id y secretos por entorno; DEV_ALLOW_ANY_EMAIL se rechaza fuera de desarrollo/tests.
@@ -95,9 +95,9 @@ Diseño, contratos y tareas: [Slice 1](specs/001-usuarios-catalogo/plan.md).
 Resultados reproducibles: [validación](specs/001-usuarios-catalogo/validation.md).
 
 
-### Slice 3: backend de tutorías, confianza y gestión
+### Slice 3: tutorías, confianza y gestión
 
-El backend incorpora48 operaciones de tutorías, reseñas/incidentes, notificaciones y administración. La migración `0007_slice3_tutoring_trust_admin.sql` ya fue aplicada en la base local de esta sesión. En una copia nueva, ejecutar desde la raíz:
+El backend incorpora 48 operaciones de tutorías, reseñas/incidentes, notificaciones y administración. La migración `0007_slice3_tutoring_trust_admin.sql` ya fue aplicada en la base local de esta sesión. En una copia nueva, ejecutar desde la raíz:
 
 ```powershell
 npm install
@@ -109,4 +109,19 @@ npm run build
 
 Para desarrollo, usar dos terminales: `npm run dev:api` y `npm run dev:web` (configuración y secretos locales descritos arriba). MAIL_MODE=test simula la entrega y registra simulated_at sin contactar al proveedor. El backend de administración exige una sesión ADMIN con MFA; los comprobantes/evidencias se descargan por endpoints autenticados, nunca por URL pública de R2. Excel genera archivos .xlsx reales con un máximo agregado de 5000 filas/100000 celdas, incluido resumen y criterios.
 
-La UI del Slice 3 y sus recorridos Playwright quedan para el siguiente corte. Detalles, resultados y límites de validación: [validation.md](specs/003-tutorias-confianza-gestion/validation.md). Para comprobar un archivo con tooling independiente: `python scripts/verify-xlsx.py reporte.xlsx` (requiere openpyxl 3.1.5).
+La SPA incorpora `/tutorias` (catálogo y detalle), `/mis-tutorias` (especialización y horarios),
+`/tutorias/reservas` (reservas y reprogramaciones), `/incidentes`, `/notificaciones` y
+`/administracion` (moderación, usuarios, incidentes, categorías, auditoría, reportes y correo).
+Las reservas parten de un acuerdo aceptado; el acceso a la sesión se consulta explícitamente
+tras confirmar el pago. Se admiten como máximo dos reprogramaciones con consentimiento y
+solicitud al menos 12 h antes. Reseñas y reputación se muestran en acuerdos completados y
+perfiles públicos. Las evidencias de incidentes admiten hasta cinco archivos privados de
+5 MB; el administrador necesita asignación al caso para verlos.
+
+Para E2E: `python -m pip install openpyxl==3.1.5`, `npm exec playwright -- install chromium`
+y `npm run test:e2e`. Python se usa solo para verificar el Excel descargado, fuera del runtime.
+La suite reinicia únicamente los contadores de abuso de su D1 aislado al empezar cada caso;
+los límites siguen activos dentro del caso. Las evaluaciones humanas T103 (Slice 1), T120
+(Slice 2) y T162 (Slice 3) siguen pendientes.
+
+Detalles, resultados y límites de validación: [validation.md](specs/003-tutorias-confianza-gestion/validation.md). Para comprobar un archivo con tooling independiente: `python scripts/verify-xlsx.py reporte.xlsx` (requiere openpyxl 3.1.5).

@@ -80,6 +80,7 @@ export function RequestPage() {
               path={'/requests/' + r.id + '/agreements'}
               first
               expectedVersion={r.version}
+              tutoring={{ listingId: r.listingId, initial: r.tutoringSelection }}
               reload={q.reload}
               onSaved={(result) => navigate('/acuerdos/' + result.resource.id)}
             />

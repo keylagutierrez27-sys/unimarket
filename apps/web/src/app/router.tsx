@@ -1,3 +1,14 @@
+import { TutoringOffersPage } from '../features/tutoring/TutoringOffersPage';
+import { TutoringOfferPage } from '../features/tutoring/TutoringOfferPage';
+import { MyTutoringPage } from '../features/tutoring/MyTutoringPage';
+import { ReservationPage } from '../features/tutoring/ReservationPage';
+import { ReservationsPage } from '../features/tutoring/ReservationsPage';
+import { IncidentForm } from '../features/trust/IncidentForm';
+import { IncidentPage } from '../features/trust/IncidentPage';
+import { IncidentsPage } from '../features/trust/IncidentsPage';
+import { NotificationCenter } from '../features/notifications/NotificationCenter';
+import { AdminIncidentPage } from '../features/administration/AdminIncidentPage';
+import { AdminArea, AdminGuard } from '../features/administration/AdminArea';
 import { OperationsInbox } from '../features/agreements/OperationsInbox';
 import { RequestPage } from '../features/agreements/RequestPage';
 import { AgreementPage } from '../features/agreements/AgreementPage';
@@ -36,6 +47,85 @@ export function AppRouter() {
   return (
     <AppLayout>
       <Routes>
+        <Route path="/tutorias" element={<TutoringOffersPage />} />
+        <Route path="/tutorias/ofertas/:listingId" element={<TutoringOfferPage />} />
+        <Route
+          path="/mis-tutorias"
+          element={
+            <Protected>
+              <MyTutoringPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/tutorias/reservas"
+          element={
+            <Protected>
+              <ReservationsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/tutorias/reservas/:id"
+          element={
+            <Protected>
+              <ReservationPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/incidentes"
+          element={
+            <Protected>
+              <IncidentsPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/incidentes/nuevo"
+          element={
+            <Protected>
+              <IncidentForm />
+            </Protected>
+          }
+        />
+        <Route
+          path="/incidentes/:id"
+          element={
+            <Protected>
+              <IncidentPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="/notificaciones"
+          element={
+            <Protected>
+              <NotificationCenter />
+            </Protected>
+          }
+        />
+        <Route
+          path="/administracion"
+          element={
+            <Protected>
+              <AdminGuard>
+                <AdminArea />
+              </AdminGuard>
+            </Protected>
+          }
+        />
+        <Route
+          path="/administracion/incidentes/:id"
+          element={
+            <Protected>
+              <AdminGuard>
+                <AdminIncidentPage />
+              </AdminGuard>
+            </Protected>
+          }
+        />
+
         <Route path="/" element={<CatalogPage />} />
         <Route
           path="/operaciones"

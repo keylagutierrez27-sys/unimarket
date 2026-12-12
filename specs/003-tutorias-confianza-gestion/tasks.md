@@ -12,7 +12,7 @@ description: 'Tareas ejecutables Slice 3 — Tutorías, confianza y gestión'
 
 ## Format: `[ID] [P?] [Story] Description`
 
-Cada tarea tiene checkbox pendiente, ID secuencial, [USn] solo en historia, ruta concreta y [P] solo para archivos distintos con prerrequisitos ya satisfechos. Las referencias Entity.field del [registro canónico](data-model.md#registro-de-campos-canonicos) son normativas; no reinterpretar nullable legado como permiso ni inventar datos para cumplir un CHECK. No marcar checklists de revisión desde implementación.
+Cada tarea tiene checkbox de estado, ID secuencial, [USn] solo en historia, ruta concreta y [P] solo para archivos distintos con prerrequisitos ya satisfechos. Las referencias Entity.field del [registro canónico](data-model.md#registro-de-campos-canonicos) son normativas; no reinterpretar nullable legado como permiso ni inventar datos para cumplir un CHECK. No marcar checklists de revisión desde implementación.
 
 ## Path Conventions
 
@@ -54,8 +54,8 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T020 [P] Escribir primero tests de middleware privado/ADMIN-MFA y regresión /me/S2 en `apps/api/tests/contracts/slice3-coverage.test.ts`, incluyendo revocación antes del commit y rutas públicas que siguen públicas.
 - [X] T021 Preparar control de sesión/rol/MFA reutilizable y mapping de errores en `apps/api/src/platform/http/session-middleware.ts` y `apps/api/src/composition.ts`; montar familias privadas precisas sin bloquear GET públicos ni crear stubs de éxito.
 - [X] T022 Definir contratos públicos iniciales de los dueños en `apps/api/src/modules/tutoring/application/public-contracts.ts`, `apps/api/src/platform/application/slice3-operation-ports.ts` y `apps/api/src/modules/administration/application/ports.ts` conforme interfaces.md; solo tipos/puertos reales, nada de SQL en application.
-- [ ] T023 [P] Ampliar pruebas de cliente idempotente, retorno seguro, guard ADMIN y descarga/revocación Blob en `apps/web/tests/slice3-client.test.tsx`; registrar fallo antes de modificar componentes.
-- [ ] T024 Extender `apps/web/src/app/api-client.ts`, `apps/web/src/app/session.tsx` y `apps/web/src/app/router.tsx` para nuevos retornos internos/guard ADMIN-MFA/Blob XLSX; preservar carrera inicial de sesión corregida, drafts en memoria y limpieza al cambiar cuenta.
+- [X] T023 [P] Ampliar pruebas de cliente idempotente, retorno seguro, guard ADMIN y descarga/revocación Blob en `apps/web/tests/slice3-client.test.tsx`; registrar fallo antes de modificar componentes.
+- [X] T024 Extender `apps/web/src/app/api-client.ts`, `apps/web/src/app/session.tsx` y `apps/web/src/app/router.tsx` para nuevos retornos internos/guard ADMIN-MFA/Blob XLSX; preservar carrera inicial de sesión corregida, drafts en memoria y limpieza al cambiar cuenta.
 
 - [X] T025 Después de actualizar los enqueue de acceso y la compatibilidad de dispatcher, aplicar `npm run db:migrate --workspace apps/api` solo en D1 local y registrar foreign_key_check/quick_check, hashes previos y conservación de datos en `specs/003-tutorias-confianza-gestion/validation.md`; detener ante ambigüedad, sin borrar historia ni tocar remoto.
 **Checkpoint base**: completar todas las tareas anteriores y sus checks antes de comenzar historias. Las tareas de negocio ya se encolan, pero el dispatcher auth las difiere explícitamente hasta US6; no se declara entregado correo sin handler.
@@ -76,11 +76,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T032 [US1] Implementar consultas parametrizadas propias/públicas libres en `apps/api/src/modules/tutoring/infrastructure/d1-tutoring-repository.ts`, sin identidad de reservas en proyección pública.
 - [X] T033 [US1] Implementar builders de especialización y bloques en `apps/api/src/modules/tutoring/infrastructure/d1-tutoring-mutations.ts`, protección CAS/intervalos y cache de catálogo por participante propietario. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `catalog_cache_state.id`, `catalog_cache_state.revision`.
 - [X] T034 [US1] Montar las ocho operaciones US1 en `apps/api/src/modules/tutoring/presentation/routes.ts` y composición, con schemas estrictos y no-store.
-- [ ] T035 [US1] Crear `apps/web/src/features/tutoring/TutoringOfferEditor.tsx` y `apps/web/src/features/tutoring/MyTutoringPage.tsx`, enlazando publicaciones TUTORING propias y datos académicos sin crear otra publicación.
-- [ ] T036 [US1] Crear `apps/web/src/features/tutoring/AvailabilityEditor.tsx`, zona horaria identificada, edición/desactivación, drafts409 y mensaje de cobertura en uso.
-- [ ] T037 [US1] Crear catálogo/detalle especializados en `apps/web/src/features/tutoring/TutoringOffersPage.tsx` y `apps/web/src/features/tutoring/TutoringOfferPage.tsx`, enlazando router y detalle de catálogo existente con curso/escuela/horario libre.
-- [ ] T038 [US1] Probar vistas, permisos, vacío/error, overlap409 y legado incompleto en `apps/web/tests/tutoring-offers.test.tsx`.
-- [ ] T039 [US1] Añadir recorrido propio/visitante y bloques adyacentes/overlap en `e2e/slice3-offers.spec.ts`; ejecutar suites/tsc y registrar resultados reales en validation.md.
+- [X] T035 [US1] Crear `apps/web/src/features/tutoring/TutoringOfferEditor.tsx` y `apps/web/src/features/tutoring/MyTutoringPage.tsx`, enlazando publicaciones TUTORING propias y datos académicos sin crear otra publicación.
+- [X] T036 [US1] Crear `apps/web/src/features/tutoring/AvailabilityEditor.tsx`, zona horaria identificada, edición/desactivación, drafts409 y mensaje de cobertura en uso.
+- [X] T037 [US1] Crear catálogo/detalle especializados en `apps/web/src/features/tutoring/TutoringOffersPage.tsx` y `apps/web/src/features/tutoring/TutoringOfferPage.tsx`, enlazando router y detalle de catálogo existente con curso/escuela/horario libre.
+- [X] T038 [US1] Probar vistas, permisos, vacío/error, overlap409 y legado incompleto en `apps/web/tests/tutoring-offers.test.tsx`.
+- [X] T039 [US1] Añadir recorrido propio/visitante y bloques adyacentes/overlap en `e2e/slice3-offers.spec.ts`; ejecutar suites/tsc y registrar resultados reales en validation.md.
 
 **Cierre US1**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -104,11 +104,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T050 [US2] Inyectar participante tutoring tras CONFIRM_PAYMENT en `apps/api/src/composition.ts` y `apps/api/src/modules/payments/infrastructure/d1-payment-mutations.ts`; conservar DTO financiero S2 y registrar conflicto normal sin ABORT que borre el pago. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `payments_records.id`, `payments_records.agreement_id`, `payments_records.receiver_id`, `payments_records.status`, `payments_records.received_by`, `payments_records.received_at`, `payments_records.lock_version`, `payments_records.created_at`, `payments_records.confirmed_report_version`. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `payments_reports.payment_id`, `payments_reports.report_version`, `payments_reports.reporter_id`, `payments_reports.amount_cents`, `payments_reports.method`, `payments_reports.paid_at`, `payments_reports.reference`, `payments_reports.evidence_id`, `payments_reports.created_at`, `payments_reports.payment_details_id`, `payments_reports.details_version`, `payments_reports.details_snapshot_encrypted`, `payments_reports.snapshot_key_version`, `payments_reports.clarification`.
 - [X] T051 [US2] Coordinar CANCEL/decisión MUTUAL efectiva con reserva vinculada en `apps/api/src/modules/agreements/infrastructure/d1-agreement-mutations.ts` y factories tutoring; mantener reglas financieras/refund existentes y no reactivar terminales. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `payments_refunds.id`, `payments_refunds.payment_id`, `payments_refunds.amount_cents`, `payments_refunds.reason`, `payments_refunds.status`, `payments_refunds.evidence_id`, `payments_refunds.reported_by`, `payments_refunds.confirmed_by`, `payments_refunds.created_at`, `payments_refunds.confirmed_at`, `payments_refunds.lock_version`, `payments_refunds.source_report_version`, `payments_refunds.source_payment_status`, `payments_refunds.cancelled_agreement_version`.
 - [X] T052 [US2] Montar crear/listar/get/confirmar reserva en `apps/api/src/modules/tutoring/presentation/routes.ts`, autorización contextual y errores sin revelar otro reservante.
-- [ ] T053 [US2] Crear `apps/web/src/features/tutoring/RequestSlotDialog.tsx` e integrar tutoringSelection en `apps/web/src/features/agreements/RequestDialog.tsx`, con solicitud explícita sin promesa de exclusividad.
-- [ ] T054 [US2] Extender `apps/web/src/features/agreements/VersionEditor.tsx` y `apps/web/src/features/agreements/VersionComparison.tsx` con términos de horario completos, duración/modalidad y aceptación explícita sin heredar consentimientos.
-- [ ] T055 [US2] Crear `apps/web/src/features/tutoring/ReservationPage.tsx` y `apps/web/src/features/tutoring/ReservationsPage.tsx`, CTA desde AgreementPage ACCEPTED, estados independientes y reintento de confirmación que no cobra de nuevo.
-- [ ] T056 [US2] Probar selección, contrato no aceptado, conflicto con pago confirmado, permisos y borradores en `apps/web/tests/tutoring-reservations.test.tsx`.
-- [ ] T057 [US2] Añadir flujo dos actores y carrera de horario pagado en `e2e/slice3-reservations.spec.ts`; ejecutar suites/tsc y registrar estado de ambas reservas/pagos sin imprimir comprobantes.
+- [X] T053 [US2] Crear `apps/web/src/features/tutoring/RequestSlotDialog.tsx` e integrar tutoringSelection en `apps/web/src/features/agreements/RequestDialog.tsx`, con solicitud explícita sin promesa de exclusividad.
+- [X] T054 [US2] Extender `apps/web/src/features/agreements/VersionEditor.tsx` y `apps/web/src/features/agreements/VersionComparison.tsx` con términos de horario completos, duración/modalidad y aceptación explícita sin heredar consentimientos.
+- [X] T055 [US2] Crear `apps/web/src/features/tutoring/ReservationPage.tsx` y `apps/web/src/features/tutoring/ReservationsPage.tsx`, CTA desde AgreementPage ACCEPTED, estados independientes y reintento de confirmación que no cobra de nuevo.
+- [X] T056 [US2] Probar selección, contrato no aceptado, conflicto con pago confirmado, permisos y borradores en `apps/web/tests/tutoring-reservations.test.tsx`.
+- [X] T057 [US2] Añadir flujo dos actores y carrera de horario pagado en `e2e/slice3-reservations.spec.ts`; ejecutar suites/tsc y registrar estado de ambas reservas/pagos sin imprimir comprobantes.
 
 **Cierre US2**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -127,11 +127,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T063 [US3] Implementar propose/list/decide y set/get session access en `apps/api/src/modules/tutoring/application/tutoring-service.ts`, por puertos/cipher y consentimiento explícito, sin alterar acuerdo económico.
 - [X] T064 [US3] Añadir consultas/builders de propuesta/decisión, snapshots del lock resultante y acceso cifrado en `apps/api/src/modules/tutoring/infrastructure/d1-tutoring-repository.ts` y `apps/api/src/modules/tutoring/infrastructure/d1-tutoring-mutations.ts`; cambio indivisible de horario/cuota y fallo sin pérdida del anterior.
 - [X] T065 [US3] Montar las cinco operaciones US3 en `apps/api/src/modules/tutoring/presentation/routes.ts` y composición; GET privado no-store, PUT solo metadatos, HTTPS/lugar según modalidad.
-- [ ] T066 [US3] Crear `apps/web/src/features/tutoring/ReschedulePanel.tsx`, contador/límite del servidor, comparador de horarios y decisiones de contraparte sin actualización optimista.
-- [ ] T067 [US3] Crear `apps/web/src/features/tutoring/SessionAccessPanel.tsx`, edición propia sin eco previo al pago y lectura solo por allowedActions, sin precargar contenido oculto o mostrarlo a ADMIN.
-- [ ] T068 [US3] Integrar paneles/rutas directas en `apps/web/src/features/tutoring/ReservationPage.tsx` y `apps/web/src/app/router.tsx`, cancelación solo por acuerdo y UX de legado no inferido.
-- [ ] T069 [US3] Probar borde de antelación, cuota, conflicto/borrador, decisiones dobles y acceso denegado en `apps/web/tests/tutoring-reschedules.test.tsx` y `apps/web/tests/tutoring-session-access.test.tsx`.
-- [ ] T070 [US3] Añadir recorridos de dos reprogramaciones/tercera denegada y enlaces protegidos en `e2e/slice3-reschedules.spec.ts`; probar360px/teclado y registrar suites/tsc en validation.md.
+- [X] T066 [US3] Crear `apps/web/src/features/tutoring/ReschedulePanel.tsx`, contador/límite del servidor, comparador de horarios y decisiones de contraparte sin actualización optimista.
+- [X] T067 [US3] Crear `apps/web/src/features/tutoring/SessionAccessPanel.tsx`, edición propia sin eco previo al pago y lectura solo por allowedActions, sin precargar contenido oculto o mostrarlo a ADMIN.
+- [X] T068 [US3] Integrar paneles/rutas directas en `apps/web/src/features/tutoring/ReservationPage.tsx` y `apps/web/src/app/router.tsx`, cancelación solo por acuerdo y UX de legado no inferido.
+- [X] T069 [US3] Probar borde de antelación, cuota, conflicto/borrador, decisiones dobles y acceso denegado en `apps/web/tests/tutoring-reschedules.test.tsx` y `apps/web/tests/tutoring-session-access.test.tsx`.
+- [X] T070 [US3] Añadir recorridos de dos reprogramaciones/tercera denegada y enlaces protegidos en `e2e/slice3-reschedules.spec.ts`; probar360px/teclado y registrar suites/tsc en validation.md.
 
 **Cierre US3**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -149,10 +149,10 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T075 [US4] Implementar enviar/consultar reputación en `apps/api/src/modules/trust/application/trust-service.ts`, con objetivo derivado e idempotencia.
 - [X] T076 [US4] Implementar repo/builders de reseñas y agregado de reputación en `apps/api/src/modules/trust/infrastructure/d1-trust-repository.ts` y `apps/api/src/modules/trust/infrastructure/d1-trust-mutations.ts`, conservando vista/unicidad/invalidación de caché existentes.
 - [X] T077 [US4] Montar POST de review y GET público de historial en `apps/api/src/modules/trust/presentation/routes.ts`, composición y adaptador de reputación existente de users/catalog.
-- [ ] T078 [US4] Crear `apps/web/src/features/trust/ReviewPanel.tsx` y enlazar `apps/web/src/features/agreements/AgreementPage.tsx` solo tras COMPLETED y elegibilidad, sin una segunda reseña por retry.
-- [ ] T079 [US4] Crear `apps/web/src/features/trust/PublicReviews.tsx` e integrar perfil/oferente y actualización de resumen/filtro de catálogo, sin divulgar detalles de acuerdo.
-- [ ] T080 [US4] Probar gates, duplicados, comentario legado, promedio/null y UI de rating en `apps/web/tests/trust-reviews.test.tsx`.
-- [ ] T081 [US4] Añadir recorrido reseña tras cierre y acceso ajeno/no completado en `e2e/slice3-reviews.spec.ts`; ejecutar suites/tsc y documentar conteos reales.
+- [X] T078 [US4] Crear `apps/web/src/features/trust/ReviewPanel.tsx` y enlazar `apps/web/src/features/agreements/AgreementPage.tsx` solo tras COMPLETED y elegibilidad, sin una segunda reseña por retry.
+- [X] T079 [US4] Crear `apps/web/src/features/trust/PublicReviews.tsx` e integrar perfil/oferente y actualización de resumen/filtro de catálogo, sin divulgar detalles de acuerdo.
+- [X] T080 [US4] Probar gates, duplicados, comentario legado, promedio/null y UI de rating en `apps/web/tests/trust-reviews.test.tsx`.
+- [X] T081 [US4] Añadir recorrido reseña tras cierre y acceso ajeno/no completado en `e2e/slice3-reviews.spec.ts`; ejecutar suites/tsc y documentar conteos reales.
 
 **Cierre US4**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -176,12 +176,12 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T092 [US5] Implementar `apps/api/src/platform/media/r2-private-evidence-storage.ts` con inspector compartido y PRIVATE; un PUT seguido de fallo D1 deja objeto privado sin link autorizado, sin borrado/retención inventados. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `media_objects.id`, `media_objects.owner_id`, `media_objects.object_key`, `media_objects.context`, `media_objects.content_type`, `media_objects.size_bytes`, `media_objects.sha256`, `media_objects.state`, `media_objects.claimed_entity_id`, `media_objects.claimed_at`, `media_objects.abandoned_at`, `media_objects.created_at`, `media_objects.visibility`.
 - [X] T093 [US5] Implementar caso de uso de adjuntar/descargar en `apps/api/src/modules/trust/application/trust-service.ts`, archivo por operación y claim/link/versionado en UoW; validar contexto antes de GET R2.
 - [X] T094 [US5] Montar las doce operaciones de incidencias/evidencia/admin en `apps/api/src/modules/trust/presentation/routes.ts` y composición, multipart acotado/CSRF/key, headers binarios y MFA/grant revalidado.
-- [ ] T095 [US5] Crear `apps/web/src/features/trust/IncidentForm.tsx`, target permitido/motivo y CTA desde publicación/perfil/acuerdo, sin iniciar reporte por sí solo ni abrirlo en estado de acuerdo indebido.
-- [ ] T096 [US5] Crear `apps/web/src/features/trust/IncidentEvidenceUploader.tsx` con propósito trust, cupo y errores parciales; reutilizar render/Blob seguro sin usar upload financiero de payments.
-- [ ] T097 [US5] Crear `apps/web/src/features/trust/IncidentsPage.tsx` y `apps/web/src/features/trust/IncidentPage.tsx`, scopes/fechas/estado/resolución, adjuntos privados y rutas directas seguras.
-- [ ] T098 [US5] Crear `apps/web/src/features/administration/AdminIncidentPage.tsx`, toma de revisión/asignación motivada, descarga solo tras grant y revocación que limpia URLs; no botón ADMIN para confirmar por participantes.
-- [ ] T099 [US5] Probar flujos reporter/contraparte/legado/ADMIN sin grant, adjuntos y borradores en `apps/web/tests/trust-incidents.test.tsx` y `apps/web/tests/trust-evidence.test.tsx`.
-- [ ] T100 [US5] Añadir recorridos de evidencia y resolución en `e2e/slice3-incidents.spec.ts`, ADMIN/MFA y revocación, sin revelar enlace de sesión por permiso de caso; ejecutar suites/tsc y registrar evidencia.
+- [X] T095 [US5] Crear `apps/web/src/features/trust/IncidentForm.tsx`, target permitido/motivo y CTA desde publicación/perfil/acuerdo, sin iniciar reporte por sí solo ni abrirlo en estado de acuerdo indebido.
+- [X] T096 [US5] Crear `apps/web/src/features/trust/IncidentEvidenceUploader.tsx` con propósito trust, cupo y errores parciales; reutilizar render/Blob seguro sin usar upload financiero de payments.
+- [X] T097 [US5] Crear `apps/web/src/features/trust/IncidentsPage.tsx` y `apps/web/src/features/trust/IncidentPage.tsx`, scopes/fechas/estado/resolución, adjuntos privados y rutas directas seguras.
+- [X] T098 [US5] Crear `apps/web/src/features/administration/AdminIncidentPage.tsx`, toma de revisión/asignación motivada, descarga solo tras grant y revocación que limpia URLs; no botón ADMIN para confirmar por participantes.
+- [X] T099 [US5] Probar flujos reporter/contraparte/legado/ADMIN sin grant, adjuntos y borradores en `apps/web/tests/trust-incidents.test.tsx` y `apps/web/tests/trust-evidence.test.tsx`.
+- [X] T100 [US5] Añadir recorridos de evidencia y resolución en `e2e/slice3-incidents.spec.ts`, ADMIN/MFA y revocación, sin revelar enlace de sesión por permiso de caso; ejecutar suites/tsc y registrar evidencia.
 
 **Cierre US5**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -207,11 +207,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T113 [US6] Reemplazar aplazamiento temporal de negocio por dispatcher unificado en `apps/api/src/modules/notifications/infrastructure/auth-email-outbox.ts` y conectar scheduled/waitUntil en `apps/api/src/index.ts` y `apps/api/src/composition.ts`; red siempre después de commit, test bloqueado en producción.
 - [X] T114 [US6] Montar las cuatro rutas de notificaciones en `apps/api/src/modules/notifications/presentation/routes.ts` y composición; leer/marcar ajeno deniega y lectura masiva no alcanza eventos posteriores al cutoff.
 - [X] T115 [US6] Montar metadatos/retry de correo solo ADMIN/MFA en `apps/api/src/modules/administration/presentation/routes.ts`, motivo y acknowledgeDuplicateRisk cuando sea necesario, sin editar destino ni reenviar SENT.
-- [ ] T116 [US6] Crear `apps/web/src/features/notifications/NotificationBell.tsx` y conectarla a `apps/web/src/components/layout/AppLayout.tsx`, contador/aria-label/foco/pestaña visible y limpieza al logout.
-- [ ] T117 [US6] Crear `apps/web/src/features/notifications/NotificationCenter.tsx`, filtros/lectura/cutoff/paginación y rutas internas allowlist con reautorización al abrir.
-- [ ] T118 [US6] Crear `apps/web/src/features/administration/AdminMailPanel.tsx` y conectarlo a la entrada ADMIN protegida de `apps/web/src/app/router.tsx` (que US7 ampliará como AdminArea), TEST/RESEND/LEGACY_UNKNOWN, estado/intentos y retry explícito motivado de resultado incierto, sin payload privado.
-- [ ] T119 [US6] Probar campana, cutoff, avisos ajenos, limpieza al cambio de cuenta y retry email en `apps/web/tests/notifications.test.tsx` y `apps/web/tests/admin-mail.test.tsx`.
-- [ ] T120 [US6] Añadir recorrido campana/centro y despacho TEST en `e2e/slice3-notifications.spec.ts`; comprobar no envío externo, estado persistido y permisos con dos cuentas, ejecutar suites/tsc.
+- [X] T116 [US6] Crear `apps/web/src/features/notifications/NotificationBell.tsx` y conectarla a `apps/web/src/components/layout/AppLayout.tsx`, contador/aria-label/foco/pestaña visible y limpieza al logout.
+- [X] T117 [US6] Crear `apps/web/src/features/notifications/NotificationCenter.tsx`, filtros/lectura/cutoff/paginación y rutas internas allowlist con reautorización al abrir.
+- [X] T118 [US6] Crear `apps/web/src/features/administration/AdminMailPanel.tsx` y conectarlo a la entrada ADMIN protegida de `apps/web/src/app/router.tsx` (que US7 ampliará como AdminArea), TEST/RESEND/LEGACY_UNKNOWN, estado/intentos y retry explícito motivado de resultado incierto, sin payload privado.
+- [X] T119 [US6] Probar campana, cutoff, avisos ajenos, limpieza al cambio de cuenta y retry email en `apps/web/tests/notifications.test.tsx` y `apps/web/tests/admin-mail.test.tsx`.
+- [X] T120 [US6] Añadir recorrido campana/centro y despacho TEST en `e2e/slice3-notifications.spec.ts`; comprobar no envío externo, estado persistido y permisos con dos cuentas, ejecutar suites/tsc.
 
 **Cierre US6**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -231,11 +231,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T127 [US7] Implementar listar/moderar/categorías en `apps/api/src/modules/administration/application/administration-service.ts`, usando puertos de dueños y comando coordinado, sin SQL de otras tablas en application.
 - [X] T128 [US7] Implementar consultas administrativas y builder de intervención en `apps/api/src/modules/administration/infrastructure/d1-administration-repository.ts` y `apps/api/src/modules/administration/infrastructure/d1-slice3-support.ts`, motivos, operation_id único y auditoría junto al cambio. Restricciones: [data-model.md#registro-de-campos-canonicos](data-model.md#registro-de-campos-canonicos), `administration_moderation_actions.id`, `administration_moderation_actions.admin_id`, `administration_moderation_actions.user_id`, `administration_moderation_actions.listing_id`, `administration_moderation_actions.action`, `administration_moderation_actions.reason`, `administration_moderation_actions.created_at`, `administration_moderation_actions.operation_id`.
 - [X] T129 [US7] Montar las ocho rutas de moderación/categorías en `apps/api/src/modules/administration/presentation/routes.ts` y composición, ADMIN/MFA actual y referencia idempotente reautorizada.
-- [ ] T130 [US7] Crear `apps/web/src/features/administration/AdminArea.tsx`, tabs y rutas protegidas en `apps/web/src/app/router.tsx`; integrar las páginas de casos/correo ya construidas sin duplicar guardas ni perder rutas directas.
-- [ ] T131 [US7] Crear `apps/web/src/features/administration/ModerationPanel.tsx` para publicaciones/cuentas, motivo, confirmación de impacto, estados propios y recuperación409 sin reenvío automático.
-- [ ] T132 [US7] Crear `apps/web/src/features/administration/CategoriesPanel.tsx` con alta/edición/rehabilitación/desactivación lógica, sin pedir slug técnico ni borrar referencias usadas.
-- [ ] T133 [US7] Probar tabs/roles/MFA, motivos, decisiones y categorías en `apps/web/tests/admin-moderation.test.tsx` y `apps/web/tests/admin-categories.test.tsx`.
-- [ ] T134 [US7] Añadir recorrido ADMIN/MFA de moderación/categoría y sesión de estudiante suspendida en `e2e/slice3-moderation.spec.ts`; ejecutar suites/tsc y registrar resultados reales.
+- [X] T130 [US7] Crear `apps/web/src/features/administration/AdminArea.tsx`, tabs y rutas protegidas en `apps/web/src/app/router.tsx`; integrar las páginas de casos/correo ya construidas sin duplicar guardas ni perder rutas directas.
+- [X] T131 [US7] Crear `apps/web/src/features/administration/ModerationPanel.tsx` para publicaciones/cuentas, motivo, confirmación de impacto, estados propios y recuperación409 sin reenvío automático.
+- [X] T132 [US7] Crear `apps/web/src/features/administration/CategoriesPanel.tsx` con alta/edición/rehabilitación/desactivación lógica, sin pedir slug técnico ni borrar referencias usadas.
+- [X] T133 [US7] Probar tabs/roles/MFA, motivos, decisiones y categorías en `apps/web/tests/admin-moderation.test.tsx` y `apps/web/tests/admin-categories.test.tsx`.
+- [X] T134 [US7] Añadir recorrido ADMIN/MFA de moderación/categoría y sesión de estudiante suspendida en `e2e/slice3-moderation.spec.ts`; ejecutar suites/tsc y registrar resultados reales.
 
 **Cierre US7**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -260,11 +260,11 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T146 [US8] Implementar orquestación generar/revalidar ADMIN-MFA/auditar antes de entregar en `apps/api/src/modules/administration/application/administration-service.ts`, descartando bytes ante fallo/revocación y sin éxito auditado por archivo incompleto.
 - [X] T147 [US8] Montar GET auditoría/dashboard/Excel en `apps/api/src/modules/administration/presentation/routes.ts` y composición, MIME/filename/attachment/no-store/nosniff y errores tipados de reporte/cotas.
 - [X] T148 [US8] Crear lector independiente de verificación en `scripts/verify-xlsx.py`, solo tooling con openpyxl, que compruebe hojas/relaciones/tipos/totales/filtros y ausencia de fórmulas/macros/links en un archivo exportado por Worker; documentar prerequisito sin introducir Python en runtime.
-- [ ] T149 [US8] Crear `apps/web/src/features/administration/AuditPanel.tsx`, filtros/orden/paginación y allowlist, sin editor/borrado o metadata_json crudo.
-- [ ] T150 [US8] Crear `apps/web/src/features/administration/ReportsPanel.tsx`, filtros compatibles, métricas separadas y descarga Blob con fingerprint, nombre/MIME seguro y revocación de URL; no CSV renombrado ni truncado silencioso.
-- [ ] T151 [US8] Integrar tabs de auditoría/reportes en `apps/web/src/features/administration/AdminArea.tsx` y rutas existentes, preservando MFA y módulos de moderación/casos/correo.
-- [ ] T152 [US8] Probar snapshot obsoleto, cotas, permiso/401/403, Blob XLSX, totales no aditivos y campos privados ausentes en `apps/web/tests/admin-reports.test.tsx` y `apps/web/tests/admin-audit.test.tsx`.
-- [ ] T153 [US8] Añadir recorrido ADMIN descarga real y validación openpyxl del archivo con `scripts/verify-xlsx.py` en `e2e/slice3-reports.spec.ts`; incluir360px/teclado, revocación y reintento tras REPORT_CHANGED; guardar medidas de bundle/memoria/tiempo del fixture sin declarar producción.
+- [X] T149 [US8] Crear `apps/web/src/features/administration/AuditPanel.tsx`, filtros/orden/paginación y allowlist, sin editor/borrado o metadata_json crudo.
+- [X] T150 [US8] Crear `apps/web/src/features/administration/ReportsPanel.tsx`, filtros compatibles, métricas separadas y descarga Blob con fingerprint, nombre/MIME seguro y revocación de URL; no CSV renombrado ni truncado silencioso.
+- [X] T151 [US8] Integrar tabs de auditoría/reportes en `apps/web/src/features/administration/AdminArea.tsx` y rutas existentes, preservando MFA y módulos de moderación/casos/correo.
+- [X] T152 [US8] Probar snapshot obsoleto, cotas, permiso/401/403, Blob XLSX, totales no aditivos y campos privados ausentes en `apps/web/tests/admin-reports.test.tsx` y `apps/web/tests/admin-audit.test.tsx`.
+- [X] T153 [US8] Añadir recorrido ADMIN descarga real y validación openpyxl del archivo con `scripts/verify-xlsx.py` en `e2e/slice3-reports.spec.ts`; incluir360px/teclado, revocación y reintento tras REPORT_CHANGED; guardar medidas de bundle/memoria/tiempo del fixture sin declarar producción.
 
 **Cierre US8**: ejecutar sus suites y tsc --noEmit afectados antes de marcar tareas; registrar comandos/resultados en `specs/003-tutorias-confianza-gestion/validation.md`.
 
@@ -281,7 +281,7 @@ Rutas relativas a raíz: `apps/api`, `apps/web`, `packages/contracts`, `e2e`. Se
 - [X] T157 Revalidar0007 limpia/legado y D1 local con foreign_key_check/quick_check en `apps/api/tests/integration/slice3-migration.test.ts`; registrar conteos/IDs/hashes/rechazos y `npm run db:migrate --workspace apps/api` en `specs/003-tutorias-confianza-gestion/validation.md`, sin remoto.
 - [X] T158 Ejecutar `npm run typecheck` y guardar cero errores de tsc --noEmit API/web app/config/tests/contratos/tooling en `specs/003-tutorias-confianza-gestion/validation.md`; no sustituir con build ni omitir archivos.
 - [X] T159 Ejecutar `npm run test:unit`, `npm run test:integration`, `npm run test:contracts` y `npm test`; registrar resultados reales de nuevas suites y regresión S1/S2 en `specs/003-tutorias-confianza-gestion/validation.md`, incluidos fallos y correcciones.
-- [ ] T160 Ejecutar `npm run build` y `npm run test:e2e` con `playwright.config.ts`, más verificación independiente XLSX; registrar escritorio/360px/teclado, actores y ADMIN/MFA en `specs/003-tutorias-confianza-gestion/validation.md`, sin detener procesos del usuario ni desplegar.
+- [X] T160 Ejecutar `npm run build` y `npm run test:e2e` con `playwright.config.ts`, más verificación independiente XLSX; registrar escritorio/360px/teclado, actores y ADMIN/MFA en `specs/003-tutorias-confianza-gestion/validation.md`, sin detener procesos del usuario ni desplegar.
 - [X] T161 Actualizar `README.md`, `specs/003-tutorias-confianza-gestion/quickstart.md`, `plan.md` y `validation.md` con ejecución local, migración, políticas implementadas, límites y trazabilidad RF/SC; distinguir diseño de resultados observados.
 - [ ] T162 Realizar evaluación real SC-009/SC-010 con10 participantes y registrar tareas/tiempos/dificultades/consentimiento en `specs/003-tutorias-confianza-gestion/validation.md`; si no hay participantes/resultados, mantener esta tarea pendiente sin cerrar T103 del Slice1/T120 del Slice2 ni sustituir por E2E.
 - [X] T163 Revisar `specs/003-tutorias-confianza-gestion/tasks.md` y `validation.md`, marcar solo trabajo comprobado, validar enlaces/citas/48 operaciones y git diff --check; revisar hooks de cierre existentes sin modificar marcadores de checklists de requisitos.
@@ -444,17 +444,28 @@ Las tareas implementadoras citan explícitamente cada Entity.field del registro 
 | US8 | 19 | Snapshot/totales, auditoría inmutable y XLSX real abierto independientemente. |
 | Cierre transversal | 10 | tsc/Vitest/Playwright/Excel/migración local, evidencia veraz y evaluación humana separada |
 
-**Total**: 163 tareas; 23 oportunidades [P]; 48 operaciones HTTP y 301 campos canónicos con cita implementadora. Todas empiezan pendientes.
+**Total**: 163 tareas; 23 oportunidades [P]; 48 operaciones HTTP y 301 campos canónicos con cita implementadora. El estado efectivo se registra en los checkboxes y en validation.md.
 
 ## Validación de la generación
 
 IDs secuenciales/únicos; formato checkbox/etiquetas/rutas validado, todas las historias tienen pruebas/modelos/aplicación/adaptadores/rutas/UI/E2E/checkpoint y cada operación/constraint tiene responsable. No se ha aplicado0007 ni instalado SheetJS ni ejecutado pruebas de implementación al redactar tareas. Revisión de hooks before/after_tasks: no existe .specify/extensions.yml. Checklists de requisitos no se modifican.
 
 
-## Registro de implementación backend
+## Registro de implementación
 
-El corte autorizado incluye base API y US1–US8 backend. T023/T024 y las tareas de UI/E2E siguen pendientes para el siguiente corte. Las responsabilidades pequeñas de dominio se consolidaron en `tutoring/domain/rules.ts` y `trust/domain/rules.ts`; los contratos HTTP en `packages/contracts/src/slice3.ts` con reexports por módulo. Los puertos de comandos/lecturas son puros y compartidos en `platform/application/slice3-operation-ports.ts`. Los adaptadores propietarios se inyectan desde composición.
+El corte autorizado incluye base API y US1–US8 completos en backend y frontend. Las tareas de UI, Vitest y E2E están implementadas y verificadas: 208 pruebas Vitest y 52 recorridos Playwright aprobados. Las responsabilidades pequeñas de dominio se consolidaron en `tutoring/domain/rules.ts` y `trust/domain/rules.ts`; los contratos HTTP en `packages/contracts/src/slice3.ts` con reexports por módulo. Los puertos de comandos/lecturas son puros y compartidos en `platform/application/slice3-operation-ports.ts`. Los adaptadores propietarios se inyectan desde composición.
 
 Los contratos y recorridos de las 48 operaciones se verifican en `tests/integration/slice3-operations.test.ts` (48 respuestas HTTP exitosas verificadas contra operationId y DTO estrictos) y `tests/contracts/slice3-coverage.test.ts` (registro y denegación anónima de familias privadas). Los casos de fallo y límites se mantienen en suites separadas. No se crean archivos vacíos para replicar la descomposición inicial. `validation.md` registra comandos y resultados efectivos.
 
-El lote de `npm test` ejecuta los proyectos unit/Workers (integración y contratos) de API y Vitest web; la invocación individual de contratos también se verificó. T160 conserva su checkbox pendiente porque falta la parte Playwright del Slice 3, aunque el build y la validación independiente XLSX del backend se ejecutaron.
+El lote de `npm test` ejecuta los proyectos unit/Workers (integración y contratos) de API y Vitest web; la invocación individual de contratos también se verificó. El build y la validación independiente XLSX están verificados. T160 está cerrada tras aprobar la suite completa (52/52 en 13.4 min). T162 requiere evaluación humana real y permanece pendiente.
+
+Las vistas se agrupan en `features/tutoring`, `trust`, `notifications` y `administration`.
+`slice3/policies.ts` concentra políticas de fechas Lima, archivos privados, rutas internas y Blob
+XLSX; `slice3/shared.tsx` comparte estados, paginación y feedback. El cliente y visor privados
+existentes se reutilizan sin duplicar el transporte. La composición backend incorpora el puerto
+puro `review-eligibility.ts` para `canReview`, y normaliza búsqueda de tutorías con tildes.
+Ningún archivo de migración aplicado fue editado.
+
+Estado final de este corte: **162 tareas completadas y 1 pendiente (T162)**. Se preservaron
+T103 del Slice 1 y T120 del Slice 2 como evaluaciones humanas pendientes. Las checklists de
+revisión de requisitos no se modificaron. Resultados de cierre y límites en validation.md.

@@ -1,3 +1,4 @@
+import { D1ReviewEligibility } from './modules/trust/infrastructure/d1-review-eligibility';
 import { refundReportQuery } from './modules/payments/infrastructure/d1-report-projection';
 import { usersStockQuery } from './modules/users/infrastructure/d1-report-projection';
 import { listingsStockQuery } from './modules/catalog/infrastructure/d1-report-projection';
@@ -173,6 +174,7 @@ export function createApplication(
     operationSecurity,
     clock,
     new D1TutoringTerms(db, clock.now),
+    new D1ReviewEligibility(db),
   );
   const payments = new PaymentsService(
     paymentRepo,

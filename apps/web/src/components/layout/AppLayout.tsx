@@ -1,3 +1,4 @@
+import { NotificationBell } from '../../features/notifications/NotificationBell';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../../app/session';
@@ -40,10 +41,19 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <NavLink to="/" end>
               Explorar
             </NavLink>
+            <NavLink to="/tutorias">Tutorías</NavLink>
             {session.user ? (
               <>
                 <NavLink to="/mis-publicaciones">Mis publicaciones</NavLink>
                 <NavLink to="/perfil">Mi perfil</NavLink>
+                {session.user.role === 'STUDENT' && (
+                  <NavLink to="/mis-tutorias">Mis tutorías</NavLink>
+                )}
+                <NavLink to="/incidentes">Incidentes</NavLink>
+                <NotificationBell />
+                {session.user.role === 'ADMIN' && (
+                  <NavLink to="/administracion">Administración</NavLink>
+                )}
                 <NavLink to="/operaciones">Operaciones</NavLink>
                 <NavLink to="/medios-de-cobro">Medios de cobro</NavLink>
                 <button className="text-button" disabled={busy} onClick={() => void logout()}>

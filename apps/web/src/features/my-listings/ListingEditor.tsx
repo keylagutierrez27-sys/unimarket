@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { PrivateListingDto } from '@unimarket/contracts/responses';
 import { useSession, useDraft } from '../../app/session';
 import { useQuery } from '../../app/use-query';
@@ -23,13 +23,15 @@ interface Draft {
   version: number;
 }
 export function ListingEditor({ initial }: { initial?: PrivateListingDto }) {
+  const [search] = useSearchParams();
   const session = useSession(),
     navigate = useNavigate(),
     categories = useQuery<{ items: CategoryDto[] }>('/categories');
   const [draft, setDraft, clear] = useDraft<Draft>(
-    'listing:' + (initial?.listing.id ?? 'new'),
+    'listing:' +
+      (initial?.listing.id ?? (search.get('type') === 'SERVICE' ? 'new-service' : 'new')),
     () => ({
-      type: initial?.listing.type ?? 'PRODUCT',
+      type: initial?.listing.type ?? (search.get('type') === 'SERVICE' ? 'SERVICE' : 'PRODUCT'),
       title: initial?.listing.title ?? '',
       description: initial?.listing.description ?? '',
       categoryId: initial?.listing.category.id ?? '',

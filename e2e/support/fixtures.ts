@@ -21,7 +21,14 @@ type Local = {
   mail(email: string, path: string): Promise<string>;
   seed(): Promise<{ email: string; id: string }>;
 };
-export const test = base.extend<{}, { local: Local }>({
+export const test = base.extend<{ resetAbuseWindow: void }, { local: Local }>({
+  resetAbuseWindow: [
+    async ({ local }, use) => {
+      await retryBusy(() => local.env.DB.prepare('DELETE FROM users_rate_limits').run());
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   local: [
     async ({}, use) => {
       const proxy = await getPlatformProxy<Bindings>({
@@ -39,7 +46,12 @@ export const test = base.extend<{}, { local: Local }>({
           ).all<{ encrypted_payload: string }>();
           for (const row of rows.results) {
             const payload = JSON.parse(await security.decrypt(row.encrypted_payload));
-            if (payload.to === email && new URL(payload.url).pathname === path) return payload.url;
+            if (
+              payload.to === email &&
+              typeof payload.url === 'string' &&
+              new URL(payload.url).pathname === path
+            )
+              return payload.url;
           }
           throw new Error('No se encontró el correo sintético esperado');
         },

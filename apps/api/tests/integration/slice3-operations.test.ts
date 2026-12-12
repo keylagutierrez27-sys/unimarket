@@ -82,6 +82,10 @@ it('US1-US8 real D1/R2: tutoring, bilateral reschedule, private incidents, notif
   ).toBe(true);
   dto.OfferSchema.parse(await j(await f.request('/tutoring/offers/' + listing)));
   dto.OffersPageSchema.parse(await j(await f.request('/tutoring/offers')));
+  const accented = dto.OffersPageSchema.parse(
+    await j(await f.request('/tutoring/offers?q=' + encodeURIComponent('Tutoría académica'))),
+  );
+  expect(accented.items.some((o) => o.listingId === listing)).toBe(true);
   dto.FreeAvailabilityListSchema.parse(
     await j(await f.request('/tutoring/tutors/' + f.seller.id + '/availability' + ownRange)),
   );
@@ -337,6 +341,7 @@ it('US1-US8 real D1/R2: tutoring, bilateral reschedule, private incidents, notif
     a = await getAgreement();
   }
   expect(a.status).toBe('COMPLETED');
+  expect(a.canReview).toBe(true);
   await mutation(
     await f.call('/agreements/' + a.id + '/reviews', f.buyer, {
       rating: 5,
@@ -348,6 +353,7 @@ it('US1-US8 real D1/R2: tutoring, bilateral reschedule, private incidents, notif
     (await f.call('/agreements/' + a.id + '/reviews', f.buyer, { rating: 4, comment: 'Duplicada' }))
       .status,
   ).toBe(409);
+  expect((await getAgreement()).canReview).toBe(false);
   dto.ReviewPageSchema.parse(await j(await f.request('/users/' + f.seller.id + '/reviews')));
   // Revoke an assignment on a second unresolved case; revoked ADMIN loses details/evidence.
   const second = await mutation(

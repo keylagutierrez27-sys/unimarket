@@ -75,7 +75,11 @@ export function ListingDetailPage() {
                 </div>
               )}
             </dl>
+            {l.serviceKind === 'TUTORING' && (
+              <Link to={'/tutorias/ofertas/' + l.id}>Ver datos académicos y disponibilidad</Link>
+            )}
             <RequestDialog listing={l} />
+            <Link to={'/incidentes/nuevo?type=LISTING&id=' + l.id}>Reportar esta publicación</Link>
             <h2>Acerca de esta publicación</h2>
             <p className="preserve-lines">{l.description}</p>
             <div className="seller-panel">

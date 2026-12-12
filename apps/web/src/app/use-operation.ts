@@ -37,6 +37,7 @@ export function useOperation() {
         body: body instanceof FormData ? body : JSON.stringify(body),
       });
       session.drafts.delete('submission:' + method + path);
+      window.dispatchEvent(new Event('unimarket:mutation'));
       await onSuccess(result);
     } catch (e) {
       setConflict(e instanceof ApiError && e.status === 409);

@@ -79,7 +79,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         return await apiRequest<T>(path, options, session.csrfToken ?? undefined);
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) expire();
+        if (
+          e instanceof ApiError &&
+          (e.status === 401 ||
+            (e.status === 403 &&
+              [
+                'ACCOUNT_DISABLED',
+                'SESSION_REVOKED',
+                'MFA_REQUIRED',
+                'ADMIN_MFA_REQUIRED',
+              ].includes(e.details.code)))
+        )
+          expire();
         throw e;
       }
     },
@@ -90,7 +101,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         return await apiBlob(path, { signal });
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) expire();
+        if (
+          e instanceof ApiError &&
+          (e.status === 401 ||
+            (e.status === 403 &&
+              [
+                'ACCOUNT_DISABLED',
+                'SESSION_REVOKED',
+                'MFA_REQUIRED',
+                'ADMIN_MFA_REQUIRED',
+              ].includes(e.details.code)))
+        )
+          expire();
         throw e;
       }
     },
@@ -150,7 +172,7 @@ export function safeReturnTo(value: string | null) {
     if (url.origin !== window.location.origin) return '/mis-publicaciones';
     if (
       url.pathname === '/' ||
-      /^\/(perfil|mis-publicaciones|operaciones|solicitudes|acuerdos|medios-de-cobro|publicaciones)(\/|$)/.test(
+      /^\/(perfil|mis-publicaciones|operaciones|solicitudes|acuerdos|medios-de-cobro|publicaciones|tutorias|mis-tutorias|incidentes|notificaciones|administracion|oferentes)(\/|$)/.test(
         url.pathname,
       )
     )

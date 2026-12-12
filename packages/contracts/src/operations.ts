@@ -197,6 +197,7 @@ export type S2Cancellation = {
   sourceAmountCents: number | null;
 };
 export type S2Agreement = {
+  canReview?: boolean;
   tutoringTerms?: S2TutoringTerms | null;
   id: string;
   requestId: string;

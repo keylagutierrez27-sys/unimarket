@@ -1,3 +1,5 @@
+import { ReviewPanel } from '../trust/ReviewPanel';
+import { AgreementTutoring } from '../tutoring/AgreementTutoring';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import type {
   S2Agreement,
@@ -93,6 +95,7 @@ export function AgreementPage() {
               path={'/agreements/' + a.id + '/versions'}
               expectedVersion={a.version}
               initialAmount={a.amountCents}
+              tutoring={{ listingId: a.listingId, initial: a.tutoringTerms }}
               onSaved={reload}
               reload={reload}
             />
@@ -108,6 +111,13 @@ export function AgreementPage() {
             <button onClick={p.reload}>Reintentar pago</button>
           </ErrorNotice>
           {p.data && <PaymentReviewPanel agreement={a} detail={p.data} reload={reload} />}
+          <AgreementTutoring agreement={a} />
+          <ReviewPanel agreement={a} reload={reload} />
+          {['ACCEPTED', 'CANCELLED', 'COMPLETED'].includes(a.status) && (
+            <Link className="button secondary" to={'/incidentes/nuevo?type=AGREEMENT&id=' + a.id}>
+              Reportar incidente del acuerdo
+            </Link>
+          )}
           <DeliveryPanel agreement={a} reload={reload} />
           <CancellationPanel agreement={a} reload={reload} />
           {(a.status === 'CANCELLED' || a.refund.id) && p.data && (

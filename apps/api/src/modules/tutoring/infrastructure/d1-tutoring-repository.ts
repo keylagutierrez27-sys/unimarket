@@ -26,7 +26,7 @@ export class D1TutoringRepository {
         (q.course as string) ?? null,
         (q.course as string) ?? null,
         (q.q as string) ?? null,
-        (q.q as string) ?? null,
+        (q.searchText as string) ?? (q.q as string) ?? null,
         (q.q as string) ?? null,
       );
       const offers = rows.map((r) => ({

@@ -1,3 +1,4 @@
+import { PublicReviews } from '../trust/PublicReviews';
 import { Link, useParams } from 'react-router-dom';
 import type { PublicUserDto } from '@unimarket/contracts/responses';
 import { useQuery } from '../../app/use-query';
@@ -29,12 +30,14 @@ export function PublicUserPage() {
           </PageHeading>
           <span className="verified">✓ Correo verificado</span>
           <Reputation value={user.reputation} />
+          <Link to={'/incidentes/nuevo?type=USER&id=' + user.id}>Reportar este perfil</Link>
           <h2>Sobre mí</h2>
           <p className="preserve-lines">
             {user.bio || 'Este estudiante aún no ha añadido una descripción.'}
           </p>
         </section>
       )}
+      {user && <PublicReviews userId={user.id} />}
     </>
   );
 }

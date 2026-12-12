@@ -1,3 +1,4 @@
+import type { ReviewEligibilityReader } from '../../trust/application/review-eligibility';
 import type { TutoringTermsPort } from '../../tutoring/application/public-contracts';
 import type { Actor } from '../../../platform/domain/actor';
 import { notFound, requireThat } from '../../../platform/domain/errors';
@@ -39,6 +40,7 @@ export class AgreementsService extends OperationService {
     security: OperationSecurity,
     clock: Clock,
     private tutoringTerms?: TutoringTermsPort,
+    private reviews?: ReviewEligibilityReader,
   ) {
     super(uow, security, clock);
   }
@@ -168,6 +170,10 @@ export class AgreementsService extends OperationService {
       requestId: a.requestId,
       listingId: a.listingId,
       listingTitle: a.listingTitle,
+      canReview:
+        a.status === 'COMPLETED' && this.reviews
+          ? await this.reviews.canReview(a.id, actor.id)
+          : false,
       buyerId: a.buyerId,
       sellerId: a.sellerId,
       status: a.status,

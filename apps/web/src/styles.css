@@ -1309,3 +1309,104 @@ progress {
     white-space: normal;
   }
 }
+
+/* Slice 3: accessible lists, compact controls and administration at 360 px. */
+.s3-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.record-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+.record-list > li {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid #dbe4e4;
+  border-radius: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.record-list > li strong {
+  flex-basis: 100%;
+}
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+}
+.admin-tabs a {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #b7c9c9;
+  border-radius: 0.5rem;
+}
+.admin-tabs [aria-current='page'] {
+  background: #163e3a;
+  color: white;
+}
+.notification-count {
+  border-radius: 1rem;
+  padding: 0.1rem 0.4rem;
+  background: #d7e9e5;
+}
+.operation-card,
+.operation-form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.operation-form select,
+.operation-form input:not([type='checkbox']),
+.operation-form textarea {
+  max-width: 100%;
+  width: 100%;
+}
+.filters {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.filters label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.filters input,
+.filters select {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .header-inner nav {
+    gap: 0.65rem;
+  }
+  .filters > label {
+    width: 100%;
+  }
+  .admin-tabs a {
+    flex-grow: 1;
+    text-align: center;
+  }
+  .record-list > li {
+    align-items: flex-start;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .record-list > li strong {
+    flex-basis: auto;
+  }
+  .record-list > li > * {
+    min-width: 0;
+    max-width: 100%;
+    flex-basis: auto;
+  }
+  .operation-form .form-actions {
+    flex-wrap: wrap;
+  }
+}

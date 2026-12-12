@@ -1,3 +1,4 @@
+import { tutoringSearchText } from '../domain/rules';
 import { Slice3Service } from '../../../platform/application/slice3-service';
 import {
   string as s,
@@ -13,7 +14,10 @@ export class TutoringService extends Slice3Service {
     const { operation: o, body: b, params: p } = c,
       now = this.clock.now();
     if (['listTutoringOffers', 'getTutoringOffer', 'listPublicFreeAvailability'].includes(o))
-      return this.repo.list(o, null, p, c.query);
+      return this.repo.list(o, null, p, {
+        ...c.query,
+        searchText: typeof c.query.q === 'string' ? tutoringSearchText(c.query.q) : null,
+      });
     const actor = this.actor(c);
     this.allow(actor.role === 'STUDENT');
     if (['listOwnAvailability', 'listOwnReservations'].includes(o))

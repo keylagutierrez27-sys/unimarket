@@ -1,3 +1,4 @@
+import { limaDate } from '../slice3/policies';
 import { useState } from 'react';
 import type { S2Version } from '@unimarket/contracts/agreements';
 import { money, date } from './shared';
@@ -51,6 +52,16 @@ export function VersionComparison({
                 {money(v.amountCents)} · Plazo: {date(v.dueAt)}
               </p>
               <p className="preserve-lines">{v.conditions}</p>
+              {v.tutoringTerms && (
+                <p>
+                  Horario académico (Lima): {limaDate(v.tutoringTerms.startAt)} —{' '}
+                  {limaDate(v.tutoringTerms.endAt)} · {v.tutoringTerms.durationMinutes} minutos ·{' '}
+                  {v.tutoringTerms.modality === 'ONLINE' ? 'En línea' : 'Presencial'}
+                  {v.tutoringTerms.accessNotBefore
+                    ? ' · Acceso no antes de ' + limaDate(v.tutoringTerms.accessNotBefore)
+                    : ''}
+                </p>
+              )}
               <p>Creada: {date(v.createdAt)}</p>
               <ul>
                 <li>
