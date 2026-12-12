@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { S2Agreement, S2PaymentDetailsList } from '@unimarket/contracts/payments';
 import { useDraft } from '../../app/session';
@@ -58,14 +58,34 @@ export function PaymentReportForm({
       evidenceId: '',
       clarification: '',
     })),
-    observed = a.payment.status === 'OBSERVED';
+    observed = a.payment.status === 'OBSERVED',
+    validationId = useId();
+  function validateReport() {
+    if (!draft.detailsId) return 'Selecciona y revisa el medio de cobro utilizado.';
+    if (q.loading) return 'Espera a que se consulten los medios de cobro.';
+    const selected = q.data?.items.find((d) => d.id === draft.detailsId);
+    if (!selected?.active || selected.version !== draft.detailsVersion)
+      return 'El medio cambió o no está disponible. Selecciona y revisa un medio vigente.';
+    try {
+      cents(draft.amount);
+    } catch (e) {
+      return e instanceof Error ? e.message : 'Ingresa un monto válido.';
+    }
+    if (!draft.paidAt || !Number.isFinite(Date.parse(draft.paidAt)))
+      return 'Completa una fecha de pago válida.';
+    if (!draft.evidenceId) return 'Adjunta un comprobante privado.';
+    if (observed && !draft.clarification.trim())
+      return 'Completa la aclaración del pago observado.';
+    return '';
+  }
+  const validation = validateReport();
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
     try {
+      if (validation) throw new Error(validation);
       const amountCents = cents(draft.amount),
         paidAt = new Date(draft.paidAt).toISOString();
-      if (!draft.evidenceId) throw new Error('Adjunta un comprobante privado.');
       await op.run(
         '/agreements/' + a.id + '/payment-reports',
         {
@@ -78,7 +98,7 @@ export function PaymentReportForm({
           paidAt,
           reference: draft.reference,
           evidenceId: draft.evidenceId,
-          ...(observed ? { clarification: draft.clarification } : {}),
+          ...(observed ? { clarification: draft.clarification.trim() } : {}),
         },
         () => {
           clear();
@@ -97,7 +117,11 @@ export function PaymentReportForm({
         del vendedor.
       </p>
       {q.loading && <Loading />}
-      <ErrorNotice message={q.error} />
+      <ErrorNotice message={q.error}>
+        <button type="button" onClick={q.reload}>
+          Reintentar medios de cobro
+        </button>
+      </ErrorNotice>
       <label>
         Medio utilizado
         <select
@@ -105,7 +129,11 @@ export function PaymentReportForm({
           value={draft.detailsId}
           onChange={(e) => {
             const d = q.data?.items.find((d) => d.id === e.target.value);
-            setDraft({ ...draft, detailsId: d?.id ?? '', detailsVersion: d?.version ?? 0 });
+            setDraft((current) => ({
+              ...current,
+              detailsId: d?.id ?? '',
+              detailsVersion: d?.version ?? 0,
+            }));
           }}
         >
           <option value="">Selecciona y revisa el medio vigente</option>
@@ -128,7 +156,7 @@ export function PaymentReportForm({
           required
           inputMode="decimal"
           value={draft.amount}
-          onChange={(e) => setDraft({ ...draft, amount: e.target.value })}
+          onChange={(e) => setDraft((current) => ({ ...current, amount: e.target.value }))}
         />
       </label>
       <label>
@@ -137,7 +165,7 @@ export function PaymentReportForm({
           required
           type="datetime-local"
           value={draft.paidAt}
-          onChange={(e) => setDraft({ ...draft, paidAt: e.target.value })}
+          onChange={(e) => setDraft((current) => ({ ...current, paidAt: e.target.value }))}
         />
       </label>
       <label>
@@ -145,7 +173,7 @@ export function PaymentReportForm({
         <input
           maxLength={160}
           value={draft.reference}
-          onChange={(e) => setDraft({ ...draft, reference: e.target.value })}
+          onChange={(e) => setDraft((current) => ({ ...current, reference: e.target.value }))}
         />
       </label>
       {observed && (
@@ -155,7 +183,7 @@ export function PaymentReportForm({
             required
             maxLength={1000}
             value={draft.clarification}
-            onChange={(e) => setDraft({ ...draft, clarification: e.target.value })}
+            onChange={(e) => setDraft((current) => ({ ...current, clarification: e.target.value }))}
           />
         </label>
       )}
@@ -163,7 +191,7 @@ export function PaymentReportForm({
         purpose="PAYMENT_PROOF"
         agreementId={a.id}
         value={draft.evidenceId}
-        onChange={(evidenceId) => setDraft({ ...draft, evidenceId })}
+        onChange={(evidenceId) => setDraft((current) => ({ ...current, evidenceId }))}
         disabled={op.busy}
       />
       <ErrorNotice message={error} />
@@ -174,7 +202,16 @@ export function PaymentReportForm({
           reload();
         }}
       />
-      <button className="button" disabled={op.busy || !draft.evidenceId || !draft.detailsId}>
+      {validation && (
+        <p id={validationId} className="field-hint" role="status">
+          {validation}
+        </p>
+      )}
+      <button
+        className="button"
+        disabled={op.busy || !!validation}
+        aria-describedby={validation ? validationId : undefined}
+      >
         {op.busy ? 'Enviando…' : observed ? 'Enviar aclaración' : 'Reportar pago'}
       </button>
     </form>
