@@ -4,7 +4,7 @@ import type { HttpEnv } from './types';
 import type { MediaService } from '../application/media-use-cases';
 import type { UsersService } from '../../modules/users/application/users-service';
 import { AppError } from '../application/errors';
-async function form(c: Context<HttpEnv>) {
+async function boundedBytes(c: Context<HttpEnv>) {
   const reader = c.req.raw.body?.getReader();
   if (!reader) throw new AppError(400, 'INVALID_BODY', 'Archivo requerido');
   const chunks: Uint8Array[] = [];
@@ -25,6 +25,10 @@ async function form(c: Context<HttpEnv>) {
     bytes.set(b, offset);
     offset += b.length;
   }
+  return bytes;
+}
+async function form(c: Context<HttpEnv>) {
+  const bytes = await boundedBytes(c);
   try {
     return await new Response(bytes, {
       headers: { 'Content-Type': c.req.header('Content-Type') ?? '' },
@@ -45,6 +49,18 @@ function binary(c: Context<HttpEnv>, data: { bytes: Uint8Array; mime: string }) 
 export function mountMedia(app: Hono<HttpEnv>, media: MediaService, users: UsersService) {
   app.post('/api/v1/me/media', async (c) => {
     await users.limit('upload', c.get('actor').id, 3600, 30);
+    if (c.req.header('Content-Type')?.toLowerCase().startsWith('image/')) {
+      const purpose = z.enum(['PROFILE', 'LISTING']).parse(c.req.query('purpose') ?? 'PROFILE');
+      return c.json(
+        await media.upload(
+          c.get('actor'),
+          purpose,
+          await boundedBytes(c),
+          c.req.header('Content-Type')!,
+        ),
+        201,
+      );
+    }
     const data = await form(c);
     if (
       [...data.keys()].some((k) => !['file', 'purpose'].includes(k)) ||

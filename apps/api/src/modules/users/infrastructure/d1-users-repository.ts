@@ -449,6 +449,16 @@ export class D1UsersRepository implements UserRepository {
       ),
       this.audit(op, actor.id, 'UPDATE_PROFILE', 'USER', actor.id, now),
     );
+    if (old.avatarMediaId && photo !== old.avatarMediaId)
+      stmts.push(
+        sql(
+          this.db,
+          "UPDATE media_objects SET state='ABANDONED',claimed_entity_id=NULL,claimed_at=NULL,abandoned_at=? WHERE id=? AND owner_id=? AND context='PROFILE'",
+          now,
+          old.avatarMediaId,
+          actor.id,
+        ),
+      );
     await batch(this.db, stmts);
     return (await this.privateProfile(actor.id))!;
   }

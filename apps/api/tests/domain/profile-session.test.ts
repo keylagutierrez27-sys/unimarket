@@ -40,7 +40,15 @@ describe('perfil, sesión y tokens puros', () => {
     expect(() => validateToken({ ...t, invalidatedAt: 2 }, 'VERIFY_EMAIL', 3)).toThrow();
   });
   it('límite 5MB es decimal y tipos de imagen son explícitos', () => {
-    expect(() => validateImagePolicy(5000000, 'image/webp')).not.toThrow();
+    for (const mime of [
+      'image/jpeg',
+      'image/jpg',
+      'image/pjpeg',
+      'image/jfif',
+      'image/png',
+      'image/webp',
+    ])
+      expect(() => validateImagePolicy(5000000, mime)).not.toThrow();
     expect(() => validateImagePolicy(5000001, 'image/png')).toThrow();
     expect(() => validateImagePolicy(0, 'image/png')).toThrow();
     expect(() => validateImagePolicy(100, 'image/gif')).toThrow();

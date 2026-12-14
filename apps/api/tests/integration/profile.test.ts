@@ -1,3 +1,4 @@
+import validImages from '../fixtures/valid-images.json';
 import { describe, it, expect } from 'vitest';
 import { fixture, upload, png } from '../support/fixture';
 describe('perfil y archivos R2', () => {
@@ -31,6 +32,81 @@ describe('perfil y archivos R2', () => {
       (await f.request('/me', 'PATCH', { expectedVersion: 2, avatarMediaId: null }, a)).status,
     ).toBe(200);
     expect((await f.request('/media/' + mediaId)).status).toBe(404);
+  });
+  it('guarda solo texto sin archivo, conserva foto y la elimina al pedir null', async () => {
+    const f = await fixture(),
+      a = await f.student();
+    const id = await upload(f, a, 'PROFILE');
+    expect(
+      (await f.request('/me', 'PATCH', { expectedVersion: 1, avatarMediaId: id }, a)).status,
+    ).toBe(200);
+    const text = await f.request('/me', 'PATCH', { expectedVersion: 2, bio: 'Solo texto' }, a);
+    expect(text.status).toBe(200);
+    expect(await text.json()).toMatchObject({ avatarMediaId: id, bio: 'Solo texto' });
+    const row = await f.bindings.DB.prepare('SELECT object_key FROM media_objects WHERE id=?')
+      .bind(id)
+      .first<{ object_key: string }>();
+    const removed = await f.request('/me', 'PATCH', { expectedVersion: 3, avatarMediaId: null }, a);
+    expect(removed.status).toBe(200);
+    expect(await removed.json()).toMatchObject({ avatarMediaId: null, avatarUrl: null });
+    expect((await f.request('/me/media/' + id, 'GET', undefined, a)).status).toBe(404);
+    expect((await f.request('/media/' + id)).status).toBe(404);
+    expect(await f.bindings.MEDIA.head(row!.object_key)).toBeNull();
+  });
+  it.each(['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/jfif', 'image/png', 'image/webp'])(
+    'acepta %s por FormData y cabecera directa sin omitir inspección',
+    async (mime) => {
+      const f = await fixture(),
+        a = await f.student();
+      const canonical = ['image/jpg', 'image/pjpeg', 'image/jfif'].includes(mime)
+        ? 'image/jpeg'
+        : mime;
+      const bytes = Uint8Array.from(atob(validImages[canonical as keyof typeof validImages]), (c) =>
+        c.charCodeAt(0),
+      );
+      const form = new FormData();
+      form.set('purpose', 'PROFILE');
+      form.set('file', new File([bytes], 'foto.jfif', { type: mime }));
+      expect((await f.request('/me/media', 'POST', form, a)).status).toBe(201);
+      const raw = await f.app.fetch(
+        new Request(f.bindings.APP_ORIGIN + '/api/v1/me/media', {
+          method: 'POST',
+          headers: {
+            Origin: f.bindings.APP_ORIGIN,
+            Cookie: a.cookie,
+            'X-CSRF-Token': a.csrf,
+            'Content-Type': mime,
+          },
+          body: bytes,
+        }),
+        f.bindings,
+      );
+      expect(raw.status).toBe(201);
+      expect(await raw.json()).toMatchObject({ mime: canonical });
+    },
+  );
+  it('DELETE vacío no exige MIME, pero un cuerpo binario sin tipo se rechaza', async () => {
+    const f = await fixture(),
+      a = await f.student(),
+      id = await upload(f, a, 'PROFILE');
+    const headers = { Origin: f.bindings.APP_ORIGIN, Cookie: a.cookie, 'X-CSRF-Token': a.csrf };
+    const url = f.bindings.APP_ORIGIN + '/api/v1/me/media/' + id;
+    expect(
+      (
+        await f.app.fetch(
+          new Request(url, { method: 'DELETE', headers, body: new Uint8Array() }),
+          f.bindings,
+        )
+      ).status,
+    ).toBe(204);
+    expect(
+      (
+        await f.app.fetch(
+          new Request(url, { method: 'DELETE', headers, body: new Uint8Array([1]) }),
+          f.bindings,
+        )
+      ).status,
+    ).toBe(415);
   });
   it('CAS concurrente no pierde datos y actor ajeno no usa imagen', async () => {
     const f = await fixture(),

@@ -12,6 +12,7 @@ interface Draft {
   bio: string;
   images: ImageItem[];
   version: number;
+  removeAvatar: boolean;
 }
 type SchoolDirectory = ReturnType<typeof useQuery<{ items: SchoolDto[] }>>;
 function ProfileForm({
@@ -40,6 +41,7 @@ function ProfileForm({
         ]
       : [],
     version: initial.version,
+    removeAvatar: false,
   }));
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -60,12 +62,17 @@ function ProfileForm({
           displayName: draft.displayName,
           schoolId: draft.schoolId || null,
           bio: draft.bio,
-          avatarMediaId: draft.images[0]?.mediaId ?? null,
+          ...(draft.removeAvatar
+            ? { avatarMediaId: null }
+            : draft.images[0]?.mediaId && draft.images[0].mediaId !== initial.avatarMediaId
+              ? { avatarMediaId: draft.images[0].mediaId }
+              : {}),
         }),
       });
       setDraft((old) => ({
         ...old,
         version: next.version,
+        removeAvatar: false,
         images: old.images.map((i) => ({ ...i, claimed: true })),
       }));
       clear();
@@ -156,13 +163,15 @@ function ProfileForm({
         />
       </label>
       <ImageUploader
+        key={initial.version}
         items={draft.images}
         onChange={(next) =>
-          setDraft((old) => ({
-            ...old,
-            images: typeof next === 'function' ? next(old.images) : next,
-          }))
+          setDraft((old) => {
+            const images = typeof next === 'function' ? next(old.images) : next;
+            return { ...old, images, removeAvatar: images.length === 0 };
+          })
         }
+        displayName={draft.displayName}
         purpose="PROFILE"
         max={1}
         label="Foto de perfil"

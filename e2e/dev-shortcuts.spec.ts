@@ -10,6 +10,7 @@ test('registro directo y recuperación, sube JFIF en R2', async ({ page }) => {
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
   await expect(page.getByRole('heading', { name: 'Cuenta activa' })).toBeVisible();
   await login(page, email);
+  await page.getByRole('button', { name: /Menú de cuenta/ }).click();
   await page.getByRole('link', { name: 'Mi perfil', exact: true }).click();
   const jpeg = JSON.parse(readFileSync('apps/api/tests/fixtures/valid-images.json', 'utf8'))[
     'image/jpeg'
@@ -22,6 +23,11 @@ test('registro directo y recuperación, sube JFIF en R2', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Guardar perfil' })).toBeEnabled();
   await page.getByRole('button', { name: 'Guardar perfil' }).click();
   await expect(page.getByText('Perfil actualizado.', { exact: true })).toBeVisible();
+  if (
+    (await page.getByRole('button', { name: /Menú de cuenta/ }).getAttribute('aria-expanded')) !==
+    'true'
+  )
+    await page.getByRole('button', { name: /Menú de cuenta/ }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.goto('/recuperar');
   await page.getByLabel('Correo institucional', { exact: true }).fill(email);

@@ -1,7 +1,7 @@
 import type { Actor } from '../domain/actor';
 import type { Clock, IdGenerator } from './ports';
 import type { MediaRepository, ObjectStorage, ImageInspector } from './media-ports';
-import { validateImagePolicy } from '../domain/image-policy';
+import { validateImagePolicy, normalizeImageMime } from '../domain/image-policy';
 import { conflict, notFound } from '../domain/errors';
 export class MediaService {
   constructor(
@@ -14,7 +14,7 @@ export class MediaService {
   async upload(actor: Actor, purpose: 'PROFILE' | 'LISTING', bytes: Uint8Array, mime: string) {
     validateImagePolicy(bytes.length, mime);
     // JFIF/pjpeg contains JPEG bytes; persist the canonical MIME accepted by D1.
-    if (mime === 'image/pjpeg') mime = 'image/jpeg';
+    mime = normalizeImageMime(mime);
     const inspected = await this.inspector.inspect(bytes, mime);
     const id = this.ids.id(),
       objectKey = `${purpose.toLowerCase()}/${this.ids.id()}`;
@@ -32,6 +32,11 @@ export class MediaService {
       previewUrl: `/api/v1/me/media/${id}`,
       state: 'STAGED' as const,
     };
+  }
+  async deleteDetachedAvatar(actor: Actor, id: string) {
+    const row = await this.repo.owned(id, actor.id);
+    if (row?.purpose === 'PROFILE' && row.state === 'ABANDONED')
+      await this.store.delete(row.objectKey);
   }
   async preview(actor: Actor, id: string) {
     const row = await this.repo.owned(id, actor.id);

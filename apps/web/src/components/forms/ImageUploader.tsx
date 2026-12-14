@@ -1,3 +1,4 @@
+import { AvatarPhotoField } from './AvatarPhotoField';
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { useSession } from '../../app/session';
 import { errorMessage } from '../../app/api-client';
@@ -31,6 +32,7 @@ export function ImageUploader({
   max,
   label,
   disabled = false,
+  displayName = 'Estudiante',
 }: {
   items: ImageItem[];
   onChange(next: ImageItem[] | ((old: ImageItem[]) => ImageItem[])): void;
@@ -38,6 +40,7 @@ export function ImageUploader({
   max: number;
   label: string;
   disabled?: boolean;
+  displayName?: string;
 }) {
   const session = useSession(),
     [error, setError] = useState(''),
@@ -79,15 +82,26 @@ export function ImageUploader({
   async function select(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
     e.target.value = '';
+    await selectFiles(files);
+  }
+  async function selectFiles(files: File[]) {
+    if (!files.length || disabled || items.some((i) => i.status === 'uploading')) return;
     setError('');
-    if (items.length + files.length > max) {
+    if ((purpose === 'PROFILE' ? files.length : items.length + files.length) > max) {
       setError(`Puedes añadir hasta ${max} ${max === 1 ? 'imagen' : 'imágenes'}.`);
       return;
     }
     if (
       files.some(
         (f) =>
-          !['image/jpeg', 'image/pjpeg', 'image/png', 'image/webp'].includes(f.type) ||
+          ![
+            'image/jpeg',
+            'image/jpg',
+            'image/pjpeg',
+            'image/jfif',
+            'image/png',
+            'image/webp',
+          ].includes(f.type) ||
           f.size === 0 ||
           f.size > 5000000,
       )
@@ -100,7 +114,7 @@ export function ImageUploader({
       file,
       status: 'uploading' as const,
     }));
-    onChange((old) => [...old, ...added]);
+    onChange((old) => (purpose === 'PROFILE' ? added : [...old, ...added]));
     for (const item of added) await upload(item);
   }
   async function remove(item: ImageItem) {
@@ -124,6 +138,21 @@ export function ImageUploader({
     });
   }
   const uploading = items.some((i) => i.status === 'uploading');
+  if (purpose === 'PROFILE')
+    return (
+      <AvatarPhotoField
+        label={label}
+        displayName={displayName}
+        items={items}
+        disabled={disabled}
+        removing={!!removing}
+        error={error}
+        onSelect={selectFiles}
+        onRemove={remove}
+        onRetry={upload}
+        preview={items[0] ? <Thumb item={items[0]} /> : null}
+      />
+    );
   return (
     <fieldset className="image-field">
       <legend>{label}</legend>
@@ -197,7 +226,7 @@ export function ImageUploader({
         <input
           aria-label={label}
           type="file"
-          accept=".jpg,.jpeg,.jfif,.png,.webp,image/jpeg,image/pjpeg,image/png,image/webp"
+          accept=".jpg,.jpeg,.jfif,.png,.webp,image/jpeg,image/jpg,image/pjpeg,image/jfif,image/png,image/webp"
           multiple={max > 1}
           disabled={disabled || uploading || items.length >= max}
           onChange={(e) => void select(e)}

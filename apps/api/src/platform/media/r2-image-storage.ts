@@ -1,5 +1,5 @@
 import type { ObjectStorage, ImageInspector } from '../application/media-ports';
-import { validateImagePolicy } from '../domain/image-policy';
+import { validateImagePolicy, normalizeImageMime } from '../domain/image-policy';
 import { AppError } from '../application/errors';
 function invalid(): never {
   throw new AppError(415, 'INVALID_IMAGE', 'El contenido no es una imagen admitida');
@@ -16,6 +16,7 @@ const crc32 = (b: Uint8Array) => {
 export class StructuralImageInspector implements ImageInspector {
   async inspect(b: Uint8Array, mime: string) {
     validateImagePolicy(b.length, mime);
+    mime = normalizeImageMime(mime);
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
     if (mime === 'image/png') {
       if (b.length < 45 || text(b, 0, 8) !== '\x89PNG\r\n\x1a\n') invalid();
@@ -114,6 +115,9 @@ export class R2ImageStorage implements ObjectStorage {
     await this.bucket.put(key, new Uint8Array(bytes).buffer, {
       httpMetadata: { contentType: mime },
     });
+  }
+  async delete(key: string) {
+    await this.bucket.delete(key);
   }
   async get(key: string) {
     const obj = await this.bucket.get(key);

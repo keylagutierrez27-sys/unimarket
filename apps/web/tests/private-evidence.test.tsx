@@ -57,6 +57,7 @@ it('cerrar sesión revoca las URLs de imágenes privadas', async () => {
   renderApp('/acuerdos/' + agreement.id);
   fireEvent.click(await screen.findByRole('button', { name: 'Ver QR de cobro' }));
   await screen.findByAltText('QR de cobro');
+  fireEvent.click(screen.getByRole('button', { name: /Menú de cuenta/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
   await waitFor(() => expect(revoke).toHaveBeenCalledWith('blob:test-image'));
   expect(screen.queryByAltText('QR de cobro')).toBeNull();

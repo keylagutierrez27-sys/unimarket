@@ -124,6 +124,7 @@ it('un fallo de logout conserva la sesión y permite reintentar', async () => {
   );
   renderApp('/perfil');
   await screen.findByLabelText('Nombre visible');
+  fireEvent.click(screen.getByRole('button', { name: /Menú de cuenta/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
   expect(await screen.findByText(/El cierre no se confirmó/)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Mi perfil' })).toBeTruthy();

@@ -1,3 +1,4 @@
+import { AccountMenu } from './AccountMenu';
 import { NotificationBell } from '../../features/notifications/NotificationBell';
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -49,26 +50,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ) : (
             <nav aria-label="Navegación principal">
               <NavLink to="/" end>
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <circle cx="10" cy="10" r="6" />
+                  <path d="m15 15 6 6" />
+                </svg>
                 Explorar
               </NavLink>
-              <NavLink to="/tutorias">Tutorías</NavLink>
+              <NavLink to="/tutorias">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m2 8 10-5 10 5-10 5L2 8Z M6 10v7c4 3 8 3 12 0v-7 M22 8v9" />
+                </svg>
+                Tutorías
+              </NavLink>
               {session.user ? (
                 <>
-                  <NavLink to="/mis-publicaciones">Mis publicaciones</NavLink>
-                  <NavLink to="/perfil">Mi perfil</NavLink>
-                  {session.user.role === 'STUDENT' && (
-                    <NavLink to="/mis-tutorias">Mis tutorías</NavLink>
-                  )}
-                  <NavLink to="/incidentes">Incidentes</NavLink>
                   <NotificationBell />
-                  {session.user.role === 'ADMIN' && (
-                    <NavLink to="/administracion">Administración</NavLink>
-                  )}
-                  <NavLink to="/operaciones">Operaciones</NavLink>
-                  <NavLink to="/medios-de-cobro">Medios de cobro</NavLink>
-                  <button className="text-button" disabled={busy} onClick={() => void logout()}>
-                    {busy ? 'Cerrando…' : 'Cerrar sesión'}
-                  </button>
+                  <AccountMenu user={session.user} busy={busy} onLogout={() => void logout()} />
                   <Link className="button small" to="/mis-publicaciones/nueva">
                     + Publicar
                   </Link>

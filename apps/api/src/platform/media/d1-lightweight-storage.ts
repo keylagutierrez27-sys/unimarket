@@ -63,6 +63,9 @@ export class D1LightweightStorage implements ObjectStorage {
     if (offset !== result.length) throw new Error('Incomplete fallback object');
     return { bytes: result, mime: row.content_type };
   }
+  async delete(key: string) {
+    await this.db.prepare('DELETE FROM media_fallback_objects WHERE object_key=?').bind(key).run();
+  }
   put(key: string, bytes: Uint8Array, mime: string) {
     return this.write(key, bytes, mime, 'PUBLIC');
   }
@@ -82,6 +85,10 @@ export function createMediaStorage(db: Database, bucket?: R2Bucket) {
   const privateFiles = bucket ? new R2PrivateEvidenceStorage(bucket) : undefined;
   return {
     images: {
+      delete: async (key: string) => {
+        if (images) await images.delete(key);
+        await fallback.delete(key);
+      },
       put: (key: string, bytes: Uint8Array, mime: string) =>
         images ? images.put(key, bytes, mime) : fallback.put(key, bytes, mime),
       get: async (key: string) =>

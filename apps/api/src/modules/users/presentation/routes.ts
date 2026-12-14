@@ -1,3 +1,4 @@
+import type { MediaService } from '../../../platform/application/media-use-cases';
 import { AppError } from '../../../platform/application/errors';
 import type { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
@@ -15,7 +16,12 @@ import type { UsersService } from '../application/users-service';
 import type { HttpEnv } from '../../../platform/http/types';
 import { jsonBody } from '../../../platform/http/middleware';
 import { sessionMiddleware } from '../../../platform/http/session-middleware';
-export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: boolean) {
+export function mountUsers(
+  app: Hono<HttpEnv>,
+  users: UsersService,
+  secure: boolean,
+  media: MediaService,
+) {
   const ip = (c: { req: { header(name: string): string | undefined } }) =>
     c.req.header('CF-Connecting-IP') ?? 'local';
   app.post('/api/v1/auth/register', async (c) => {
@@ -104,9 +110,15 @@ export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: bool
   app.use('/api/v1/me', auth);
   app.use('/api/v1/me/*', auth);
   app.get('/api/v1/me', async (c) => c.json(await users.ownProfile(c.get('actor'))));
-  app.patch('/api/v1/me', async (c) =>
-    c.json(await users.updateProfile(c.get('actor'), profileInput.parse(await jsonBody(c)))),
-  );
+  app.patch('/api/v1/me', async (c) => {
+    const actor = c.get('actor');
+    const change = profileInput.parse(await jsonBody(c));
+    const old = await users.ownProfile(actor);
+    const profile = await users.updateProfile(actor, change);
+    if (old.avatarMediaId && old.avatarMediaId !== profile.avatarMediaId)
+      await media.deleteDetachedAvatar(actor, old.avatarMediaId);
+    return c.json(profile);
+  });
   app.get('/api/v1/users/:userId', async (c) =>
     c.json(await users.publicProfile(z.string().uuid().parse(c.req.param('userId')))),
   );

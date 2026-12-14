@@ -35,9 +35,35 @@ export function configureHttp(app: Hono<HttpEnv>, origin: string, extraOrigins?:
     }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
       if (!allowed) throw new AppError(403, 'ORIGIN_REJECTED', 'Origen no autorizado');
-      const type = c.req.header('Content-Type') ?? '';
+      const type = (c.req.header('Content-Type') ?? '').toLowerCase();
+      let emptyDelete = c.req.method === 'DELETE' && !type;
+      if (emptyDelete && c.req.raw.body) {
+        const reader = c.req.raw.clone().body!.getReader();
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          if (chunk.value.byteLength) {
+            emptyDelete = false;
+            break;
+          }
+        }
+        void reader.cancel();
+      }
+      const rawImageUpload =
+        c.req.path === '/api/v1/me/media' &&
+        c.req.method === 'POST' &&
+        [
+          'image/jpeg',
+          'image/jpg',
+          'image/pjpeg',
+          'image/jfif',
+          'image/png',
+          'image/webp',
+        ].includes(type.split(';')[0]!.trim());
       if (
         c.req.raw.body !== null &&
+        !emptyDelete &&
+        !rawImageUpload &&
         c.req.path !== '/api/v1/auth/logout' &&
         !type.startsWith('application/json') &&
         !type.startsWith('multipart/form-data')

@@ -200,7 +200,7 @@ export function createApplication(
   );
   const app = new Hono<HttpEnv>();
   configureHttp(app, env.APP_ORIGIN, env.APP_ALLOWED_ORIGINS);
-  mountUsers(app, users, config.secure);
+  mountUsers(app, users, config.secure, media);
   const privateAuth = sessionMiddleware(users);
   for (const prefix of ['/api/v1/requests', '/api/v1/agreements', '/api/v1/payments']) {
     app.use(prefix, privateAuth);

@@ -3,6 +3,8 @@ import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { fileURLToPath } from 'node:url';
 export default defineConfig({
   test: {
+    // D1/R2 integration files boot real Workers; bound concurrency on laptops and CI.
+    maxWorkers: 2,
     projects: [
       {
         test: {
