@@ -61,13 +61,14 @@ export const OfferSchema = z
   .object({
     listingId: z.string().uuid(),
     tutorId: z.string().uuid(),
+    tutorName: z.string().min(1).max(80).optional(),
     title: z.string().min(1).max(120),
     course: z.string().min(1).max(120),
     topic: z.string().min(1).max(300),
     schoolId: z.union([z.string().min(1).max(80), z.null()]),
-    durationMinutes: z.number().int().min(1),
+    durationMinutes: z.number().int().min(1).nullable(),
     allowedModalities: z.array(z.enum(['IN_PERSON', 'ONLINE'])).max(2),
-    version: z.number().int().min(1),
+    version: z.number().int().min(0),
     updatedAt: z.union([z.string().datetime({ offset: true }), z.null()]),
     legacyIncomplete: z.boolean(),
     pricingMode: z.enum(['FIXED', 'QUOTE']),
@@ -565,7 +566,7 @@ export const EmailTaskSchema = z
     eventType: z.string().min(1).max(80),
     template: z.string().min(1).max(80),
     status: z.enum(['PENDING', 'SENDING', 'SENT', 'FAILED']),
-    deliveryMode: z.enum(['TEST', 'RESEND', 'LEGACY_UNKNOWN']),
+    deliveryMode: z.enum(['TEST', 'RESEND', 'BREVO', 'LEGACY_UNKNOWN']),
     attempts: z.number().int().min(0),
     nextAttemptAt: z.string().datetime({ offset: true }),
     simulatedAt: z.union([z.string().datetime({ offset: true }), z.null()]),
@@ -579,26 +580,7 @@ export const RetryEmailSchema = z
 export type S3RetryEmail = z.infer<typeof RetryEmailSchema>;
 export const OffersPageSchema = z
   .object({
-    items: z.array(
-      z
-        .object({
-          listingId: z.string().uuid(),
-          tutorId: z.string().uuid(),
-          title: z.string().min(1).max(120),
-          course: z.string().min(1).max(120),
-          topic: z.string().min(1).max(300),
-          schoolId: z.union([z.string().min(1).max(80), z.null()]),
-          durationMinutes: z.number().int().min(1),
-          allowedModalities: z.array(z.enum(['IN_PERSON', 'ONLINE'])).max(2),
-          version: z.number().int().min(1),
-          updatedAt: z.union([z.string().datetime({ offset: true }), z.null()]),
-          legacyIncomplete: z.boolean(),
-          pricingMode: z.enum(['FIXED', 'QUOTE']),
-          priceCents: z.union([z.number().int().min(1), z.null()]),
-          schoolName: z.union([z.string().min(1).max(160), z.null()]),
-        })
-        .strict(),
-    ),
+    items: z.array(OfferSchema),
     pagination: z
       .object({
         page: z.number().int().min(1),
@@ -831,7 +813,7 @@ export const EmailTasksPageSchema = z
           eventType: z.string().min(1).max(80),
           template: z.string().min(1).max(80),
           status: z.enum(['PENDING', 'SENDING', 'SENT', 'FAILED']),
-          deliveryMode: z.enum(['TEST', 'RESEND', 'LEGACY_UNKNOWN']),
+          deliveryMode: z.enum(['TEST', 'RESEND', 'BREVO', 'LEGACY_UNKNOWN']),
           attempts: z.number().int().min(0),
           nextAttemptAt: z.string().datetime({ offset: true }),
           simulatedAt: z.union([z.string().datetime({ offset: true }), z.null()]),

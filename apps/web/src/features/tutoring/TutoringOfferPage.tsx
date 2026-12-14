@@ -22,7 +22,8 @@ export function TutoringOfferPage() {
             {q.data.course} · {q.data.topic}
           </p>
           <p>
-            {q.data.schoolName ?? 'Escuela pendiente'} · {q.data.durationMinutes} minutos
+            {q.data.tutorName ?? 'Oferente'} · {q.data.schoolName ?? 'Escuela pendiente'} ·{' '}
+            {q.data.durationMinutes ? q.data.durationMinutes + ' minutos' : 'Duración por definir'}
           </p>
           <Link to={'/oferentes/' + q.data.tutorId}>Ver perfil y reputación del tutor</Link>
           {listing.data && (

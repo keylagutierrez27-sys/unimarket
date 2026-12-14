@@ -3,89 +3,43 @@ import { fixture } from '../support/fixture';
 import { createApplication } from '../../src/composition';
 import { validateConfig } from '../../src/platform/config';
 import images from '../fixtures/valid-images.json';
-it('devuelve tokens consumibles en modo test, conserva un solo uso y no filtra en duplicados', async () => {
+it('registro directo no devuelve token ni encola correo y recuperación conserva token test', async () => {
   const f = await fixture();
-  const signup = await f.request('/auth/register', 'POST', {
-    email: 'dev@unsch.edu.pe',
-    displayName: 'Alumno prueba',
+  await f.register();
+  const login = await f.request('/auth/login', 'POST', {
+    email: 'a@unsch.edu.pe',
     password: 'strong password 123',
   });
-  const { verificationToken } = (await signup.json()) as { verificationToken: string };
-  expect(verificationToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
-  expect(signup.headers.get('Cache-Control')).toBe('no-store');
-  expect((await f.request('/auth/verify-email', 'POST', { token: verificationToken })).status).toBe(
-    204,
-  );
-  expect((await f.request('/auth/verify-email', 'POST', { token: verificationToken })).status).toBe(
-    400,
-  );
-  const reset = (await (
-    await f.request('/auth/forgot-password', 'POST', { email: 'dev@unsch.edu.pe' })
-  ).json()) as { resetToken: string };
-  expect(reset.resetToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+  expect(login.status).toBe(200);
+  expect(f.mails).toHaveLength(0);
   expect(
-    (
-      await f.request('/auth/reset-password', 'POST', {
-        token: reset.resetToken,
-        password: 'another password 123',
-      })
-    ).status,
-  ).toBe(204);
-  const duplicate = await (
-    await f.request('/auth/register', 'POST', {
-      email: 'dev@unsch.edu.pe',
-      displayName: 'Alumno prueba',
-      password: 'strong password 123',
-    })
-  ).json();
-  expect(duplicate).not.toHaveProperty('verificationToken');
-  expect(
-    await (
-      await f.request('/auth/forgot-password', 'POST', { email: 'missing@unsch.edu.pe' })
-    ).json(),
-  ).not.toHaveProperty('resetToken');
+    (await f.bindings.DB.prepare('SELECT count(*) AS n FROM notifications_email_tasks').first<{
+      n: number;
+    }>())!.n,
+  ).toBe(0);
+  const reset = await f.request('/auth/forgot-password', 'POST', { email: 'a@unsch.edu.pe' });
+  expect(await reset.json()).toHaveProperty('resetToken');
 });
-it('no devuelve tokens con Resend y rechaza MAIL_MODE=test fuera de desarrollo/pruebas', async () => {
+it('dominio es estricto aun con DEV_ALLOW_ANY_EMAIL y sin proveedor configurado', async () => {
   const f = await fixture();
-  for (const appEnv of ['development', 'staging', 'production']) {
-    const env = {
-      ...f.bindings,
-      APP_ENV: appEnv,
-      MAIL_MODE: 'resend',
-      RESEND_API_KEY: 'synthetic-resend-key',
-    };
-    const app = createApplication(env);
-    const email = appEnv + '@unsch.edu.pe';
-    for (const [path, body] of [
-      ['register', { email, displayName: 'Alumno prueba', password: 'strong password 123' }],
-      ['resend-verification', { email }],
-      ['forgot-password', { email }],
-    ] as const) {
-      const response = await app.app.fetch(
-        new Request(env.APP_ORIGIN + '/api/v1/auth/' + path, {
-          method: 'POST',
-          headers: { Origin: env.APP_ORIGIN, 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }),
-        env,
-      );
-      expect(response.status).toBe(202);
-      expect(await response.json()).toEqual({
-        message: 'Si corresponde, recibirá instrucciones por correo.',
-      });
-    }
-    const login = await app.app.fetch(
-      new Request(env.APP_ORIGIN + '/api/v1/auth/login', {
+  const env = {
+    ...f.bindings,
+    DEV_ALLOW_ANY_EMAIL: 'true',
+    MAIL_MODE: 'brevo',
+    BREVO_API_KEY: undefined,
+    MAIL_FROM: '',
+  };
+  const application = createApplication(env);
+  for (const email of ['intruso@example.com', 'a@unsch.edu.pe.evil.com', 'a@sub.unsch.edu.pe']) {
+    const r = await application.app.fetch(
+      new Request(env.APP_ORIGIN + '/api/v1/auth/register', {
         method: 'POST',
         headers: { Origin: env.APP_ORIGIN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password: 'strong password 123' }),
+        body: JSON.stringify({ email, displayName: 'Alumno', password: 'strong password 123' }),
       }),
       env,
     );
-    expect(login.status).toBe(403);
-    const pending = (await login.json()) as { error: { code: string } };
-    expect(pending.error.code).toBe('EMAIL_NOT_VERIFIED');
-    expect(pending.error).not.toHaveProperty('verificationToken');
+    expect(r.status).toBe(422);
   }
   for (const APP_ENV of ['staging', 'production'])
     expect(() => validateConfig({ ...f.bindings, APP_ENV })).toThrow();
@@ -114,34 +68,15 @@ it('acepta JFIF JPEG/pjpeg, normaliza metadatos y rechaza bytes falsos o exceso 
   }
 });
 
-it('login pendiente entrega un token nuevo solo tras contraseña válida y no habilita cuentas suspendidas', async () => {
+it('credenciales inválidas y suspensión no se eluden por el registro directo', async () => {
   const f = await fixture();
-  const { token: original } = await f.register();
+  await f.register();
   const credentials = { email: 'a@unsch.edu.pe', password: 'strong password 123' };
-  const bad = await f.request('/auth/login', 'POST', { ...credentials, password: 'incorrect' });
-  expect(bad.status).toBe(401);
-  expect((await bad.json()) as object).not.toHaveProperty('error.verificationToken');
-  const pending = await f.request('/auth/login', 'POST', credentials);
-  expect(pending.status).toBe(403);
-  expect(pending.headers.get('Cache-Control')).toBe('no-store');
-  expect(pending.headers.get('Set-Cookie')).toBeNull();
-  const body = (await pending.json()) as { error: { code: string; verificationToken: string } };
-  expect(body.error.code).toBe('EMAIL_NOT_VERIFIED');
-  expect(body.error.verificationToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
-  expect((await f.request('/auth/verify-email', 'POST', { token: original })).status).toBe(400);
   expect(
-    (await f.request('/auth/verify-email', 'POST', { token: body.error.verificationToken })).status,
-  ).toBe(204);
-  expect(
-    (await f.request('/auth/verify-email', 'POST', { token: body.error.verificationToken })).status,
-  ).toBe(400);
-  expect((await f.request('/auth/login', 'POST', credentials)).status).toBe(200);
+    (await f.request('/auth/login', 'POST', { ...credentials, password: 'wrong' })).status,
+  ).toBe(401);
   await f.bindings.DB.prepare('UPDATE users_accounts SET enabled=0 WHERE email=?')
     .bind(credentials.email)
     .run();
-  const disabled = await f.request('/auth/login', 'POST', credentials);
-  const denied = (await disabled.json()) as { error: { code: string } };
-  expect(disabled.status).toBe(403);
-  expect(denied.error.code).toBe('ACCOUNT_DISABLED');
-  expect(denied.error).not.toHaveProperty('verificationToken');
+  expect((await f.request('/auth/login', 'POST', credentials)).status).toBe(403);
 });

@@ -18,7 +18,7 @@ export async function fixture() {
     priv = await exportJWK(pair.privateKey),
     pub = await exportJWK(pair.publicKey);
   pub.kid = 'test';
-  const bindings: Bindings = {
+  const bindings: Bindings & { MEDIA: R2Bucket } = {
     DB: env.DB,
     MEDIA: env.MEDIA,
     APP_ENV: 'test',
@@ -77,16 +77,21 @@ export async function fixture() {
       password: 'strong password 123',
     });
     if (response.status !== 202) throw new Error('Register failed: ' + (await response.text()));
+    return { email };
+  }
+  // Explicit legacy fixture for retained token lifecycle tests, never the normal signup path.
+  async function legacyPending(email = 'a@unsch.edu.pe') {
+    await register(email);
+    await bindings.DB.prepare('UPDATE users_accounts SET verified_at=NULL WHERE email=?')
+      .bind(email)
+      .run();
+    await request('/auth/resend-verification', 'POST', { email });
     await services.mail.flush();
     const mail = [...mails].reverse().find((m) => m.to === email)!;
-    if (!mail) throw new Error('Mail was not queued');
-    const token = mail.url.split('#token=')[1];
-    return { email, token };
+    return { email, token: mail.url.split('#token=')[1] };
   }
   async function student(email = 'a@unsch.edu.pe') {
-    const { token } = await register(email);
-    const verify = await request('/auth/verify-email', 'POST', { token });
-    if (verify.status !== 204) throw new Error('Verify failed: ' + (await verify.text()));
+    await register(email);
     const login = await request('/auth/login', 'POST', { email, password: 'strong password 123' });
     const body = (await login.json()) as {
       csrfToken: string;
@@ -105,6 +110,7 @@ export async function fixture() {
     request,
     register,
     student,
+    legacyPending,
     mails,
     cache,
     now: () => now,

@@ -389,7 +389,7 @@ export function mountAdministration(app: Hono<HttpEnv>, service: Slice3Operation
       .optional()
       .parse(c.req.query('status'));
     query['mode'] = z
-      .enum(['TEST', 'RESEND', 'LEGACY_UNKNOWN'])
+      .enum(['TEST', 'RESEND', 'BREVO', 'LEGACY_UNKNOWN'])
       .optional()
       .parse(c.req.query('mode'));
     if (query.from && query.to) {

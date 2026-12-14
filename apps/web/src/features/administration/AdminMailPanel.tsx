@@ -101,6 +101,7 @@ export function AdminMailPanel() {
             <option value="">Todos</option>
             <option>TEST</option>
             <option>RESEND</option>
+            <option>BREVO</option>
             <option>LEGACY_UNKNOWN</option>
           </select>
         </label>

@@ -15,7 +15,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'npm run dev --workspace apps/api -- --ip 127.0.0.1 --port 8789 --persist-to .wrangler/e2e --var APP_ORIGIN:http://127.0.0.1:5189',
+        'npm run dev --workspace apps/api -- --ip 127.0.0.1 --port 8789 --persist-to .wrangler/e2e --var APP_ORIGIN:http://127.0.0.1:5189 --var APP_BASE_URL:http://127.0.0.1:5189 --var MAIL_MODE:test',
       url: 'http://127.0.0.1:8789',
       reuseExistingServer: false,
     },

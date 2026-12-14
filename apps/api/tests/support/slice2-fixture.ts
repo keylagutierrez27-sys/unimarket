@@ -4,7 +4,7 @@ import type {
   S2MutationResult,
   S2FinancialMedia,
 } from '@unimarket/contracts/agreements';
-export async function slice2Fixture() {
+export async function slice2Fixture(type: 'PRODUCT' | 'SERVICE' = 'PRODUCT') {
   const f = await fixture(),
     seller = await f.student('seller@unsch.edu.pe'),
     buyer = await f.student('buyer@unsch.edu.pe');
@@ -47,14 +47,16 @@ export async function slice2Fixture() {
       '/me/listings',
       'POST',
       {
-        type: 'PRODUCT',
+        type,
         title: 'Libro para operaciones',
         description: 'Libro universitario en buen estado.',
-        categoryId: 'cat-libros',
+        categoryId: type === 'PRODUCT' ? 'cat-libros' : 'cat-programacion',
         pricingMode: 'FIXED',
         priceCents: 1000,
-        condition: 'GOOD',
-        imageIds: [image],
+        ...(type === 'PRODUCT'
+          ? { condition: 'GOOD' }
+          : { serviceKind: 'PROGRAMMING', modality: 'ONLINE' }),
+        imageIds: type === 'PRODUCT' ? [image] : [],
       },
       seller,
     ),

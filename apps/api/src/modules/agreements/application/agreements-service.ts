@@ -302,7 +302,12 @@ export class AgreementsService extends OperationService {
         assertState(d === 'FULFILLMENT_REPORTED');
       }
       if (action === 'COMPLETE') assertState(p && canComplete(a.status, p.status, d));
-      return { id, agreementId: id, expectedVersion: n(b, 'expectedVersion') };
+      return {
+        id,
+        agreementId: id,
+        expectedVersion: n(b, 'expectedVersion'),
+        ...(action === 'COMPLETE' ? { data: { ...b, listingId: a.listingId } } : {}),
+      };
     });
   }
   cancel(actor: Actor, id: string, key: string, b: Record<string, unknown>) {

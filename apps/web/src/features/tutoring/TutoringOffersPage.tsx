@@ -8,14 +8,14 @@ export function TutoringOffersPage() {
     q = useQuery<S3OffersPage>('/tutoring/offers?' + s.toString()),
     schools = useQuery<{ items: SchoolDto[] }>('/schools');
   return (
-    <>
+    <section className="tutoring-offers-page">
       <h1>Tutorías académicas</h1>
       <p>
         Encuentra apoyo por curso y escuela. <Link to="/mis-tutorias">Gestionar mis tutorías</Link>{' '}
         · <Link to="/tutorias/reservas">Mis reservas</Link>
       </p>
       <form
-        className="filters"
+        className="filters tutoring-filters"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget),
@@ -48,7 +48,7 @@ export function TutoringOffersPage() {
       <QueryState query={q} />
       <div className="s3-grid">
         {q.data?.items.map((o) => (
-          <article className="operation-card" key={o.listingId}>
+          <article className="operation-card tutoring-offer-card" key={o.listingId}>
             <h2>
               <Link to={'/tutorias/ofertas/' + o.listingId}>{o.title}</Link>
             </h2>
@@ -56,21 +56,24 @@ export function TutoringOffersPage() {
               {o.course} · {o.topic}
             </p>
             <p>
-              {o.schoolName ?? 'Escuela pendiente'} · {o.durationMinutes} minutos
+              {o.tutorName ?? 'Oferente'} · {o.schoolName ?? 'Escuela pendiente'} ·{' '}
+              {o.durationMinutes ? o.durationMinutes + ' minutos' : 'Duración por definir'}
             </p>
             <p>
               {o.allowedModalities
                 .map((m) => (m === 'ONLINE' ? 'En línea' : 'Presencial'))
                 .join(' / ')}
             </p>
-            <p>
+            <p className="price">
               {o.priceCents === null ? 'Por cotización' : 'S/ ' + (o.priceCents / 100).toFixed(2)}
             </p>
             {o.legacyIncomplete && <p>El tutor debe completar sus datos académicos.</p>}
           </article>
         ))}
       </div>
-      {q.data && !q.data.items.length && <p>No hay tutorías con estos filtros.</p>}
+      {q.data && !q.data.items.length && (
+        <p className="tutoring-empty">No hay tutorías con estos filtros.</p>
+      )}
       {q.data && (
         <Pager
           value={q.data.pagination}
@@ -81,6 +84,6 @@ export function TutoringOffersPage() {
           }}
         />
       )}
-    </>
+    </section>
   );
 }

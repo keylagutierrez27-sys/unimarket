@@ -1,9 +1,7 @@
-import { useMailToken } from '../../app/mail-token';
-import { TestEmailVerification } from './TestEmailVerification';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { SessionDto } from '@unimarket/contracts/responses';
-import { apiRequest, errorMessage, ApiError } from '../../app/api-client';
+import { apiRequest, errorMessage } from '../../app/api-client';
 import { useSession, safeReturnTo } from '../../app/session';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
@@ -15,21 +13,15 @@ interface Challenge {
 export function LoginPage() {
   const [params] = useSearchParams(),
     navigate = useNavigate(),
-    session = useSession(),
-    mail = useMailToken();
+    session = useSession();
   const [challenge, setChallenge] = useState<Challenge | null>(null),
     [error, setError] = useState(''),
-    [busy, setBusy] = useState(false),
-    [needsVerification, setNeedsVerification] = useState(false),
-    [verified, setVerified] = useState(false);
+    [busy, setBusy] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
-    setNeedsVerification(false);
-    setVerified(false);
-    if (!challenge) mail.setTestToken('verification', '');
     try {
       const response = challenge
         ? await apiRequest<SessionDto>('/auth/mfa/verify', {
@@ -48,11 +40,6 @@ export function LoginPage() {
       navigate(safeReturnTo(params.get('returnTo')), { replace: true });
     } catch (e) {
       setError(errorMessage(e));
-      if (e instanceof ApiError && e.details.code === 'EMAIL_NOT_VERIFIED') {
-        setNeedsVerification(true);
-        setVerified(false);
-        mail.setTestToken('verification', e.details.verificationToken ?? '');
-      }
     } finally {
       setBusy(false);
     }
@@ -67,23 +54,6 @@ export function LoginPage() {
       }
     >
       <ErrorNotice message={error} />
-      {verified && (
-        <p className="notice success" role="status">
-          Correo verificado. Ya puedes ingresar.
-        </p>
-      )}
-      {needsVerification && (
-        <>
-          <TestEmailVerification
-            onVerified={() => {
-              setVerified(true);
-              setNeedsVerification(false);
-              setError('');
-            }}
-          />
-          <Link to="/verificar">Reenviar verificación</Link>
-        </>
-      )}
       <form onSubmit={submit}>
         {challenge ? (
           <>
@@ -117,11 +87,6 @@ export function LoginPage() {
               <input
                 name="email"
                 disabled={busy}
-                onChange={() => {
-                  setNeedsVerification(false);
-                  setVerified(false);
-                  mail.setTestToken('verification', '');
-                }}
                 type="email"
                 autoComplete="username"
                 maxLength={254}

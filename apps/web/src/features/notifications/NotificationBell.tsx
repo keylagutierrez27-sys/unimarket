@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useSession } from '../../app/session';
 export function NotificationBell() {
   const s = useSession(),
@@ -45,7 +45,7 @@ export function NotificationBell() {
   }, [s.status, s.generation, s.request]);
   if (s.status !== 'authenticated') return null;
   return (
-    <Link to="/notificaciones" aria-label={'Notificaciones: ' + count + ' no leídas'}>
+    <NavLink to="/notificaciones" aria-label={'Notificaciones: ' + count + ' no leídas'}>
       <svg
         aria-hidden="true"
         width="18"
@@ -59,6 +59,6 @@ export function NotificationBell() {
       </svg>{' '}
       Notificaciones <strong className="notification-count">{count}</strong>
       {unavailable && <small> · Actualizar</small>}
-    </Link>
+    </NavLink>
   );
 }

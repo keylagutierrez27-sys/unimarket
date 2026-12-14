@@ -66,7 +66,7 @@ describe('permisos y fallos de dependencias', () => {
     expect(r.headers.get('Set-Cookie')).toContain('Secure');
     expect(a.id).toBeTruthy();
   });
-  it('excepción de correo solo en pruebas, sin omitir verificación', async () => {
+  it('dominio institucional estricto incluso con flag de desarrollo', async () => {
     const f = await fixture();
     const bindings = { ...f.bindings, DEV_ALLOW_ANY_EMAIL: 'true' };
     const other = createApplication(bindings, { now: f.now, cache: f.cache });
@@ -82,11 +82,11 @@ describe('permisos y fallos de dependencias', () => {
       }),
       bindings,
     );
-    expect(r.status).toBe(202);
+    expect(r.status).toBe(422);
     expect(
-      (await f.bindings.DB.prepare(
-        "SELECT verified_at FROM users_accounts WHERE email='person@example.com'",
-      ).first<{ verified_at: number | null }>())!.verified_at,
+      await f.bindings.DB.prepare(
+        "SELECT id FROM users_accounts WHERE email='person@example.com'",
+      ).first(),
     ).toBeNull();
   });
   it('JWT adulterado, audiencia e issuer incorrectos no autentican', async () => {
@@ -149,6 +149,14 @@ describe('permisos y fallos de dependencias', () => {
       badEnv,
     );
     expect(response.status).toBe(202);
+    await app.app.fetch(
+      new Request(badEnv.APP_ORIGIN + '/api/v1/auth/forgot-password', {
+        method: 'POST',
+        headers: { Origin: badEnv.APP_ORIGIN, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'a@unsch.edu.pe' }),
+      }),
+      badEnv,
+    );
     const mock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('failure', { status: 503 }));

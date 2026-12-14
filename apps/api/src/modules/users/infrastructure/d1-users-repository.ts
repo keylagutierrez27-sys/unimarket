@@ -85,7 +85,7 @@ export class D1UsersRepository implements UserRepository {
     private db: Database,
     private reputation: ReputationReader,
     private audit: AuditStatement,
-    private deliveryMode: 'TEST' | 'RESEND' = 'TEST',
+    private deliveryMode: 'TEST' | 'RESEND' | 'BREVO' = 'TEST',
   ) {}
   async accountByEmail(email: string) {
     return account(
@@ -154,11 +154,18 @@ export class D1UsersRepository implements UserRepository {
       ),
     ];
   }
-  async register(id: string, name: string, email: string, c: Credential, i: TokenIssue) {
+  async register(
+    id: string,
+    name: string,
+    email: string,
+    c: Credential,
+    registration: { now: number; operationId: string },
+  ) {
+    const { now, operationId } = registration;
     await batch(this.db, [
       sql(
         this.db,
-        'INSERT INTO users_accounts(id,email,password_hash,password_salt,password_algorithm,password_iterations,password_pepper_version,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)',
+        'INSERT INTO users_accounts(id,email,password_hash,password_salt,password_algorithm,password_iterations,password_pepper_version,created_at,updated_at,verified_at,enabled) VALUES(?,?,?,?,?,?,?,?,?,?,1)',
         id,
         email,
         c.hash,
@@ -166,18 +173,18 @@ export class D1UsersRepository implements UserRepository {
         c.algorithm,
         c.iterations,
         c.pepperVersion,
-        i.now,
-        i.now,
+        now,
+        now,
+        now,
       ),
       sql(
         this.db,
         'INSERT INTO users_profiles(user_id,display_name,updated_at) VALUES(?,?,?)',
         id,
         name,
-        i.now,
+        now,
       ),
-      ...this.issueStatements(id, i),
-      this.audit(i.id, id, 'REGISTER', 'USER', id, i.now),
+      this.audit(operationId, id, 'REGISTER', 'USER', id, now),
     ]);
   }
   async issue(userId: string, i: TokenIssue) {

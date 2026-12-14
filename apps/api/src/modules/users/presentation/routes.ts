@@ -19,12 +19,9 @@ export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: bool
   const ip = (c: { req: { header(name: string): string | undefined } }) =>
     c.req.header('CF-Connecting-IP') ?? 'local';
   app.post('/api/v1/auth/register', async (c) => {
-    const verificationToken = await users.register(registerInput.parse(await jsonBody(c)), ip(c));
+    await users.register(registerInput.parse(await jsonBody(c)), ip(c));
     return c.json(
-      {
-        message: 'Si corresponde, recibirá instrucciones por correo.',
-        ...(verificationToken ? { verificationToken } : {}),
-      },
+      { message: 'Cuenta registrada. Puedes iniciar sesión con tu correo institucional.' },
       202,
     );
   });
@@ -75,18 +72,6 @@ export function mountUsers(app: Hono<HttpEnv>, users: UsersService, secure: bool
   app.post('/api/v1/auth/login', async (c) => {
     const b = loginInput.parse(await jsonBody(c));
     const result = await users.login(b.email, b.password, ip(c));
-    if ('requiresEmailVerification' in result)
-      return c.json(
-        {
-          error: {
-            code: 'EMAIL_NOT_VERIFIED',
-            message: 'Verifica tu correo antes de ingresar.',
-            requestId: c.get('requestId'),
-            ...(result.verificationToken ? { verificationToken: result.verificationToken } : {}),
-          },
-        },
-        403,
-      );
     if ('challengeId' in result) return c.json(result, 202);
     const { jwt, ...session } = result;
     setCookie(c, 'um_session', jwt, cookieOptions);

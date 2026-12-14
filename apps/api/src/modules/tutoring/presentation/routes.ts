@@ -6,7 +6,14 @@ import type { HttpEnv } from '../../../platform/http/types';
 import { jsonBody } from '../../../platform/http/middleware';
 import { boundedMultipart } from '../../../platform/http/multipart';
 import { AppError } from '../../../platform/application/errors';
-export function mountTutoring(app: Hono<HttpEnv>, service: Slice3Operations) {
+export function mountTutoring(
+  app: Hono<HttpEnv>,
+  service: Slice3Operations,
+  respondPublic: (
+    query: Record<string, unknown>,
+    load: () => Promise<unknown>,
+  ) => Promise<Response>,
+) {
   app.get('/api/v1/tutoring/offers', async (c) => {
     const params: Record<string, string> = {};
     const query: Record<string, unknown> = {};
@@ -34,16 +41,7 @@ export function mountTutoring(app: Hono<HttpEnv>, service: Slice3Operations) {
       body: {},
       key: '',
     };
-    const result = await service.run(call);
-    c.header('Cache-Control', 'no-store');
-    if (result && typeof result === 'object' && 'download' in result) {
-      const r = result as { download: Uint8Array; mime: string; filename: string };
-      c.header('Content-Type', r.mime);
-      c.header('Content-Disposition', 'attachment; filename="' + r.filename + '"');
-      c.header('X-Content-Type-Options', 'nosniff');
-      return c.body(new Uint8Array(r.download));
-    }
-    return c.json(result as Record<string, unknown>, 200);
+    return respondPublic(query, () => service.run({ ...call, actor: null }));
   });
   app.get('/api/v1/tutoring/offers/:listingId', async (c) => {
     const params: Record<string, string> = {

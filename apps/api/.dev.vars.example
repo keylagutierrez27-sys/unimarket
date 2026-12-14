@@ -5,3 +5,13 @@ CSRF_SECRET=
 AUTH_DATA_KEY=
 ABUSE_KEY_SECRET=
 RESEND_API_KEY=
+
+# Real mail: configure a verified sender and its provider key.
+MAIL_MODE=brevo
+APP_BASE_URL=http://localhost:5173
+MAIL_FROM=
+BREVO_API_KEY=
+
+# Canonical frontend URL for mail; comma-separated exact origins if a separate frontend is used.
+APP_ORIGIN=auto
+APP_ALLOWED_ORIGINS=http://localhost:5173

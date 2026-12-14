@@ -1,13 +1,14 @@
-import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { apiRequest, errorMessage } from '../../app/api-client';
 import { useMailToken } from '../../app/mail-token';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
 import type { AuthActionDto } from '@unimarket/contracts/responses';
 export function VerifyEmailPage() {
-  const { token: mailToken, testVerificationToken, setTestToken, clear } = useMailToken();
-  const token = testVerificationToken || mailToken;
+  const { token, clear } = useMailToken();
+  const location = useLocation(),
+    started = useRef(false);
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [verified, setVerified] = useState(false),
@@ -25,18 +26,22 @@ export function VerifyEmailPage() {
       setBusy(false);
     }
   }
+  useEffect(() => {
+    if (location.pathname === '/verify-email' && token && !started.current) {
+      started.current = true;
+      void verify();
+    }
+  }, [location.pathname, token]);
   async function resend(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     setBusy(true);
     setError('');
     try {
-      const result = await apiRequest<AuthActionDto>('/auth/resend-verification', {
+      await apiRequest<AuthActionDto>('/auth/resend-verification', {
         method: 'POST',
         body: JSON.stringify({ email: d.get('email') }),
       });
-      clear();
-      setTestToken('verification', result.verificationToken ?? '');
       setSent(true);
     } catch (e) {
       setError(errorMessage(e));
@@ -65,11 +70,7 @@ export function VerifyEmailPage() {
         <>
           {token && (
             <button className="button full" disabled={busy} onClick={() => void verify()}>
-              {busy
-                ? 'Verificando…'
-                : testVerificationToken
-                  ? 'Verificar correo ahora (Modo Prueba)'
-                  : 'Confirmar mi correo'}
+              {busy ? 'Verificando…' : 'Confirmar mi correo'}
             </button>
           )}
           <h3>¿Necesitas otro enlace?</h3>
@@ -84,7 +85,7 @@ export function VerifyEmailPage() {
               <input name="email" type="email" autoComplete="email" required />
             </label>
             <button className="button secondary full" disabled={busy}>
-              Reenviar verificación
+              Reenviar correo de verificación
             </button>
           </form>
         </>

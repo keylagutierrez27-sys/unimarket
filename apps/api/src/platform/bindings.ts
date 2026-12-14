@@ -1,9 +1,11 @@
 export interface Bindings {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  MEDIA?: R2Bucket;
   ASSETS?: Fetcher;
   APP_ENV: string;
   APP_ORIGIN: string;
+  APP_ALLOWED_ORIGINS?: string;
+  APP_BASE_URL?: string;
   DEV_ALLOW_ANY_EMAIL?: string;
   JWT_ISSUER: string;
   JWT_AUDIENCE: string;
@@ -21,4 +23,5 @@ export interface Bindings {
   MAIL_MODE: string;
   MAIL_FROM: string;
   RESEND_API_KEY?: string;
+  BREVO_API_KEY?: string;
 }

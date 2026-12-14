@@ -11759,6 +11759,7 @@
               "enum": [
                 "TEST",
                 "RESEND",
+                "BREVO",
                 "LEGACY_UNKNOWN"
               ]
             }
@@ -12431,8 +12432,16 @@
             ]
           },
           "durationMinutes": {
-            "type": "integer",
-            "minimum": 1
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null hasta configurar la duración académica."
           },
           "allowedModalities": {
             "type": "array",
@@ -12447,7 +12456,7 @@
           },
           "version": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 0
           },
           "updatedAt": {
             "anyOf": [
@@ -12492,6 +12501,12 @@
                 "type": "null"
               }
             ]
+          },
+          "tutorName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Nombre público del oferente."
           }
         },
         "required": [
@@ -12509,7 +12524,8 @@
           "pricingMode",
           "priceCents",
           "schoolName"
-        ]
+        ],
+        "description": "Incluye publicaciones de catálogo de tutoría sin especialización: version=0 y legacyIncomplete=true; título/curso anunciado y escuela del perfil son valores de presentación, sin habilitar reservas."
       },
       "UpsertOffer": {
         "type": "object",
@@ -14174,6 +14190,7 @@
             "enum": [
               "TEST",
               "RESEND",
+              "BREVO",
               "LEGACY_UNKNOWN"
             ]
           },

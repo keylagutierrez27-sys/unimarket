@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { ProfileDashboard } from './ProfileDashboard';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { PrivateUserDto, SchoolDto } from '@unimarket/contracts/responses';
 import { useSession, useDraft } from '../../app/session';
 import { useQuery } from '../../app/use-query';
@@ -12,9 +13,17 @@ interface Draft {
   images: ImageItem[];
   version: number;
 }
-function ProfileForm({ initial }: { initial: PrivateUserDto }) {
-  const session = useSession(),
-    schools = useQuery<{ items: SchoolDto[] }>('/schools');
+type SchoolDirectory = ReturnType<typeof useQuery<{ items: SchoolDto[] }>>;
+function ProfileForm({
+  initial,
+  schools,
+  onSaved,
+}: {
+  initial: PrivateUserDto;
+  schools: SchoolDirectory;
+  onSaved(profile: PrivateUserDto): void;
+}) {
+  const session = useSession();
   const [draft, setDraft, clear] = useDraft<Draft>('profile:' + initial.id, () => ({
     displayName: initial.displayName,
     schoolId: initial.schoolId ?? '',
@@ -62,6 +71,7 @@ function ProfileForm({ initial }: { initial: PrivateUserDto }) {
       clear();
       setConflict(false);
       setSaved(true);
+      onSaved(next);
       await session.refresh();
     } catch (e) {
       setError(errorMessage(e));
@@ -170,7 +180,9 @@ function ProfileForm({ initial }: { initial: PrivateUserDto }) {
 export function ProfilePage() {
   const session = useSession(),
     [profile, setProfile] = useState<PrivateUserDto | null>(null),
-    [error, setError] = useState('');
+    [error, setError] = useState(''),
+    schools = useQuery<{ items: SchoolDto[] }>('/schools'),
+    editor = useRef<HTMLElement>(null);
   useEffect(() => {
     let active = true;
     session
@@ -186,13 +198,44 @@ export function ProfilePage() {
     };
   }, [session.request]);
   return (
-    <>
+    <section className="personal-workspace profile-workspace">
       <PageHeading eyebrow="TU CUENTA" title="Mi perfil">
         <p>Cuéntale a tu comunidad quién eres.</p>
       </PageHeading>
       <ErrorNotice message={error} />
       {!profile && !error && <Loading />}
-      {profile && <ProfileForm initial={profile} />}
-    </>
+      {profile && (
+        <>
+          <ProfileDashboard
+            profile={profile}
+            schoolName={
+              profile.schoolId
+                ? (schools.data?.items.find((s) => s.id === profile.schoolId)?.name ??
+                  'Escuela profesional no disponible')
+                : 'Escuela profesional no indicada'
+            }
+            onEdit={() => {
+              editor.current?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'auto'
+                  : 'smooth',
+                block: 'start',
+              });
+              editor.current
+                ?.querySelector<HTMLInputElement>('input:not([readonly])')
+                ?.focus({ preventScroll: true });
+            }}
+          />
+          <section
+            ref={editor}
+            className="profile-editor-panel"
+            aria-labelledby="profile-editor-heading"
+          >
+            <h2 id="profile-editor-heading">Editar perfil</h2>
+            <ProfileForm initial={profile} schools={schools} onSaved={setProfile} />
+          </section>
+        </>
+      )}
+    </section>
   );
 }

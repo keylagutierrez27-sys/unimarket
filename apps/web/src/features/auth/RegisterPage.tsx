@@ -3,15 +3,10 @@ import { Link } from 'react-router-dom';
 import { apiRequest, errorMessage } from '../../app/api-client';
 import { ErrorNotice } from '../../components/forms/feedback';
 import { AuthShell } from './AuthShell';
-import type { AuthActionDto } from '@unimarket/contracts/responses';
-import { TestEmailVerification } from './TestEmailVerification';
-import { useMailToken } from '../../app/mail-token';
 export function RegisterPage() {
-  const mail = useMailToken();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [sent, setSent] = useState(false),
-    [verified, setVerified] = useState(false);
+    [sent, setSent] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
@@ -20,7 +15,7 @@ export function RegisterPage() {
     try {
       if (d.get('password') !== d.get('confirmation'))
         throw new Error('Las contraseñas no coinciden.');
-      const result = await apiRequest<AuthActionDto>('/auth/register', {
+      await apiRequest('/auth/register', {
         method: 'POST',
         body: JSON.stringify({
           displayName: d.get('displayName'),
@@ -28,7 +23,6 @@ export function RegisterPage() {
           password: d.get('password'),
         }),
       });
-      mail.setTestToken('verification', result.verificationToken ?? '');
       setSent(true);
     } catch (e) {
       setError(errorMessage(e));
@@ -38,30 +32,20 @@ export function RegisterPage() {
   }
   return (
     <AuthShell
-      title={
-        verified ? 'Correo verificado' : sent ? 'Revisa tu correo' : 'Forma parte de UniMarket'
-      }
+      title={sent ? 'Cuenta activa' : 'Forma parte de UniMarket'}
       description={
-        verified
-          ? 'Tu cuenta está lista para comenzar.'
-          : sent
-            ? 'Si corresponde, recibirás un enlace de verificación válido por 24 horas.'
-            : 'Una sola cuenta para ofrecer y descubrir.'
+        sent
+          ? 'Tu cuenta institucional está activa. Ya puedes iniciar sesión.'
+          : 'Una sola cuenta para ofrecer y descubrir.'
       }
     >
       {sent ? (
         <div className="notice success" role="status">
-          {verified ? (
-            <p>Correo verificado. Ya puedes ingresar.</p>
-          ) : (
-            <>
-              <p>Antes de publicar, confirma el acceso a tu correo institucional.</p>
-              <TestEmailVerification onVerified={() => setVerified(true)} />
-              <Link to="/verificar">Reenviar verificación</Link>
-            </>
-          )}
+          <p>Registro completado. Inicia sesión con tu correo @unsch.edu.pe y tu contraseña.</p>
           <p>
-            <Link to="/login">Ir a ingresar</Link>
+            <Link className="button full" to="/login">
+              Iniciar sesión
+            </Link>
           </p>
         </div>
       ) : (

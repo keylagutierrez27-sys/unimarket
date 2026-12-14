@@ -27,7 +27,7 @@ it('exige confirmación para vendido y no permite reactivar terminales', async (
   fireEvent.click(await screen.findByRole('button', { name: 'Marcar vendido' }));
   expect(fetch.mock.calls.some(([p]) => String(p).endsWith('/status'))).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar cambio' }));
-  await screen.findByText('Vendido');
+  await screen.findByText('Vendida');
   expect(screen.queryByRole('button', { name: 'Reactivar' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Pausar' })).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { tutoringSearchText } from '../domain/rules';
 import type { Input, Row } from '../../../platform/application/slice3-operation-ports';
 import type { Actor } from '../../../platform/domain/actor';
 import { sql, type Database } from '../../../platform/d1';
@@ -18,35 +19,62 @@ export class D1TutoringRepository {
       (await sql(this.db, query, ...v).all<Row>()).results;
     if (view === 'listTutoringOffers' || view === 'getTutoringOffer') {
       const rows = await all(
-        `SELECT o.*,l.title,l.price_kind,l.price_cents,s.name AS school_name FROM tutoring_offers o JOIN catalog_listings l ON l.id=o.listing_id JOIN users_accounts u ON u.id=o.tutor_id LEFT JOIN users_schools s ON s.id=o.school_id WHERE l.status='AVAILABLE' AND l.restricted=0 AND u.enabled=1 AND u.verified_at IS NOT NULL AND (? IS NULL OR o.listing_id=?) AND (? IS NULL OR o.school_id=?) AND (? IS NULL OR o.course LIKE '%'||?||'%') AND (? IS NULL OR l.search_text LIKE '%'||?||'%' OR o.course LIKE '%'||?||'%')`,
+        `SELECT o.*,l.id AS public_listing_id,l.owner_id AS public_tutor_id,l.title,l.description,l.search_text,
+          l.modality AS listing_modality,l.price_kind,l.price_cents,p.display_name AS tutor_name,
+          COALESCE(o.school_id,p.school_id) AS public_school_id,s.name AS school_name
+        FROM catalog_listings l
+        JOIN catalog_categories c ON c.id=l.category_id
+        JOIN users_accounts u ON u.id=l.owner_id
+        JOIN users_profiles p ON p.user_id=l.owner_id
+        LEFT JOIN tutoring_offers o ON o.listing_id=l.id AND o.tutor_id=l.owner_id
+        LEFT JOIN users_schools s ON s.id=COALESCE(o.school_id,p.school_id)
+        WHERE l.type='SERVICE' AND (l.service_kind='TUTORING' OR c.slug='tutorias')
+          AND l.status='AVAILABLE' AND l.restricted=0 AND c.active=1
+          AND u.enabled=1 AND u.verified_at IS NOT NULL
+          AND (? IS NULL OR l.id=?)
+          AND (? IS NULL OR COALESCE(o.school_id,p.school_id)=?)
+        ORDER BY l.created_at DESC,l.id DESC`,
         p.listingId ?? null,
         p.listingId ?? null,
         (q.schoolId as string) ?? null,
         (q.schoolId as string) ?? null,
-        (q.course as string) ?? null,
-        (q.course as string) ?? null,
-        (q.q as string) ?? null,
-        (q.searchText as string) ?? (q.q as string) ?? null,
-        (q.q as string) ?? null,
       );
-      const offers = rows.map((r) => ({
-        listingId: r.listing_id,
-        tutorId: r.tutor_id,
-        title: r.title,
-        course: r.course,
-        topic: r.topic,
-        schoolId: r.school_id,
-        durationMinutes: r.duration_minutes,
-        allowedModalities: r.allowed_modalities_json
-          ? JSON.parse(String(r.allowed_modalities_json))
-          : [],
-        version: r.lock_version,
-        updatedAt: iso(r.updated_at),
-        legacyIncomplete: !r.school_id || !r.allowed_modalities_json,
-        pricingMode: r.price_kind,
-        priceCents: r.price_cents,
-        schoolName: r.school_name,
-      }));
+      const search = typeof q.q === 'string' ? tutoringSearchText(q.q) : '',
+        course = typeof q.course === 'string' ? tutoringSearchText(q.course) : '';
+      // Public projection only: no fabricated duration, persistent offer or reservation on GET.
+      // An explicit specialization always wins over catalog/profile display fallbacks.
+      const offers = rows
+        .filter((r) => {
+          const announcedCourse = String(r.course || r.title);
+          return (
+            (!course || tutoringSearchText(announcedCourse).includes(course)) &&
+            (!search ||
+              tutoringSearchText(
+                String(r.search_text) + ' ' + announcedCourse + ' ' + String(r.topic ?? ''),
+              ).includes(search))
+          );
+        })
+        .map((r) => ({
+          listingId: r.public_listing_id,
+          tutorId: r.public_tutor_id,
+          tutorName: r.tutor_name,
+          title: r.title,
+          course: r.course || r.title,
+          topic: r.topic || String(r.description).slice(0, 300),
+          schoolId: r.public_school_id,
+          durationMinutes: r.duration_minutes ?? null,
+          allowedModalities: r.allowed_modalities_json
+            ? JSON.parse(String(r.allowed_modalities_json))
+            : r.listing_modality === 'BOTH'
+              ? ['ONLINE', 'IN_PERSON']
+              : [r.listing_modality],
+          version: r.lock_version ?? 0,
+          updatedAt: iso(r.updated_at),
+          legacyIncomplete: !r.listing_id || !r.school_id || !r.allowed_modalities_json,
+          pricingMode: r.price_kind,
+          priceCents: r.price_cents,
+          schoolName: r.school_name,
+        }));
       if (view === 'getTutoringOffer') {
         if (!offers[0]) throw new AppError(404, 'NOT_FOUND', 'Oferta no encontrada');
         return offers[0];

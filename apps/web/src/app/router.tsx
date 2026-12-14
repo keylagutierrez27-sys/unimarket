@@ -172,6 +172,7 @@ export function AppRouter() {
         <Route path="/registro" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/verificar" element={<VerifyEmailPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/recuperar" element={<RecoverPasswordPage />} />
         <Route path="/restablecer" element={<ResetPasswordPage />} />
         <Route

@@ -32,6 +32,7 @@ export function RequestSlotDialog({
     );
   useEffect(() => {
     try {
+      if (!offer.durationMinutes) return onSelection(null);
       const slot = q.data?.items.find((x, index) => x.availabilityId + ':' + index === block),
         startAt = toInstant(start),
         endAt = new Date(Date.parse(startAt) + offer.durationMinutes * 60000).toISOString();
@@ -52,7 +53,7 @@ export function RequestSlotDialog({
       <legend>Horario propuesto de tutoría</legend>
       <p>
         America/Lima (UTC−05:00). Solicitar no reserva ni garantiza exclusividad. Duración:{' '}
-        {offer.durationMinutes} minutos.
+        {offer.durationMinutes ? offer.durationMinutes + ' minutos.' : 'Por definir.'}
       </p>
       <QueryState query={q} />
       <label>

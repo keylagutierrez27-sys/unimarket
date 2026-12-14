@@ -28,7 +28,11 @@ it('mounts exactly the 48 documented operations and protects all private familie
         method.toUpperCase(),
         method === 'get' ? undefined : {},
       );
-      expect(response.headers.get('Cache-Control')).toBe('no-store');
+      expect(response.headers.get('Cache-Control')).toBe(
+        op.operationId === 'listTutoringOffers'
+          ? 'public, max-age=15, s-maxage=30, stale-while-revalidate=60'
+          : 'no-store',
+      );
       if (!publicOperations.includes(op.operationId))
         expect(response.status, op.operationId).toBe(401);
     }

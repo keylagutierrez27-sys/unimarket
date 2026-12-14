@@ -112,9 +112,10 @@ export class AdministrationService extends Slice3Service {
       if (
         r.status === 'SENDING' ||
         r.last_error_code === 'MANUAL_REVIEW_REQUIRED' ||
-        (r.delivery_mode === 'RESEND' &&
+        ((r.delivery_mode === 'RESEND' || r.delivery_mode === 'BREVO') &&
           r.first_attempt_at !== null &&
-          this.clock.now() - n(r, 'first_attempt_at') >= 86400)
+          this.clock.now() - n(r, 'first_attempt_at') >=
+            (r.delivery_mode === 'BREVO' ? 900 : 86400))
       )
         this.state(b.acknowledgeDuplicateRisk === true, 'DUPLICATE_RISK_ACK_REQUIRED');
       return this.mutation(c, 'EMAIL_TASK', p.taskId!, [], {

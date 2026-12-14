@@ -1,6 +1,6 @@
 import { test, expect, login, password } from './support/fixtures';
 import { readFileSync } from 'node:fs';
-test('activa y recupera cuenta sin correo, sube JFIF en R2', async ({ page }) => {
+test('registro directo y recuperación, sube JFIF en R2', async ({ page }) => {
   const email = 'shortcut-' + crypto.randomUUID() + '@unsch.edu.pe';
   await page.goto('/registro');
   await page.getByLabel('Nombre visible', { exact: true }).fill('Cuenta de prueba');
@@ -8,8 +8,7 @@ test('activa y recupera cuenta sin correo, sube JFIF en R2', async ({ page }) =>
   await page.getByLabel(/^Contraseña/).fill(password);
   await page.getByLabel('Repetir contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
-  await page.getByRole('button', { name: 'Verificar correo ahora (Modo Prueba)' }).click();
-  await expect(page.getByRole('heading', { name: 'Correo verificado' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cuenta activa' })).toBeVisible();
   await login(page, email);
   await page.getByRole('link', { name: 'Mi perfil', exact: true }).click();
   const jpeg = JSON.parse(readFileSync('apps/api/tests/fixtures/valid-images.json', 'utf8'))[
@@ -36,24 +35,14 @@ test('activa y recupera cuenta sin correo, sube JFIF en R2', async ({ page }) =>
   await login(page, email, password + ' changed');
 });
 
-test('login pendiente permite activar desde el botón de prueba tras perder la memoria del registro', async ({
-  page,
-}) => {
-  const email = 'pending-' + crypto.randomUUID() + '@unsch.edu.pe';
+test('registro API permite login inmediato sin ruta de verificación', async ({ page }) => {
+  const email = 'api-direct-' + crypto.randomUUID() + '@unsch.edu.pe';
   const created = await page.request.post('/api/v1/auth/register', {
     headers: { Origin: 'http://127.0.0.1:5189' },
-    data: { email, displayName: 'Cuenta pendiente', password },
+    data: { email, displayName: 'Alumno directo', password },
   });
   expect(created.status()).toBe(202);
-  await page.goto('/login');
-  await page.getByLabel('Correo institucional', { exact: true }).fill(email);
-  await page.getByLabel('Contraseña', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
-  await page.getByRole('button', { name: 'Verificar correo ahora (Modo Prueba)' }).click();
-  await expect(
-    page.getByText('Correo verificado. Ya puedes ingresar.', { exact: true }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
+  expect(await created.json()).not.toHaveProperty('verificationToken');
+  await login(page, email);
   await expect(page.getByRole('heading', { name: 'Mis publicaciones', exact: true })).toBeVisible();
-  expect(page.url()).not.toContain('token');
 });

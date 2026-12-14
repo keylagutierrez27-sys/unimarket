@@ -21,7 +21,7 @@ test('producto, edición, pausa, reactivación y vendido invalidan catálogo', a
   expect((await (await catalog()).json()).items[0].priceCents).toBe(3075);
   await page.getByRole('button', { name: 'Marcar vendido', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar cambio', exact: true }).click();
-  await expect(page.getByRole('article').getByText('Vendido', { exact: true })).toBeVisible();
+  await expect(page.getByRole('article').getByText('Vendida', { exact: true })).toBeVisible();
   expect((await (await catalog()).json()).pagination.total).toBe(0);
   await expect(page.getByRole('button', { name: 'Reactivar', exact: true })).toHaveCount(0);
 });

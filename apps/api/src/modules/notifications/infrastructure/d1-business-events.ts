@@ -5,8 +5,9 @@ export class D1BusinessEvents {
   constructor(
     private db: Database,
     private security: S3Security,
-    private mode: 'TEST' | 'RESEND',
+    private mode: 'TEST' | 'RESEND' | 'BREVO',
     private keyVersion: string,
+    private appOrigin?: string,
   ) {}
   async event(e: BusinessEvent) {
     const rows = [
@@ -39,6 +40,7 @@ export class D1BusinessEvents {
           to: user.email,
           eventType: e.type,
           targetPath,
+          ...(this.appOrigin ? { url: this.appOrigin + targetPath } : {}),
         }),
       );
       rows.push(

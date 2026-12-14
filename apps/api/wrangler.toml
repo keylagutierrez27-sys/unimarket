@@ -1,6 +1,7 @@
 name = "unimarket"
 main = "src/index.ts"
 compatibility_date = "2026-12-06"
+workers_dev = true
 
 [assets]
 directory = "../web/dist"
@@ -9,38 +10,40 @@ not_found_handling = "single-page-application"
 run_worker_first = ["/api", "/api/*"]
 
 [vars]
-APP_ENV = "development"
-APP_ORIGIN = "http://localhost:5173"
+APP_ENV = "production"
+APP_ORIGIN = "auto"
+APP_BASE_URL = "https://unimarket.unimarket-unsch.workers.dev"
+APP_ALLOWED_ORIGINS = "http://localhost:5173"
 DEV_ALLOW_ANY_EMAIL = "false"
-JWT_ISSUER = "unimarket-local"
+JWT_ISSUER = "unimarket-prod"
 JWT_AUDIENCE = "unimarket-web"
 JWT_ACTIVE_KID = "v1"
 PASSWORD_PEPPER_VERSION = "v1"
 AUTH_DATA_KEY_VERSION = "v1"
-MAIL_MODE = "test"
-MAIL_FROM = "UniMarket <noreply@example.invalid>"
+MAIL_MODE = "brevo"
+MAIL_FROM = ""
 
 [[d1_databases]]
 binding = "DB"
-database_name = "unimarket-local"
+database_name = "unimarket-prod"
 migrations_dir = "migrations"
-# Set database_id to your provisioned D1 ID before remote deployment.
+database_id = "e60d9fdf-3174-4db8-b583-29fb946fc842"
+# R2/MEDIA is optional. With no binding, uploads persist in D1 (migration 0012).
+# To re-enable R2 later, add [[r2_buckets]] with binding="MEDIA" and your bucket_name.
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "unimarket-media"
+[placement]
+mode = "smart"
 
 [triggers]
 crons = ["*/5 * * * *"]
 
-# Production/staging must define their own DB/MEDIA bindings and APP_ORIGIN.
-# Secrets are injected with wrangler secret put; never put them in this file.
-
+# R2 is optional in every environment. Secrets are set with wrangler secret put.
 [env.staging]
 name = "unimarket-staging"
 [env.staging.vars]
 APP_ENV = "staging"
-APP_ORIGIN = ""
+APP_ORIGIN = "auto"
+APP_ALLOWED_ORIGINS = "http://localhost:5173"
 DEV_ALLOW_ANY_EMAIL = "false"
 JWT_ISSUER = "unimarket-staging"
 JWT_AUDIENCE = "unimarket-web"
@@ -54,28 +57,22 @@ binding = "DB"
 database_name = "unimarket-staging"
 migrations_dir = "migrations"
 # Supply the provisioned database_id before remote use.
-[[env.staging.r2_buckets]]
-binding = "MEDIA"
-bucket_name = "unimarket-media-staging"
-
 [env.production]
 name = "unimarket-production"
 [env.production.vars]
 APP_ENV = "production"
-APP_ORIGIN = ""
+APP_ORIGIN = "auto"
+APP_ALLOWED_ORIGINS = "http://localhost:5173"
 DEV_ALLOW_ANY_EMAIL = "false"
-JWT_ISSUER = "unimarket-production"
+JWT_ISSUER = "unimarket-prod"
 JWT_AUDIENCE = "unimarket-web"
 JWT_ACTIVE_KID = "v1"
 PASSWORD_PEPPER_VERSION = "v1"
 AUTH_DATA_KEY_VERSION = "v1"
-MAIL_MODE = "resend"
+MAIL_MODE = "brevo"
 MAIL_FROM = ""
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "unimarket-production"
+database_name = "unimarket-prod"
+database_id = "e60d9fdf-3174-4db8-b583-29fb946fc842"
 migrations_dir = "migrations"
-# Supply the provisioned database_id before remote use.
-[[env.production.r2_buckets]]
-binding = "MEDIA"
-bucket_name = "unimarket-media-production"

@@ -1,8 +1,9 @@
+import { D1CompletedListingMutations } from './modules/catalog/infrastructure/d1-completed-listing-mutations';
 import { D1ReviewEligibility } from './modules/trust/infrastructure/d1-review-eligibility';
 import { refundReportQuery } from './modules/payments/infrastructure/d1-report-projection';
 import { usersStockQuery } from './modules/users/infrastructure/d1-report-projection';
 import { listingsStockQuery } from './modules/catalog/infrastructure/d1-report-projection';
-import { R2PrivateEvidenceStorage } from './platform/media/r2-private-evidence-storage';
+import { createMediaStorage } from './platform/media/d1-lightweight-storage';
 import { auditReportProjection } from './modules/administration/infrastructure/d1-report-projection';
 import { incidentsReportProjection } from './modules/trust/infrastructure/d1-report-projection';
 import { tutoringReportProjection } from './modules/tutoring/infrastructure/d1-report-projection';
@@ -52,10 +53,7 @@ import { D1OperationEvents } from './modules/notifications/infrastructure/d1-ope
 import { D1OperationUnitOfWork } from './platform/infrastructure/d1-operation-unit-of-work';
 import { D1AgreementEvidenceGrants } from './modules/trust/infrastructure/d1-agreement-evidence-grants';
 import { D1EvidenceReadAudit } from './modules/administration/infrastructure/d1-evidence-read-audit';
-import {
-  FinancialEvidenceInspector,
-  R2EvidenceStorage,
-} from './modules/payments/infrastructure/r2-evidence-storage';
+import { FinancialEvidenceInspector } from './modules/payments/infrastructure/r2-evidence-storage';
 import { AgreementsService } from './modules/agreements/application/agreements-service';
 import { PaymentsService } from './modules/payments/application/payments-service';
 import { FinancialMediaService } from './modules/payments/application/financial-media-service';
@@ -79,7 +77,7 @@ import {
   type PublicCache,
 } from './modules/catalog/infrastructure/cloudflare-catalog-cache';
 import { D1MediaRepository } from './platform/media/d1-media-repository';
-import { R2ImageStorage, StructuralImageInspector } from './platform/media/r2-image-storage';
+import { StructuralImageInspector } from './platform/media/r2-image-storage';
 import { MediaService } from './platform/application/media-use-cases';
 import {
   AuthEmailOutbox,
@@ -96,6 +94,7 @@ export function createApplication(
     clock = { now: options.now ?? (() => Math.floor(Date.now() / 1000)) },
     db = env.DB.withSession('first-primary'),
     security = new WebCryptoSecurity(env);
+  const storage = createMediaStorage(db, env.MEDIA);
   const auditWriter = new D1AuditWriter(db);
   const audit: AuditStatement = (id, actorId, action, entityType, entityId, createdAt) =>
     auditWriter.statement({ id, actorId, action, entityType, entityId, createdAt });
@@ -103,13 +102,13 @@ export function createApplication(
     db,
     new D1ReputationReader(db),
     audit,
-    env.MAIL_MODE === 'test' ? 'TEST' : 'RESEND',
+    config.deliveryMode,
   );
   const users = new UsersService(profiles, security, clock, config);
   const catalog = new CatalogService(new D1CatalogRepository(db, profiles, audit), clock, security);
   const media = new MediaService(
     new D1MediaRepository(db),
-    new R2ImageStorage(env.MEDIA),
+    storage.images,
     new StructuralImageInspector(),
     security,
     clock,
@@ -117,10 +116,10 @@ export function createApplication(
   const mail = new AuthEmailOutbox(db, security, env, clock.now, options.emailSink);
   const cache: PublicCache = options.cache ?? {
     async match(request) {
-      return (await caches.open('unimarket-catalog')).match(request);
+      return (caches as unknown as { default: PublicCache }).default.match(request);
     },
     async put(request, response) {
-      await (await caches.open('unimarket-catalog')).put(request, response);
+      await (caches as unknown as { default: PublicCache }).default.put(request, response);
     },
   };
   const catalogCache = new CatalogCache(db, cache);
@@ -135,14 +134,16 @@ export function createApplication(
   const businessEvents = new D1BusinessEvents(
     db,
     s3security,
-    env.MAIL_MODE === 'test' ? 'TEST' : 'RESEND',
+    config.deliveryMode,
     config.keyVersion,
+    env.APP_BASE_URL || env.APP_ORIGIN,
   );
   const tutoringMutations = new D1TutoringMutations(db, config.keyVersion);
   const operationUow = new D1OperationUnitOfWork(
     db,
     [
       new D1AgreementMutations(db),
+      new D1CompletedListingMutations(db, () => security.id()),
       new D1PaymentMutations(db),
       new D1TutoringPaymentCoordination(db, tutoringMutations),
       new D1TutoringOperationEvents(db, businessEvents, s3security),
@@ -155,8 +156,9 @@ export function createApplication(
           encrypt: (v) => security.encrypt(v),
           decrypt: (v) => security.decrypt(v),
         },
-        env.MAIL_MODE === 'test' ? 'TEST' : 'RESEND',
+        config.deliveryMode,
         config.keyVersion,
+        env.APP_BASE_URL || env.APP_ORIGIN,
       ),
       new D1OperationSupport(db),
     ],
@@ -189,7 +191,7 @@ export function createApplication(
     paymentRepo,
     agreementRepo,
     new FinancialEvidenceInspector(),
-    new R2EvidenceStorage(env.MEDIA),
+    storage.privateFiles,
     new D1AgreementEvidenceGrants(db),
     new D1EvidenceReadAudit(db, () => security.id()),
     operationUow,
@@ -197,7 +199,7 @@ export function createApplication(
     clock,
   );
   const app = new Hono<HttpEnv>();
-  configureHttp(app, env.APP_ORIGIN);
+  configureHttp(app, env.APP_ORIGIN, env.APP_ALLOWED_ORIGINS);
   mountUsers(app, users, config.secure);
   const privateAuth = sessionMiddleware(users);
   for (const prefix of ['/api/v1/requests', '/api/v1/agreements', '/api/v1/payments']) {
@@ -235,7 +237,7 @@ export function createApplication(
     clock.now,
   );
   const tutoring = new TutoringService(s3repo, s3uow, s3security, clock);
-  const privateStorage = new R2PrivateEvidenceStorage(env.MEDIA),
+  const privateStorage = storage.privateFiles,
     privateInspector = new PrivateEvidenceInspector();
   const trust = new TrustService(s3repo, s3uow, s3security, clock, {
     inspect: (b, m) => privateInspector.inspect(b, m),
@@ -293,7 +295,9 @@ export function createApplication(
     if (c.req.method === 'POST') await users.limit('upload', c.get('actor').id, 3600, 30);
     await next();
   });
-  mountTutoring(app, wrap(tutoring));
+  mountTutoring(app, wrap(tutoring), (query, load) =>
+    catalogCache.respondPublic(env.APP_ORIGIN, '/api/v1/tutoring/offers', query, load),
+  );
   mountTrust(app, trust);
   mountNotifications(app, wrap(notifications));
   mountAdministration(app, wrap(administration));

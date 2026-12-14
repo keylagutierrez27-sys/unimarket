@@ -5,6 +5,8 @@ it('dispatches legacy auth and typed business independently, TEST never fetches;
   const f = await fixture(),
     a = await f.student(),
     db = f.bindings.DB;
+  await f.request('/auth/forgot-password', 'POST', { email: 'a@unsch.edu.pe' });
+  await f.mail.flush();
   const old = await db
     .prepare('SELECT id FROM notifications_email_tasks WHERE user_id=? LIMIT 1')
     .bind(a.id)
@@ -73,6 +75,8 @@ it('provider failure preserves durable task; stale dedup window requires manual 
   const f = await fixture(),
     u = await f.student(),
     db = f.bindings.DB;
+  await f.request('/auth/forgot-password', 'POST', { email: 'a@unsch.edu.pe' });
+  await f.mail.flush();
   const task = await db
     .prepare('SELECT id FROM notifications_email_tasks WHERE user_id=?')
     .bind(u.id)
@@ -126,6 +130,8 @@ it('expires legacy auth envelopes before any TEST or provider send', async () =>
   const f = await fixture(),
     u = await f.student(),
     db = f.bindings.DB;
+  await f.request('/auth/forgot-password', 'POST', { email: 'a@unsch.edu.pe' });
+  await f.mail.flush();
   const task = await db
     .prepare('SELECT id FROM notifications_email_tasks WHERE user_id=?')
     .bind(u.id)

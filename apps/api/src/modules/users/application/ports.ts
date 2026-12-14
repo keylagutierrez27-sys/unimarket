@@ -81,7 +81,7 @@ export interface UserRepository {
     name: string,
     email: string,
     credential: Credential,
-    issue: TokenIssue,
+    registration: { now: number; operationId: string },
   ): Promise<void>;
   issue(userId: string, issue: TokenIssue): Promise<void>;
   tokenByHash(hash: string): Promise<AuthToken | null>;

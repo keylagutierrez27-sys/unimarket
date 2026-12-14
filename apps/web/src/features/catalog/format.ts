@@ -20,7 +20,7 @@ export function priceLabel(value: number | null) {
 export const statusLabels = {
   AVAILABLE: 'Disponible',
   PAUSED: 'Pausada',
-  SOLD: 'Vendido',
+  SOLD: 'Vendida',
   UNAVAILABLE: 'No disponible',
 };
 export const modalityLabels = {

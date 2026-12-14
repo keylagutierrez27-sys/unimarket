@@ -1,18 +1,40 @@
+import { isAllowedOrigin } from '../origin-policy';
 import { DomainError } from '../domain/errors';
 import type { Hono, Context } from 'hono';
 import { ZodError } from 'zod';
 import { AppError } from '../application/errors';
 import type { HttpEnv } from './types';
-export function configureHttp(app: Hono<HttpEnv>, origin: string) {
+export function configureHttp(app: Hono<HttpEnv>, origin: string, extraOrigins?: string) {
   app.use('*', async (c, next) => {
     c.set('requestId', crypto.randomUUID());
     c.header('Cache-Control', 'no-store');
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'no-referrer');
     c.header('X-Request-Id', c.get('requestId'));
+    const requestOrigin = c.req.header('Origin');
+    const allowed = isAllowedOrigin(requestOrigin, c.req.url, origin, extraOrigins);
+    const applyCors = (final = false) => {
+      if (!allowed) return;
+      c.header('Access-Control-Allow-Origin', requestOrigin!);
+      c.header('Access-Control-Allow-Credentials', 'true');
+      c.header('Access-Control-Expose-Headers', 'X-Edge-Cache, X-Catalog-Cache');
+      const vary = final ? c.res.headers.get('Vary') : null;
+      if (!vary?.split(',').some((value) => value.trim().toLowerCase() === 'origin'))
+        c.header('Vary', vary ? vary + ', Origin' : 'Origin');
+    };
+    applyCors();
+    if (c.req.method === 'OPTIONS') {
+      if (!allowed) throw new AppError(403, 'ORIGIN_REJECTED', 'Origen no autorizado');
+      c.header('Access-Control-Allow-Methods', 'GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS');
+      c.header(
+        'Access-Control-Allow-Headers',
+        'Content-Type, X-CSRF-Token, Idempotency-Key, Authorization',
+      );
+      c.header('Access-Control-Max-Age', '600');
+      return c.body(null, 204);
+    }
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
-      if (c.req.header('Origin') !== origin)
-        throw new AppError(403, 'ORIGIN_REJECTED', 'Origen no autorizado');
+      if (!allowed) throw new AppError(403, 'ORIGIN_REJECTED', 'Origen no autorizado');
       const type = c.req.header('Content-Type') ?? '';
       if (
         c.req.raw.body !== null &&
@@ -23,6 +45,13 @@ export function configureHttp(app: Hono<HttpEnv>, origin: string) {
         throw new AppError(415, 'UNSUPPORTED_MEDIA', 'Content-Type no admitido');
     }
     await next();
+    // Raw Response objects (Cache API/binary downloads) replace prepared headers in Hono.
+    // Reflect only trusted origins on the final response as well.
+    applyCors(true);
+    c.header('X-Content-Type-Options', 'nosniff');
+    c.header('Referrer-Policy', 'no-referrer');
+    c.header('X-Request-Id', c.get('requestId'));
+    if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
   });
   app.onError((error, c) => {
     c.header('Cache-Control', 'no-store');

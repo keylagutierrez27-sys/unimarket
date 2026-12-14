@@ -43,58 +43,76 @@ export function NotificationCenter() {
       ? new Date(Math.max(...visible.map((n) => Date.parse(n.createdAt)))).toISOString()
       : null;
   return (
-    <>
-      <h1>Centro de notificaciones</h1>
-      <label>
-        Mostrar notificaciones
-        <select value={s.get('read') ?? 'all'} onChange={(e) => set({ read: e.target.value })}>
-          <option value="all">Todas</option>
-          <option value="unread">No leídas</option>
-          <option value="read">Leídas</option>
-        </select>
-      </label>
+    <section className="personal-workspace personal-workspace--narrow notifications-workspace">
+      <header className="personal-page-heading">
+        <p className="eyebrow">MANTENTE AL DÍA</p>
+        <h1>Centro de notificaciones</h1>
+      </header>
+      <div className="personal-toolbar">
+        <label>
+          Mostrar notificaciones
+          <select value={s.get('read') ?? 'all'} onChange={(e) => set({ read: e.target.value })}>
+            <option value="all">Todas</option>
+            <option value="unread">No leídas</option>
+            <option value="read">Leídas</option>
+          </select>
+        </label>
+        <button
+          className="button secondary"
+          disabled={op.busy || !cutoff}
+          onClick={() =>
+            cutoff && void op.run('/me/notifications/read-all', { readBefore: cutoff }, q.reload)
+          }
+        >
+          Marcar todas hasta la fecha visible como leídas
+        </button>
+        <p className="personal-toolbar-help">
+          Los avisos posteriores al último aviso visible conservarán su estado.
+        </p>
+      </div>
       <QueryState query={q} />
-      <button
-        className="button secondary"
-        disabled={op.busy || !cutoff}
-        onClick={() =>
-          cutoff && void op.run('/me/notifications/read-all', { readBefore: cutoff }, q.reload)
-        }
-      >
-        Marcar todas hasta la fecha visible como leídas
-      </button>
-      <p>Los avisos posteriores al último aviso visible conservarán su estado.</p>
       <OperationFeedback operation={op} reload={q.reload} />
-      <ul className="record-list">
+      <ul className="record-list personal-records">
         {visible.map((n) => (
-          <li key={n.id}>
-            <strong>{notificationTitles[n.eventType] ?? 'Actualización de tu operación'}</strong>
-            <span>
-              {n.readAt ? 'Leída' : 'No leída'} · {limaDate(n.createdAt)}
-            </span>
-            <Link to={notificationPath(n.targetPath)}>Abrir notificación</Link>
-            {!n.readAt && (
-              <button
-                disabled={op.busy}
-                onClick={() => void op.run('/me/notifications/' + n.id + '/read', {}, q.reload)}
-              >
-                Marcar como leída
-              </button>
-            )}
+          <li key={n.id} className={'notification-card ' + (n.readAt ? 'is-read' : 'is-unread')}>
+            <div className="personal-item-copy">
+              <strong>{notificationTitles[n.eventType] ?? 'Actualización de tu operación'}</strong>
+              <div className="notification-meta">
+                <span className={'notification-status ' + (n.readAt ? 'is-read' : 'is-unread')}>
+                  {n.readAt ? 'Leída' : 'No leída'}
+                </span>
+                <time dateTime={n.createdAt}>{limaDate(n.createdAt)}</time>
+              </div>
+            </div>
+            <div className="notification-actions">
+              <Link to={notificationPath(n.targetPath)}>Abrir notificación</Link>
+              {!n.readAt && (
+                <button
+                  disabled={op.busy}
+                  onClick={() => void op.run('/me/notifications/' + n.id + '/read', {}, q.reload)}
+                >
+                  Marcar como leída
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
-      {q.data && !visible.length && <p>No hay notificaciones con este filtro.</p>}
-      {q.data && (
-        <Pager
-          value={q.data.pagination}
-          onPage={(n) => {
-            const p = new URLSearchParams(s);
-            p.set('page', String(n));
-            set(p);
-          }}
-        />
+      {q.data && !visible.length && (
+        <p className="personal-empty">No hay notificaciones con este filtro.</p>
       )}
-    </>
+      {q.data && (
+        <div className="personal-pagination">
+          <Pager
+            value={q.data.pagination}
+            onPage={(n) => {
+              const p = new URLSearchParams(s);
+              p.set('page', String(n));
+              set(p);
+            }}
+          />
+        </div>
+      )}
+    </section>
   );
 }

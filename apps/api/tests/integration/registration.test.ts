@@ -9,7 +9,7 @@ describe('M01 registro y tokens D1', () => {
     expect(
       ((await (await f.request('/schools')).json()) as { items: unknown[] }).items,
     ).toHaveLength(28);
-    const { token } = await f.register();
+    const { token } = await f.legacyPending();
     expect((await f.request('/auth/verify-email', 'POST', { token })).status).toBe(204);
     expect((await f.request('/auth/verify-email', 'POST', { token })).status).toBe(400);
   });
@@ -54,7 +54,7 @@ describe('M01 registro y tokens D1', () => {
   });
   it('un consumo concurrente aplica exactamente una vez', async () => {
     const f = await fixture();
-    const { token } = await f.register();
+    const { token } = await f.legacyPending();
     const r = await Promise.all([
       f.request('/auth/verify-email', 'POST', { token }),
       f.request('/auth/verify-email', 'POST', { token }),
@@ -68,7 +68,7 @@ describe('M01 registro y tokens D1', () => {
   });
   it('límite exclusivo 24h e invalida enlace al reenviar', async () => {
     const f = await fixture();
-    const { token } = await f.register();
+    const { token } = await f.legacyPending();
     await f.request('/auth/resend-verification', 'POST', { email: 'a@unsch.edu.pe' });
     await f.mail.flush();
     const latest = f.mails.at(-1)!.url.split('#token=')[1];
@@ -78,13 +78,14 @@ describe('M01 registro y tokens D1', () => {
   });
   it('válido inmediatamente antes de vencer', async () => {
     const f = await fixture();
-    const { token } = await f.register();
+    const { token } = await f.legacyPending();
     f.advance(86399);
     expect((await f.request('/auth/verify-email', 'POST', { token })).status).toBe(204);
   });
   it('correo pendiente cifrado y reintento sin duplicar cuenta', async () => {
     const f = await fixture();
     await f.register();
+    await f.request('/auth/forgot-password', 'POST', { email: 'a@unsch.edu.pe' });
     const row = await f.bindings.DB.prepare(
       'SELECT encrypted_payload FROM notifications_email_tasks',
     ).first<{ encrypted_payload: string }>();

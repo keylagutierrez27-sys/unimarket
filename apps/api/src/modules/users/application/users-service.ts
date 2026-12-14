@@ -22,6 +22,7 @@ export class UsersService {
     private config: {
       allowAny: boolean;
       origin: string;
+      mailBaseUrl?: string;
       keyVersion: string;
       exposeTestTokens?: boolean;
     },
@@ -52,7 +53,10 @@ export class UsersService {
         encryptedPayload: await this.security.encrypt(
           JSON.stringify({
             to: email,
-            url: `${this.config.origin}/${purpose === 'VERIFY_EMAIL' ? 'verificar' : 'restablecer'}#token=${token}`,
+            url:
+              purpose === 'VERIFY_EMAIL' && this.config.mailBaseUrl
+                ? `${this.config.mailBaseUrl}/verify-email?token=${encodeURIComponent(token)}`
+                : `${this.config.origin}/${purpose === 'VERIFY_EMAIL' ? 'verificar' : 'restablecer'}#token=${token}`,
             expiresAt: now + 86400,
           }),
         ),
@@ -64,24 +68,23 @@ export class UsersService {
   }
   async register(input: { displayName: string; email: string; password: string }, ip: string) {
     validatePassword(input.password);
-    const email = institutionalEmail(input.email, this.config.allowAny);
+    const email = institutionalEmail(input.email);
     validateProfile(input.displayName, '');
     await this.limit('register-ip', ip, 3600, 10);
     if (await this.repo.accountByEmail(email)) return;
-    const { issue, token } = await this.issueData(email, 'VERIFY_EMAIL');
+    const registration = { now: this.clock.now(), operationId: this.security.id() };
     try {
       await this.repo.register(
         this.security.id(),
         input.displayName,
         email,
         await this.security.credential(input.password),
-        issue,
+        registration,
       );
     } catch (e) {
       if (!(await this.repo.accountByEmail(email))) throw e;
       return;
     }
-    return this.config.exposeTestTokens ? token : undefined;
   }
   async resend(email: string, ip: string, purpose: TokenPurpose) {
     email = email.trim().toLowerCase();
@@ -107,7 +110,7 @@ export class UsersService {
   }
   private eligible(a: Account): void {
     if (a.verifiedAt === null || !a.enabled)
-      throw new AppError(403, 'ACCOUNT_DISABLED', 'Verifique su correo y el estado de su cuenta');
+      throw new AppError(403, 'ACCOUNT_DISABLED', 'Cuenta no activa o suspendida');
   }
   private async startSession(a: Account, mfa: boolean) {
     this.eligible(a);
@@ -147,12 +150,6 @@ export class UsersService {
     const valid = await this.security.verifyPassword(password, a?.credential ?? dummy);
     if (!a || !valid) throw new AppError(401, 'INVALID_CREDENTIALS', 'Credenciales inválidas');
     if (!a.enabled) this.eligible(a);
-    if (a.verifiedAt === null) {
-      const verificationToken = this.config.exposeTestTokens
-        ? await this.resend(email, ip, 'VERIFY_EMAIL')
-        : undefined;
-      return { requiresEmailVerification: true as const, verificationToken };
-    }
     this.eligible(a);
     if (this.security.needsRehash(a.credential))
       await this.repo.rehash(

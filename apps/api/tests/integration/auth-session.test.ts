@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { fixture } from '../support/fixture';
 import { totp } from '../../src/modules/users/infrastructure/web-crypto-security';
 describe('sesiones revocables y recuperación', () => {
-  it('correo pendiente no accede, credenciales inválidas son genéricas', async () => {
+  it('registro directo accede, credenciales inválidas son genéricas', async () => {
     const f = await fixture();
     await f.register();
     expect(
@@ -12,7 +12,7 @@ describe('sesiones revocables y recuperación', () => {
           password: 'strong password 123',
         })
       ).status,
-    ).toBe(403);
+    ).toBe(200);
     for (const email of ['a@unsch.edu.pe', 'missing@unsch.edu.pe']) {
       const r = await f.request('/auth/login', 'POST', { email, password: 'incorrect' });
       expect(r.status).toBe(401);
@@ -35,7 +35,7 @@ describe('sesiones revocables y recuperación', () => {
   it('recuperación cambia contraseña e invalida sesiones sin intercambiar propósito', async () => {
     const f = await fixture(),
       a = await f.student();
-    const verification = f.mails[0].url.split('#token=')[1];
+    const { token: verification } = await f.legacyPending('legacy@unsch.edu.pe');
     expect(
       (
         await f.request('/auth/reset-password', 'POST', {

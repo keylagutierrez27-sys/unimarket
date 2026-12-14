@@ -54,13 +54,21 @@ export function CatalogPage() {
           </p>
         </div>
         <div className="hero-note">
-          <span aria-hidden="true">↗</span>
-          <strong>
-            Una comunidad.
-            <br />
-            Muchas posibilidades.
-          </strong>
-          <small>Libros · Artículos · Servicios</small>
+          <img
+            src="/images/unsch-campus.jfif"
+            alt="Ingreso al campus de la Universidad Nacional de San Cristóbal de Huamanga"
+            width={1376}
+            height={768}
+            fetchPriority="high"
+          />
+          <div className="hero-note-copy">
+            <strong>
+              Una comunidad.
+              <br />
+              Muchas posibilidades.
+            </strong>
+            <small>Libros · Artículos · Servicios</small>
+          </div>
         </div>
       </section>
       <div className="catalog-layout">

@@ -6,7 +6,9 @@ describe('catálogo público', () => {
     const a = await f.request('/catalog');
     expect(a.status).toBe(200);
     expect(a.headers.get('X-Catalog-Cache')).toBe('MISS');
-    expect(a.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+    expect(a.headers.get('Cache-Control')).toBe(
+      'public, max-age=15, s-maxage=30, stale-while-revalidate=60',
+    );
     expect((await f.request('/catalog')).headers.get('X-Catalog-Cache')).toBe('HIT');
     expect((await f.request('/listings')).headers.get('Cache-Control')).toBe('no-store');
     expect(f.cache.entries.size).toBe(1);

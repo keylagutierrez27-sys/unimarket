@@ -5,8 +5,9 @@ export class D1Slice2EmailEvents {
   constructor(
     private db: Database,
     private security: S3Security,
-    private mode: 'TEST' | 'RESEND',
+    private mode: 'TEST' | 'RESEND' | 'BREVO',
     private keyVersion: string,
+    private appOrigin?: string,
   ) {}
   async build(c: OperationCommand) {
     if (
@@ -63,6 +64,7 @@ export class D1Slice2EmailEvents {
           to: user.email,
           eventType: c.action,
           targetPath: path,
+          ...(this.appOrigin ? { url: this.appOrigin + path } : {}),
         }),
       );
       rows.push(

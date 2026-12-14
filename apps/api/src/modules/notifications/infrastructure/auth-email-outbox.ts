@@ -8,7 +8,7 @@ import {
   type DecodedEmail,
 } from '../application/email-dispatcher';
 import { MemoryEmailSender } from './memory-email-sender';
-import { ResendEmailSender } from './resend-email-sender';
+import { HttpEmailSender } from './http-email-sender';
 export interface AuthEmail {
   to: string;
   url: string;
@@ -79,11 +79,11 @@ export class AuthEmailOutbox {
     };
     this.dispatcher = new EmailDispatcher(
       tasks,
-      new ResendEmailSender(env, memory),
+      new HttpEmailSender(env, memory),
       async (v) => JSON.parse(await security.decrypt(v)) as DecodedEmail,
       now,
       () => security.id(),
-      env.MAIL_MODE === 'test' ? 'TEST' : 'RESEND',
+      env.MAIL_MODE === 'test' ? 'TEST' : env.MAIL_MODE === 'brevo' ? 'BREVO' : 'RESEND',
     );
   }
   flush() {
