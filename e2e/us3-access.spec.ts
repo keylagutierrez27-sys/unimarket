@@ -8,7 +8,8 @@ test('sesión HttpOnly, recuperación y revocación real', async ({ page, local 
   expect(cookies.find((c) => c.name === 'um_session')?.httpOnly).toBe(true);
   expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-  await expect(page.getByRole('link', { name: 'Ingresar', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await expect(page.getByRole('button', { name: 'Ingresar', exact: true })).toBeVisible();
   await page.goto('/recuperar');
   await page.getByLabel('Correo institucional', { exact: true }).fill(a.email);
   await page.getByRole('button', { name: /Enviar/ }).click();

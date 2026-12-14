@@ -46,7 +46,8 @@ export function LoginPage() {
   }
   return (
     <AuthShell
-      title={challenge ? 'Verifica tu acceso' : 'Qué bueno verte de nuevo'}
+      visual="login"
+      title={challenge ? 'Verifica tu acceso' : '¡Bienvenido de nuevo!'}
       description={
         challenge
           ? 'Introduce el código de tu aplicación de autenticación.'

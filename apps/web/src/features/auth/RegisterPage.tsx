@@ -32,6 +32,7 @@ export function RegisterPage() {
   }
   return (
     <AuthShell
+      visual="register"
       title={sent ? 'Cuenta activa' : 'Forma parte de UniMarket'}
       description={
         sent
