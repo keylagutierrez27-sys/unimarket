@@ -1,0 +1,37 @@
+{
+  "baseUrl": "https://unimarket.unimarket-unsch.workers.dev",
+  "startedAtUtc": "2026-12-15T05:17:06.832Z",
+  "maxCombinedRequests": 55000,
+  "warmup": {
+    "seconds": 5,
+    "vus": 15
+  },
+  "rampSeconds": 15,
+  "holdSeconds": 15,
+  "downSeconds": 5,
+  "sleepSeconds": [
+    10,
+    12
+  ],
+  "publicPercent": 95,
+  "authenticatedPercent": 5,
+  "loadRequestCaps": {
+    "5000": 17500,
+    "10000": 35000
+  },
+  "setupMaxPerRun": 11,
+  "reservedControlRequests": 100,
+  "maxCampaignRequests": 52622,
+  "runs": [],
+  "status": "BLOCKED_OR_FAILED",
+  "preflight": {
+    "atUtc": "2026-12-15T05:17:07.585Z",
+    "status": 429,
+    "cfRay": "a6a2fae9ca9f203f-EZE",
+    "contentType": "text/html",
+    "error1027": true,
+    "cacheLayer": null
+  },
+  "reason": "Catálogo no disponible: no iniciar carga.",
+  "finishedAtUtc": "2026-12-15T05:17:07.586Z"
+}

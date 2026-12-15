@@ -16,7 +16,7 @@ export function exportLoadSummary(data, run, environment = __ENV) {
       null,
     ],
   ];
-  if (run.model === 'mixed-v2')
+  if (['mixed-v2', 'budget-v3'].includes(run.model))
     rows.push(
       [
         'Búsqueda',
@@ -47,7 +47,9 @@ export function exportLoadSummary(data, run, environment = __ENV) {
       (run.targetIp || 'No; DNS normal'),
     '- Finalizado UTC: ' + finishedAt,
     '- VUs solicitados (' +
-      (run.model === 'mixed-v2' ? 'un escenario mixto' : 'total entre dos escenarios') +
+      (['mixed-v2', 'budget-v3'].includes(run.model)
+        ? 'un escenario mixto'
+        : 'total entre dos escenarios') +
       '): ' +
       run.requestedVus,
     '- VUs activos máximos observados (`vus.max`): ' + (value('vus').max ?? 'N/D'),
@@ -57,16 +59,27 @@ export function exportLoadSummary(data, run, environment = __ENV) {
     ...(run.warmupSeconds
       ? [
           '- Calentamiento: ' + run.warmupSeconds + ' s / ' + run.warmupVus + ' VUs',
-          '- Perfil mixto: 90 % GET públicos y 10 % GET autenticados; pool reutilizable de ' +
+          '- Perfil mixto: ' +
+            (100 - run.requestMixPercent.auth_session) +
+            ' % GET públicos y ' +
+            run.requestMixPercent.auth_session +
+            ' % GET autenticados; pool reutilizable de ' +
             run.authPoolSize +
             ' cuentas técnicas.',
+        ]
+      : []),
+    ...(run.maxLoadRequests
+      ? [
+          '- Tope de peticiones de carga por prueba: ' +
+            run.maxLoadRequests +
+            '; setup añade como máximo 11 GETs.',
         ]
       : []),
     '- Pausa por iteración: ' +
       run.pacingSeconds +
       ' s; VUs no equivalen a solicitudes simultáneas ni a req/s.',
     '- Duración medida por k6: ' + format(data.state?.testRunDurationMs) + ' ms',
-    run.model === 'mixed-v2'
+    ['mixed-v2', 'budget-v3'].includes(run.model)
       ? '- Umbrales: p95 < 500 ms y fallos HTTP < 1 %, globales y por endpoint; checks > 99 % y contratos válidos en 100 % de respuestas exitosas.'
       : '- Umbrales: p95 < 500 ms, fallos HTTP < 1 %, checks 100 % (globales y por endpoint).',
     '- Resultado de umbrales: **' + (failed.length ? 'NO CUMPLE' : 'CUMPLE') + '**',
@@ -101,7 +114,7 @@ export function exportLoadSummary(data, run, environment = __ENV) {
       );
     }),
     '',
-    ...(run.model === 'mixed-v2'
+    ...(['mixed-v2', 'budget-v3'].includes(run.model)
       ? [
           'La tasa de meseta se calcula como peticiones steady / duración planificada de meseta; interpretar solo si se completó. Las tasas Counter originales de k6 usan la duración global y permanecen en el JSON.',
           '',

@@ -294,3 +294,47 @@ Antes de repetir 5 000 / 10 000, disponer de cuota suficiente. Una prueba de 10 
 con pausas 1–3 s, meseta de 120 s y rampa ya puede superar ampliamente 100 000 peticiones;
 la caché de la aplicación no elimina las invocaciones de Workers. No reducir duración,
 mezcla, percentiles ni tasa permitida para declarar un aprobado artificial.
+
+
+## Perfil acotado budget-v3
+
+Para las pruebas pendientes de 5.000 y 10.000 VUs se conserva p95 < 500 ms y
+fallos HTTP < 1 % globalmente, por endpoint y durante la meseta. El HIT público
+(memoria o Edge) debe superar 95 %. No se modifica ni despliega código de la API.
+
+- Calentamiento: 15 VUs / 5 s; subida 15 s; meseta 15 s; bajada 5 s.
+- Una petición por iteración, seguida de pausa aleatoria **10–12 s**.
+- Mezcla objetivo: catálogo 45 %, búsqueda 25 %, tutorías 25 %, sesión 5 %.
+- Primera mitad de VUs: hasta 4 GETs por VU; segunda mitad: hasta 3.
+  Alcanzado el tope, el VU espera sin emitir peticiones hasta terminar su etapa.
+- Tope de carga: 17.500 + 35.000 = 52.500; setup hasta 22 GETs entre ambos y
+  reserva de control de 100: **52.622**, menor que 55.000. El presupuesto cubre esta
+  campaña; el tráfico de otras apps/clientes de la cuenta debe descontarse aparte.
+
+El ejemplo de pausas 2,5–4 s consume aproximadamente 115.000 peticiones para los
+40 s de cada perfil, sin contar preparación; por eso se eligieron pausas mayores
+y un límite independiente del ritmo del generador. Estos escenarios acreditan,
+si pasan, **15 s de meseta**, no dos minutos como el ensayo histórico de 2.000.
+VUs concurrentes incluyen usuarios pensando y no equivalen a HTTP simultáneos.
+
+```powershell
+$env:BASE_URL = 'https://unimarket.unimarket-unsch.workers.dev'
+curl.exe -I --connect-timeout 5 --max-time 12 "$env:BASE_URL/api/v1/catalog"
+# Continuar solo si hay HTTP 200; cada identificador es único e inmutable.
+node tests/load/run-budget-campaign.mjs campana-nueva
+```
+
+El ejecutor guarda la precomprobación incluso si falla, exige las dos cuentas
+técnicas existentes en `.wrangler/k6-auth-pool.json`, reutiliza sus cookies y
+solo renueva logins secuencialmente si vencieron. No genera registros. Corre
+5.000, espera 10 s y corre 10.000 únicamente si la primera prueba pasa todos
+los SLO, alcanza el pico y completa la meseta. Ante 1027 detiene carga y no
+intenta evadir la cuota. La cuota se reinicia a las **00:00 UTC (19:00 Lima)**;
+medianoche local no implica que haya saldo disponible.
+
+El ledger `*-budget.json` conserva reservas, peticiones medidas y resultados.
+Los perfiles generan sus JSON/Markdown originales; `*-consolidated.json` y
+`docs/k6-results/README.md` se generan con acreditación condicionada a evidencia.
+Regenerar sin HTTP: `node tests/load/build-budget-report.mjs campana-nueva`.
+Validar los topes sin tocar producción: `node --test tests/load/budget-profile.test.mjs`.
+No relanzar automáticamente una campaña fallida ni reutilizar su identificador.

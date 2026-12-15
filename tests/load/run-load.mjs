@@ -1,5 +1,5 @@
 import { spawn, execFile, execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, createWriteStream } from 'node:fs';
+import { mkdirSync, writeFileSync, createWriteStream, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import os from 'node:os';
 import { isIP } from 'node:net';
@@ -19,18 +19,25 @@ const dnsPolicy = argument('dns-policy', 'preferIPv4');
 if (!['preferIPv4', 'preferIPv6', 'onlyIPv4', 'onlyIPv6', 'any'].includes(dnsPolicy))
   throw new Error('dns-policy inválida');
 const smoke = args.includes('--smoke');
-const mixed = args.includes('--mixed');
+const budget = args.includes('--budget');
+const mixed = budget || args.includes('--mixed');
 const vus = smoke ? (mixed ? 20 : 2) : Number(argument('vus', '50'));
 if (!Number.isInteger(vus) || vus < 2 || vus > 10000 || vus % 2)
   throw new Error('VUs pares entre 2 y 10000.');
+if (budget && (smoke || ![5000, 10000].includes(vus)))
+  throw new Error('Perfil budget: solo 5000 o 10000 VUs, sin smoke.');
 const runId = argument('run-id', new Date().toISOString().replace(/[^0-9]/g, '') + '-vus' + vus);
 if (!/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error('RUN_ID inválido');
 const directory = resolve('docs/k6-results');
 mkdirSync(directory, { recursive: true });
 const prefix = resolve(directory, runId);
-const ramp = argument('ramp-up', mixed ? '2m' : '1m'),
-  hold = argument('hold', '2m'),
-  down = argument('ramp-down', '30s');
+if (
+  ['.execution.json', '.summary.json', '.console.txt'].some((suffix) => existsSync(prefix + suffix))
+)
+  throw new Error('RUN_ID ya existe: preservar evidencia y usar identificador nuevo.');
+const ramp = argument('ramp-up', budget ? '15s' : mixed ? '2m' : '1m'),
+  hold = argument('hold', budget ? '15s' : '2m'),
+  down = argument('ramp-down', budget ? '5s' : '30s');
 const command = [
   'run',
   '--no-usage-report',
@@ -47,6 +54,8 @@ const command = [
   'VUS=' + vus,
   '-e',
   'SMOKE=' + (smoke ? '1' : '0'),
+  '-e',
+  'PROFILE=' + (budget ? 'budget-v3' : 'mixed-v2'),
   '-e',
   'RUN_ID=' + runId,
   '-e',
@@ -71,6 +80,7 @@ const record = {
   dnsPolicy,
   requestedVus: vus,
   mixed,
+  budget,
   smoke,
   rampUp: ramp,
   hold,

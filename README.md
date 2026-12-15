@@ -156,7 +156,9 @@ calentamiento de 20 VUs y rampas para 2000, 5000 y 10000 VUs.
 La [campaña real del Criterio 13](docs/k6-results/README.md) acredita **2000 VUs durante dos minutos**,
 p95 global **411,91 ms**, **0 % de fallos** y todos los thresholds en verde. Los intentos de 5000 y
 10000 quedaron bloqueados por **HTTP 429 / Cloudflare Error 1027 (cuota diaria de Workers Free)**;
-el criterio completo sigue pendiente. La producción permanece afectada hasta disponer de cuota.
+el criterio completo sigue pendiente. El perfil `budget-v3` prepara la repetición con 15 s de meseta,
+mezcla 95/5 y máximo de 52.622 peticiones entre ambos escenarios. La última precomprobación
+sigue recibiendo 429; no se lanzó carga nueva. La producción permanece afectada hasta disponer de cuota.
 Las evidencias históricas y las repeticiones, incluidos fallos y abortos, se conservan en JSON/Markdown.
 Las evaluaciones humanas siguen pendientes. La caché pública usa memoria de 20 s, Edge TTL de 120 s
 y política HTTP 30/120/SWR 300; invalida localmente tras mutaciones y consulta revisión D1 como

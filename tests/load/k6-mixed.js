@@ -5,6 +5,7 @@ import { SharedArray } from 'k6/data';
 import { Rate, Trend, Counter, Gauge } from 'k6/metrics';
 import { exportLoadSummary } from './summary.js';
 const base = (__ENV.BASE_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const budget = __ENV.PROFILE === 'budget-v3';
 const smoke = __ENV.SMOKE === '1',
   total = smoke ? 20 : Number(__ENV.VUS || 2000);
 if (!/^https?:\/\/[^/?#\s]+$/.test(base) || !Number.isInteger(total) || total < 20 || total > 10000)
@@ -17,7 +18,10 @@ const seconds = (value) => {
 const ramp = __ENV.RAMP_UP || '2m',
   hold = __ENV.HOLD || '2m',
   down = __ENV.RAMP_DOWN || '30s';
-const warmSeconds = 10,
+const warmVus = budget ? 15 : 20;
+if (budget && !smoke && (ramp !== '15s' || hold !== '15s' || down !== '5s'))
+  throw new Error('budget-v3 requiere etapas 15s/15s/5s.');
+const warmSeconds = budget ? 5 : 10,
   rampSeconds = smoke ? 0 : seconds(ramp),
   holdSeconds = smoke ? 0 : seconds(hold);
 const targetIp = __ENV.TARGET_IP || '';
@@ -43,14 +47,14 @@ const endpoints = ['catalog', 'catalog_search', 'tutoring_offers', 'auth_session
 const scenario = {
   executor: 'ramping-vus',
   exec: 'mixedNavigation',
-  startVUs: 20,
+  startVUs: warmVus,
   stages: smoke
     ? [
-        { duration: '10s', target: 20 },
+        { duration: warmSeconds + 's', target: warmVus },
         { duration: '2s', target: 0 },
       ]
     : [
-        { duration: '10s', target: 20 },
+        { duration: warmSeconds + 's', target: warmVus },
         { duration: ramp, target: total },
         { duration: hold, target: total },
         { duration: down, target: 0 },
@@ -84,7 +88,7 @@ for (const endpoint of endpoints) {
     thresholds['response_status{endpoint:' + endpoint + ',status:' + status + '}'] = ['count>=0'];
 }
 for (const endpoint of endpoints.slice(0, 3))
-  thresholds['edge_cache_hit{endpoint:' + endpoint + '}'] = ['rate>=0'];
+  thresholds['edge_cache_hit{endpoint:' + endpoint + '}'] = [budget ? 'rate>0.95' : 'rate>=0'];
 if (!smoke) {
   thresholds.steady_req_duration = ['p(95)<500'];
   thresholds.steady_req_failed = ['rate<0.01'];
@@ -190,7 +194,7 @@ function run(path, endpoint, account) {
           ? 'steady'
           : 'down';
   request(path, endpoint, account, phase);
-  sleep(1 + Math.random() * 2);
+  sleep(budget ? 10 + Math.random() * 2 : 1 + Math.random() * 2);
 }
 export function catalog() {
   run('/catalog?page=1&pageSize=20', 'catalog');
@@ -205,10 +209,17 @@ export function authenticated() {
   run('/auth/session', 'auth_session', pool[(execution.vu.idInTest - 1) % pool.length]);
 }
 export function mixedNavigation() {
+  // Deterministic hard cap, local to each VU: first half <=4 GETs, second half <=3.
+  // Sum <= 3.5 * target, independent of timing, connection retries or graceful stop.
+  if (budget && __ITER >= (execution.vu.idInTest <= total / 2 ? 4 : 3)) {
+    const end = warmSeconds + rampSeconds + holdSeconds + seconds(down);
+    sleep(Math.max(1, end - (Date.now() - execution.scenario.startTime) / 1000 + 1));
+    return;
+  }
   const slot = execution.scenario.iterationInInstance % 20;
   if (slot < 9) catalog();
   else if (slot < 14) search();
-  else if (slot < 18) tutoring();
+  else if (slot < (budget ? 19 : 18)) tutoring();
   else authenticated();
 }
 export function handleSummary(data) {
@@ -220,11 +231,17 @@ export function handleSummary(data) {
     rampUp: smoke ? '0s' : ramp,
     hold: smoke ? '0s' : hold,
     rampDown: smoke ? '2s' : down,
-    pacingSeconds: '1–3',
-    model: 'mixed-v2',
+    pacingSeconds: budget ? '10–12' : '1–3',
+    model: budget ? 'budget-v3' : 'mixed-v2',
+    maxLoadRequests: budget ? total * 3.5 : null,
     warmupSeconds: warmSeconds,
-    warmupVus: 20,
-    requestMixPercent: { catalog: 45, catalog_search: 25, tutoring_offers: 20, auth_session: 10 },
+    warmupVus: warmVus,
+    requestMixPercent: {
+      catalog: 45,
+      catalog_search: 25,
+      tutoring_offers: budget ? 25 : 20,
+      auth_session: budget ? 5 : 10,
+    },
     authPoolSize: pool.length,
     holdSeconds,
   });
