@@ -1,0 +1,47 @@
+[
+  {
+    "atUtc": "2026-12-15T01:23:58.140Z",
+    "path": "/api/v1/catalog?page=1&pageSize=20",
+    "ip": "104.21.20.114",
+    "status": 503,
+    "totalMs": 447.18,
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Servicio temporalmente no disponible",
+      "requestId": "2fb0d08a-2cc4-4df6-bd68-3509662571b2"
+    },
+    "cfRay": "a6a1a566bbaa83ea-EZE"
+  },
+  {
+    "atUtc": "2026-12-15T01:23:58.698Z",
+    "path": "/api/v1/catalog?q=zzk6diagnosticnomatch&page=1&pageSize=20",
+    "ip": "104.21.20.114",
+    "status": 200,
+    "totalMs": 556.7075,
+    "edge": "MISS",
+    "error": null,
+    "itemCount": 0,
+    "cfRay": "a6a1a5695d82a7a5-EZE"
+  },
+  {
+    "atUtc": "2026-12-15T01:23:59.515Z",
+    "path": "/api/v1/listings?page=1&pageSize=20",
+    "ip": "104.21.20.114",
+    "status": 200,
+    "totalMs": 816.9150999999999,
+    "error": null,
+    "itemCount": 1,
+    "cfRay": "a6a1a56ccbcea12e-EZE"
+  },
+  {
+    "atUtc": "2026-12-15T01:24:00.052Z",
+    "path": "/api/v1/tutoring/offers?page=1&pageSize=20",
+    "ip": "104.21.20.114",
+    "status": 200,
+    "totalMs": 536.3102000000001,
+    "edge": "MISS",
+    "error": null,
+    "itemCount": 0,
+    "cfRay": "a6a1a571fbc8b567-EZE"
+  }
+]

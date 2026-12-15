@@ -154,3 +154,75 @@ mientras hay un cache miss, para reducir consultas duplicadas.
 La Cache API de Workers no implementa SWR por sí misma: las copias internas usan TTL estricto
 30 segundos; la directiva SWR se conserva en la respuesta HTTP pública.
 No hay caché de sesiones, pagos, perfiles privados ni comprobantes.
+
+## Campaña real del Criterio 13
+
+La campaña del **14/12/2026 (America/Lima)** se ejecutó contra
+`https://unimarket.unimarket-unsch.workers.dev`. El [informe para sustentación](../../docs/k6-results/README.md)
+y [consolidado JSON](../../docs/k6-results/campaign.json) conservan resultados positivos y fallidos,
+con percentiles p50/p90/p95/p99, req/s, tasa de fallos, `vus`, `vus_max`, métricas por endpoint,
+HIT, códigos de salida y muestras del generador. **No se acreditaron 2000–10000 VUs sostenidos**;
+no presentar el máximo configurado como concurrencia alcanzada.
+
+El ejecutor supervisado requiere Node.js, k6 en PATH y Windows PowerShell para el muestreo de CPU/RAM.
+No instala k6 si ya existe; comprobar `k6 version`. Si falta en Windows:
+
+```powershell
+winget install k6 --source winget
+```
+
+Preparación de una campaña nueva (no sobrescribir los identificadores de las evidencias históricas):
+
+```powershell
+$env:BASE_URL = 'https://unimarket.unimarket-unsch.workers.dev'
+k6 version
+node tests/load/inspect-production.mjs
+node tests/load/run-load.mjs --smoke --run-id nueva-campana-smoke
+node tests/load/run-load.mjs --vus 50 --run-id nueva-campana-50 --ramp-up 15s --hold 30s --ramp-down 10s
+# Revisar el resultado y la disponibilidad antes de cada escalón:
+node tests/load/run-load.mjs --vus 2000 --run-id nueva-campana-2000
+node tests/load/run-load.mjs --vus 5000 --run-id nueva-campana-5000
+node tests/load/run-load.mjs --vus 10000 --run-id nueva-campana-10000
+node tests/load/check-health.mjs nueva-campana-health
+```
+
+Son comandos individuales, **no un bucle de escalada ciega**. El runner conserva los umbrales
+originales, establece `ABORT_ON_ERRORS=1` y k6 aborta si, tras 30 segundos, la tasa de error
+HTTP supera el objetivo de `<1 %`. Registra la falta de una meseta completa y el motivo;
+un fallo de `setup` no es una prueba de carga. El guardián local intenta detener la prueba
+si quedan menos de 768 MiB libres en dos muestras consecutivas; eso tampoco acredita capacidad.
+
+En la campaña documentada, la conectividad TCP era intermitente hacia direcciones devueltas
+por DNS. Para aislar una ruta se usó `--target-ip 104.21.20.114` en las repeticiones, conservando
+el hostname y TLS. **No copiar esa IP sin volver a resolver y comprobar el destino**;
+no se modifica la configuración DNS de Windows. Si se usa el override, documentar que ese
+resultado no cubre todas las rutas/regiones/DNS de clientes.
+
+Ejecución equivalente directa con k6 (sin el monitoreo de recursos del runner):
+
+```powershell
+k6 run --no-usage-report -e BASE_URL=$env:BASE_URL -e VUS=2000 -e ABORT_ON_ERRORS=1 -e RUN_ID=nueva-directa-2000 tests/load/k6-unimarket.js
+```
+
+Variables del script: `BASE_URL`, `VUS`, `SMOKE`, `RAMP_UP` (predeterminado `1m`), `HOLD` (`2m`),
+`RAMP_DOWN` (`30s`), `RUN_ID`, `RESULTS_DIR` (`docs/k6-results`), `TARGET_IP` (opcional) y
+`ABORT_ON_ERRORS` (activo cuando vale `1`). Los dos escenarios comparten el total indicado
+por `VUS` en mitades. Se mantiene una pausa de un segundo; no se limita RPS.
+
+`handleSummary` exporta `RUN_ID.summary.json` y `RUN_ID.md`. El runner añade
+`RUN_ID.execution.json` (comando exacto, k6, recursos y estado) y `RUN_ID.console.txt`.
+El código 99 indica thresholds incumplidos; 107, error de script/preparación en las ejecuciones
+registradas. El primer humo se lanzó desde PowerShell; el resto conserva el código real de k6.
+Las métricas globales incluyen `setup`, rampa y tramo ejecutado. Un `vus_max` alto no es el pico
+activo: revisar `vus.max`, duración y muestras, además de los percentiles.
+
+Sin repetir tráfico, regenerar los Markdown y el consolidado de la campaña histórica
+`20261214-*` a partir de sus JSON originales:
+
+```powershell
+node tests/load/build-report.mjs
+```
+
+Los JSON originales y transcripts no se reescriben al regenerar el informe. El consolidado
+incluye sus SHA-256. Mantener identificadores distintos para nuevas campañas y crear su
+informe con su propio contexto; no mezclar datos de fechas ni generadores diferentes.

@@ -1,0 +1,645 @@
+{
+  "generatedAtUtc": "2026-12-15T01:35:26.281Z",
+  "timezone": "America/Lima",
+  "baseUrl": "https://unimarket.unimarket-unsch.workers.dev",
+  "applicationSourceCommit": "f7a3595c1253f4de38735be04ffe9645308d6c2a",
+  "verdict": "NO ACREDITADO: no se sostuvieron 2000 a 10000 VUs dentro de los umbrales.",
+  "mainGoals": {
+    "httpRequestP95MsLessThan": 500,
+    "httpRequestFailureRateLessThan": 0.01
+  },
+  "runs": [
+    {
+      "runId": "20261214-smoke",
+      "requestedVus": 2,
+      "activeVusPeak": 2,
+      "vusMax": 2,
+      "durationSeconds": 7.4517704,
+      "plannedSeconds": 5,
+      "profileCompleted": true,
+      "phase": "Perfil completado",
+      "iterations": 6,
+      "httpRequests": 8,
+      "requestsPerSecond": 1.073570382683825,
+      "httpFailureRate": 0,
+      "latencyMs": {
+        "p50": 250.81719999999999,
+        "p90": 542.3678,
+        "p95": 563.92045,
+        "p99": 581.1625700000001
+      },
+      "catalogueLatencyMs": {
+        "p50": 240.3929,
+        "p90": 516.4570600000001,
+        "p95": 550.96508,
+        "p99": 578.571496
+      },
+      "tutoringLatencyMs": {
+        "p50": 256.467,
+        "p90": 401.1898,
+        "p95": 419.28014999999994,
+        "p99": 433.75243
+      },
+      "cacheHitRateCatalogue": 1,
+      "cacheHitRateTutoring": 0.6666666666666666,
+      "networkErrorRate": 0,
+      "serverErrorRate": 0,
+      "mainSlosPassed": false,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": false
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": true
+        }
+      ],
+      "exitCode": null,
+      "targetIp": null,
+      "finishedAtUtc": "2026-12-15T01:15:31.323Z",
+      "finishedAtLima": "14/12/2026, 20:15:31",
+      "generatorPeakRssMiB": null,
+      "generatorMinFreeGiB": null,
+      "generatorPeakCpuPercent": null,
+      "generator": null
+    },
+    {
+      "runId": "20261214-baseline50",
+      "requestedVus": 50,
+      "activeVusPeak": 50,
+      "vusMax": 50,
+      "durationSeconds": 31.9811904,
+      "plannedSeconds": 55,
+      "profileCompleted": false,
+      "phase": "Rampa interrumpida",
+      "iterations": 413,
+      "httpRequests": 441,
+      "requestsPerSecond": 13.789355383094183,
+      "httpFailureRate": 0.07029478458049887,
+      "latencyMs": {
+        "p50": 234.1181,
+        "p90": 276.1966,
+        "p95": 294.6616,
+        "p99": 652.3975200000023
+      },
+      "catalogueLatencyMs": {
+        "p50": 236.4161,
+        "p90": 279.6456,
+        "p95": 298.99555000000004,
+        "p99": 688.241865000002
+      },
+      "tutoringLatencyMs": {
+        "p50": 231.1233,
+        "p90": 272.1071,
+        "p95": 289.8691799999999,
+        "p99": 335.11737599999856
+      },
+      "cacheHitRateCatalogue": 0.9914163090128756,
+      "cacheHitRateTutoring": 0.9942857142857143,
+      "networkErrorRate": 0.07061503416856492,
+      "serverErrorRate": 0,
+      "mainSlosPassed": false,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": false
+        }
+      ],
+      "exitCode": 99,
+      "targetIp": null,
+      "finishedAtUtc": "2026-12-15T01:17:26.384Z",
+      "finishedAtLima": "14/12/2026, 20:17:26",
+      "generatorPeakRssMiB": 51.91015625,
+      "generatorMinFreeGiB": 5.357318878173828,
+      "generatorPeakCpuPercent": 2.0135309278350513,
+      "generator": {
+        "os": "Windows_NT",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+        "logicalProcessors": 8,
+        "totalMemoryBytes": 16951066624,
+        "freeMemoryBeforeBytes": 5844398080,
+        "freeMemoryAfterBytes": 5780586496
+      }
+    },
+    {
+      "runId": "20261214-baseline50-ipv4",
+      "requestedVus": 50,
+      "activeVusPeak": 50,
+      "vusMax": 50,
+      "durationSeconds": 56.8610732,
+      "plannedSeconds": 55,
+      "profileCompleted": true,
+      "phase": "Perfil completado",
+      "iterations": 1682,
+      "httpRequests": 1684,
+      "requestsPerSecond": 29.616043194907547,
+      "httpFailureRate": 0.0005938242280285036,
+      "latencyMs": {
+        "p50": 230.36485,
+        "p90": 256.89824,
+        "p95": 279.30964,
+        "p99": 580.9508400000001
+      },
+      "catalogueLatencyMs": {
+        "p50": 229.83765,
+        "p90": 260.25649999999996,
+        "p95": 297.156575,
+        "p99": 812.6299349999988
+      },
+      "tutoringLatencyMs": {
+        "p50": 231.3536,
+        "p90": 254.0294,
+        "p95": 269.13277500000004,
+        "p99": 413.5576199999999
+      },
+      "cacheHitRateCatalogue": 0.9832335329341317,
+      "cacheHitRateTutoring": 0.9940898345153665,
+      "networkErrorRate": 0.0005945303210463733,
+      "serverErrorRate": 0,
+      "mainSlosPassed": true,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": true
+        }
+      ],
+      "exitCode": 99,
+      "targetIp": "104.21.20.114",
+      "finishedAtUtc": "2026-12-15T01:20:29.139Z",
+      "finishedAtLima": "14/12/2026, 20:20:29",
+      "generatorPeakRssMiB": 60.52734375,
+      "generatorMinFreeGiB": 4.827388763427734,
+      "generatorPeakCpuPercent": 4.021712055795416,
+      "generator": {
+        "os": "Windows_NT",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+        "logicalProcessors": 8,
+        "totalMemoryBytes": 16951066624,
+        "freeMemoryBeforeBytes": 5521870848,
+        "freeMemoryAfterBytes": 5516726272
+      }
+    },
+    {
+      "runId": "20261214-vus2000",
+      "requestedVus": 2000,
+      "activeVusPeak": 1004,
+      "vusMax": 2000,
+      "durationSeconds": 31.5927085,
+      "plannedSeconds": 210,
+      "profileCompleted": false,
+      "phase": "Rampa interrumpida",
+      "iterations": 5514,
+      "httpRequests": 5777,
+      "requestsPerSecond": 182.85864917216577,
+      "httpFailureRate": 0.08153020598926779,
+      "latencyMs": {
+        "p50": 233.0805,
+        "p90": 448.46898,
+        "p95": 545.0911199999999,
+        "p99": 670.1776319999999
+      },
+      "catalogueLatencyMs": {
+        "p50": 231.3165,
+        "p90": 420.37296000000003,
+        "p95": 523.58458,
+        "p99": 552.601928
+      },
+      "tutoringLatencyMs": {
+        "p50": 234.84335,
+        "p90": 532.3742,
+        "p95": 652.1440450000001,
+        "p99": 679.6624069999999
+      },
+      "cacheHitRateCatalogue": 1,
+      "cacheHitRateTutoring": 1,
+      "networkErrorRate": 0.08155844155844155,
+      "serverErrorRate": 0,
+      "mainSlosPassed": false,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": false
+        },
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": false
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": false
+        }
+      ],
+      "exitCode": 99,
+      "targetIp": "104.21.20.114",
+      "finishedAtUtc": "2026-12-15T01:21:37.619Z",
+      "finishedAtLima": "14/12/2026, 20:21:37",
+      "generatorPeakRssMiB": 565.70703125,
+      "generatorMinFreeGiB": 4.705913543701172,
+      "generatorPeakCpuPercent": 13.194155574043261,
+      "generator": {
+        "os": "Windows_NT",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+        "logicalProcessors": 8,
+        "totalMemoryBytes": 16951066624,
+        "freeMemoryBeforeBytes": 5684215808,
+        "freeMemoryAfterBytes": 6053228544
+      }
+    },
+    {
+      "runId": "20261214-vus5000",
+      "requestedVus": 5000,
+      "activeVusPeak": 0,
+      "vusMax": 4471,
+      "durationSeconds": 0.5600697,
+      "plannedSeconds": 210,
+      "profileCompleted": false,
+      "phase": "Preparación bloqueada",
+      "iterations": 0,
+      "httpRequests": 1,
+      "requestsPerSecond": 1.785492055720922,
+      "httpFailureRate": 1,
+      "latencyMs": {
+        "p50": 342.081,
+        "p90": 342.081,
+        "p95": 342.081,
+        "p99": 342.081
+      },
+      "catalogueLatencyMs": {
+        "p50": 0,
+        "p90": 0,
+        "p95": 0,
+        "p99": 0
+      },
+      "tutoringLatencyMs": {
+        "p50": 0,
+        "p90": 0,
+        "p95": 0,
+        "p99": 0
+      },
+      "cacheHitRateCatalogue": null,
+      "cacheHitRateTutoring": null,
+      "networkErrorRate": null,
+      "serverErrorRate": null,
+      "mainSlosPassed": false,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": false
+        },
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": false
+        }
+      ],
+      "exitCode": 107,
+      "targetIp": "104.21.20.114",
+      "finishedAtUtc": "2026-12-15T01:24:37.842Z",
+      "finishedAtLima": "14/12/2026, 20:24:37",
+      "generatorPeakRssMiB": 201.0078125,
+      "generatorMinFreeGiB": 5.096363067626953,
+      "generatorPeakCpuPercent": null,
+      "generator": {
+        "os": "Windows_NT",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+        "logicalProcessors": 8,
+        "totalMemoryBytes": 16951066624,
+        "freeMemoryBeforeBytes": 5824040960,
+        "freeMemoryAfterBytes": 5792493568
+      }
+    },
+    {
+      "runId": "20261214-vus10000",
+      "requestedVus": 10000,
+      "activeVusPeak": 4738,
+      "vusMax": 10000,
+      "durationSeconds": 30.180839,
+      "plannedSeconds": 210,
+      "profileCompleted": false,
+      "phase": "Rampa interrumpida",
+      "iterations": 13557,
+      "httpRequests": 14289,
+      "requestsPerSecond": 473.4460827944512,
+      "httpFailureRate": 0.2483028903352229,
+      "latencyMs": {
+        "p50": 239.5742,
+        "p90": 473.6921,
+        "p95": 491.90385999999995,
+        "p99": 524.3314759999998
+      },
+      "catalogueLatencyMs": {
+        "p50": 239.551,
+        "p90": 473.56284,
+        "p95": 492.09421,
+        "p99": 523.235418
+      },
+      "tutoringLatencyMs": {
+        "p50": 239.5984,
+        "p90": 474.00952,
+        "p95": 491.12278999999995,
+        "p99": 525.3747839999999
+      },
+      "cacheHitRateCatalogue": 1,
+      "cacheHitRateTutoring": 1,
+      "networkErrorRate": 0.2283894449499545,
+      "serverErrorRate": 0.019948204661580458,
+      "mainSlosPassed": false,
+      "allK6ThresholdsPassed": false,
+      "thresholds": [
+        {
+          "metric": "checks",
+          "condition": "rate==1",
+          "passed": false
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:catalog}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "edge_cache_hit{endpoint:tutoring_offers}",
+          "condition": "rate>=0",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01",
+          "passed": false
+        },
+        {
+          "metric": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500",
+          "passed": true
+        },
+        {
+          "metric": "http_req_failed",
+          "condition": "rate<0.01",
+          "passed": false
+        }
+      ],
+      "exitCode": 99,
+      "targetIp": "104.21.20.114",
+      "finishedAtUtc": "2026-12-15T01:25:30.468Z",
+      "finishedAtLima": "14/12/2026, 20:25:30",
+      "generatorPeakRssMiB": 2530.55078125,
+      "generatorMinFreeGiB": 3.002239227294922,
+      "generatorPeakCpuPercent": 47.575287404198605,
+      "generator": {
+        "os": "Windows_NT",
+        "release": "10.0.19045",
+        "arch": "x64",
+        "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+        "logicalProcessors": 8,
+        "totalMemoryBytes": 16951066624,
+        "freeMemoryBeforeBytes": 5869776896,
+        "freeMemoryAfterBytes": 5891788800
+      }
+    }
+  ],
+  "finalHealth": {
+    "probes": 6,
+    "healthy": true,
+    "checkedAtUtc": "2026-12-15T01:32:56.122Z"
+  },
+  "sha256": {
+    "20261214-after-load-health.json": "70358669808724230d27271942480a98648bfd2e7ef6a9b48139653cd962994b",
+    "20261214-after2000-health.json": "bb67c025aa19830226990b30f2e15abaedb59c403cfa56922cb5b3a07ee4165e",
+    "20261214-baseline50-ipv4.console.txt": "7dc85e968101a43bc3c927ffe844b08615f386a658493df044aa441622e0c482",
+    "20261214-baseline50-ipv4.execution.json": "0cced30ca90a33e2366ce43daec5690764158df56d83ba73fb2caf4c24a335b7",
+    "20261214-baseline50-ipv4.summary.json": "d02f9f22ff3192482510b172054b013f04894c8f60380924b1ebc6a653064a65",
+    "20261214-baseline50.console.txt": "168daeab9c50a198298f5bb740872ef768a315671d48f7843a58ffd181278f27",
+    "20261214-baseline50.execution.json": "502060421f1d34861e567dfd66a3e9b8b46a33f3ab8321e8146009f9ca490b7e",
+    "20261214-baseline50.summary.json": "0d57f33c42fa8610a0666edd8c6aa48bf9e620d9a9b65050108568d33b1e071c",
+    "20261214-cache-diagnostic.json": "d0d5a4f3a44d478fe045a7f8d7aa55e50fdfbfc3ae2753617d98b2d16ce0c62e",
+    "20261214-final-health.json": "ef959f0923d0fb7dd5a88e8750cdf84c710565ad1c2f3e83b036b1a64c068ebd",
+    "20261214-preflight.json": "f8f4602ac47ac4e1ff506b1ca70747b1fff361775bf231cc5595222a9c8566f7",
+    "20261214-smoke.console.txt": "e0846b73012d52c8a2619a7c72e42d55c2ed004db4426ab2af948d2f6e614fbc",
+    "20261214-smoke.summary.json": "1417ddd85b9ba2f56053456fdf9255cd848c12fd2daa3dad3ad626b7118d956a",
+    "20261214-vus10000.console.txt": "ffd626ff75485143bfae9bfc374d738fcd8773defc2f8f4db958530687f02c6e",
+    "20261214-vus10000.execution.json": "8d591c77cbae89c29d11f6c94430d08251df2914fc6bc65fc7a0580701bc0f71",
+    "20261214-vus10000.summary.json": "9731df4f6b227bdd95a5c4c5d0a0e3c631264926c45b56c696321cb85efcdf12",
+    "20261214-vus2000.console.txt": "fc88bc03af316f7d76dc73c138c83fff97db50f824ff40ffffe0a311afc69fce",
+    "20261214-vus2000.execution.json": "7d930fa62bd455c0b9dcae9968fb5fe45f1c0ff63d35be8b4534e49b03404eba",
+    "20261214-vus2000.summary.json": "ee6304699d0f3bd9fc86cf1ad9c7e058dc680d2b7f56d1af7ba5e806f5932ac4",
+    "20261214-vus5000.console.txt": "3180f90ec567557dd78e826edcadc6319e6e1f933f83e76be38a29d427424cbb",
+    "20261214-vus5000.execution.json": "6cda7a1745632a59aacf5fb4c845f6858961dfbe067527d97478cf2bc12b36c0",
+    "20261214-vus5000.summary.json": "b58a6957c6760c0112753fe5599aabf6f6360bafa14f293a9be9525fe9a94679"
+  }
+}

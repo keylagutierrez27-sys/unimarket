@@ -1,0 +1,71 @@
+[
+  {
+    "atUtc": "2026-12-15T01:22:46.988Z",
+    "endpoint": "catalog",
+    "status": 503,
+    "totalMs": 700.4547,
+    "cfRay": "a6a1a3a99d01d786-EZE",
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Servicio temporalmente no disponible",
+      "requestId": "99738e6a-e2ed-49ea-b461-7a3fcaabe886"
+    },
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T01:22:47.460Z",
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 470.41819999999996,
+    "edge": "MISS",
+    "cfRay": "a6a1a3abaab7d786-EZE",
+    "error": null,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:22:47.779Z",
+    "endpoint": "catalog",
+    "status": 503,
+    "totalMs": 318.4702,
+    "cfRay": "a6a1a3ae9b96d786-EZE",
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Servicio temporalmente no disponible",
+      "requestId": "350581cd-5685-4e78-9bb9-675fbc2afd20"
+    },
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T01:22:48.093Z",
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 313.2957999999999,
+    "edge": "HIT",
+    "cfRay": "a6a1a3b09a80d786-EZE",
+    "error": null,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:22:48.407Z",
+    "endpoint": "catalog",
+    "status": 503,
+    "totalMs": 313.2938999999999,
+    "cfRay": "a6a1a3b29984d786-EZE",
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Servicio temporalmente no disponible",
+      "requestId": "176f3b5d-55fc-4fce-8e6e-65ec13f3c275"
+    },
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T01:22:48.718Z",
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 311.27270000000044,
+    "edge": "HIT",
+    "cfRay": "a6a1a3b48fa7d786-EZE",
+    "error": null,
+    "valid": true
+  }
+]

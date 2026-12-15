@@ -1,0 +1,479 @@
+{
+  "runId": "20261214-baseline50-ipv4",
+  "baseUrl": "https://unimarket.unimarket-unsch.workers.dev",
+  "targetIp": "104.21.20.114",
+  "requestedVus": 50,
+  "smoke": false,
+  "rampUp": "15s",
+  "hold": "30s",
+  "rampDown": "10s",
+  "startedAtUtc": "2026-12-15T01:19:31.983Z",
+  "k6Version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+  "generator": {
+    "os": "Windows_NT",
+    "release": "10.0.19045",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-1065G7 CPU @ 1.30GHz",
+    "logicalProcessors": 8,
+    "totalMemoryBytes": 16951066624,
+    "freeMemoryBeforeBytes": 5521870848,
+    "freeMemoryAfterBytes": 5516726272
+  },
+  "command": [
+    "k6",
+    "run",
+    "--no-usage-report",
+    "--quiet",
+    "--address",
+    "127.0.0.1:6573",
+    "-e",
+    "TARGET_IP=104.21.20.114",
+    "-e",
+    "BASE_URL=https://unimarket.unimarket-unsch.workers.dev",
+    "-e",
+    "VUS=50",
+    "-e",
+    "SMOKE=0",
+    "-e",
+    "RUN_ID=20261214-baseline50-ipv4",
+    "-e",
+    "RESULTS_DIR=docs/k6-results",
+    "-e",
+    "ABORT_ON_ERRORS=1",
+    "-e",
+    "RAMP_UP=15s",
+    "-e",
+    "HOLD=30s",
+    "-e",
+    "RAMP_DOWN=10s",
+    "tests/load/k6-unimarket.js"
+  ],
+  "samples": [
+    {
+      "atUtc": "2026-12-15T01:19:32.092Z",
+      "elapsedSeconds": 0.109,
+      "memoryBytes": 38191104,
+      "privateBytes": 68788224,
+      "cpuSeconds": 0.15625,
+      "freeMemoryBytes": 5474115584
+    },
+    {
+      "atUtc": "2026-12-15T01:19:35.110Z",
+      "elapsedSeconds": 3.127,
+      "memoryBytes": 43515904,
+      "privateBytes": 71880704,
+      "cpuSeconds": 0.34375,
+      "freeMemoryBytes": 5467181056,
+      "cpuPercentAllCores": 0.7765904572564613,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:38.121Z",
+      "elapsedSeconds": 6.138,
+      "memoryBytes": 46948352,
+      "privateBytes": 75259904,
+      "cpuSeconds": 0.609375,
+      "freeMemoryBytes": 5460676608,
+      "cpuPercentAllCores": 1.102727499169711,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 14
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:41.125Z",
+      "elapsedSeconds": 9.142,
+      "memoryBytes": 48365568,
+      "privateBytes": 76558336,
+      "cpuSeconds": 1.03125,
+      "freeMemoryBytes": 5459447808,
+      "cpuPercentAllCores": 1.7554718708388812,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 24
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:44.130Z",
+      "elapsedSeconds": 12.147,
+      "memoryBytes": 49393664,
+      "privateBytes": 77541376,
+      "cpuSeconds": 1.5,
+      "freeMemoryBytes": 5380194304,
+      "cpuPercentAllCores": 1.9498752079866888,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:47.141Z",
+      "elapsedSeconds": 15.158,
+      "memoryBytes": 52551680,
+      "privateBytes": 80506880,
+      "cpuSeconds": 2.46875,
+      "freeMemoryBytes": 5386452992,
+      "cpuPercentAllCores": 4.021712055795416,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 44
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:50.149Z",
+      "elapsedSeconds": 18.166,
+      "memoryBytes": 55046144,
+      "privateBytes": 83292160,
+      "cpuSeconds": 3.296875,
+      "freeMemoryBytes": 5387608064,
+      "cpuPercentAllCores": 3.441343916223404,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:53.153Z",
+      "elapsedSeconds": 21.17,
+      "memoryBytes": 55742464,
+      "privateBytes": 83648512,
+      "cpuSeconds": 3.953125,
+      "freeMemoryBytes": 5494554624,
+      "cpuPercentAllCores": 2.7307340213049267,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:56.175Z",
+      "elapsedSeconds": 24.192,
+      "memoryBytes": 57335808,
+      "privateBytes": 85057536,
+      "cpuSeconds": 4.46875,
+      "freeMemoryBytes": 5533396992,
+      "cpuPercentAllCores": 2.1327969887491727,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:19:59.179Z",
+      "elapsedSeconds": 27.196,
+      "memoryBytes": 58085376,
+      "privateBytes": 85983232,
+      "cpuSeconds": 5.0625,
+      "freeMemoryBytes": 5293879296,
+      "cpuPercentAllCores": 2.4706641145139816,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:02.182Z",
+      "elapsedSeconds": 30.199,
+      "memoryBytes": 61149184,
+      "privateBytes": 89374720,
+      "cpuSeconds": 5.359375,
+      "freeMemoryBytes": 5370064896,
+      "cpuPercentAllCores": 1.2357434232434232,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:05.193Z",
+      "elapsedSeconds": 33.21,
+      "memoryBytes": 61353984,
+      "privateBytes": 89653248,
+      "cpuSeconds": 5.578125,
+      "freeMemoryBytes": 5342560256,
+      "cpuPercentAllCores": 0.9081285287279974,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:08.231Z",
+      "elapsedSeconds": 36.248,
+      "memoryBytes": 62005248,
+      "privateBytes": 90046464,
+      "cpuSeconds": 5.828125,
+      "freeMemoryBytes": 5306404864,
+      "cpuPercentAllCores": 1.0286372613561554,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:11.235Z",
+      "elapsedSeconds": 39.252,
+      "memoryBytes": 62251008,
+      "privateBytes": 90234880,
+      "cpuSeconds": 6.046875,
+      "freeMemoryBytes": 5282791424,
+      "cpuPercentAllCores": 0.9102446737683089,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:14.249Z",
+      "elapsedSeconds": 42.266,
+      "memoryBytes": 62308352,
+      "privateBytes": 90300416,
+      "cpuSeconds": 6.25,
+      "freeMemoryBytes": 5250969600,
+      "cpuPercentAllCores": 0.8424228599867287,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:17.260Z",
+      "elapsedSeconds": 45.277,
+      "memoryBytes": 62566400,
+      "privateBytes": 90537984,
+      "cpuSeconds": 6.546875,
+      "freeMemoryBytes": 5183369216,
+      "cpuPercentAllCores": 1.2324601461308533,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:20.279Z",
+      "elapsedSeconds": 48.296,
+      "memoryBytes": 62574592,
+      "privateBytes": 90537984,
+      "cpuSeconds": 7.046875,
+      "freeMemoryBytes": 5229899776,
+      "cpuPercentAllCores": 2.070221927790659,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 45
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:23.281Z",
+      "elapsedSeconds": 51.298,
+      "memoryBytes": 63340544,
+      "privateBytes": 91299840,
+      "cpuSeconds": 7.609375,
+      "freeMemoryBytes": 5411561472,
+      "cpuPercentAllCores": 2.342188540972685,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 32
+            }
+          }
+        }
+      }
+    },
+    {
+      "atUtc": "2026-12-15T01:20:26.282Z",
+      "elapsedSeconds": 54.299,
+      "memoryBytes": 63467520,
+      "privateBytes": 91406336,
+      "cpuSeconds": 7.8125,
+      "freeMemoryBytes": 5476478976,
+      "cpuPercentAllCores": 0.8460721426191271,
+      "k6VusMetric": {
+        "data": {
+          "type": "metrics",
+          "id": "vus",
+          "attributes": {
+            "type": "gauge",
+            "contains": "default",
+            "tainted": null,
+            "sample": {
+              "value": 19
+            }
+          }
+        }
+      }
+    }
+  ],
+  "stopReason": null,
+  "finishedAtUtc": "2026-12-15T01:20:29.197Z",
+  "exitCode": 99,
+  "signal": null
+}

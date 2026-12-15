@@ -1,0 +1,3 @@
+# Preserve original load-test evidence and its SHA-256 across checkout platforms.
+docs/k6-results/*.json -text
+docs/k6-results/*.console.txt -text whitespace=cr-at-eol

@@ -1,0 +1,34 @@
+time="2026-12-14T20:19:53-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+# k6 — 20261214-baseline50-ipv4
+
+- Origen: https://unimarket.unimarket-unsch.workers.dev
+- IP fijada solo para este proceso (TLS/Host conservados): 104.21.20.114
+- Finalizado UTC: 2026-12-15T01:20:29.139Z
+- VUs solicitados (total entre dos escenarios): 50
+- VUs activos máximos observados (`vus.max`): 50
+- VUs máximos inicializados (`vus_max.max`): 50
+- Rampa / sostenido / bajada: 15s / 30s / 10s
+- Pausa por iteración: 1 s; VUs no equivalen a solicitudes simultáneas ni a req/s.
+- Duración medida por k6: 56861.07 ms
+- Umbrales: p95 < 500 ms, fallos HTTP < 1 %, checks 100 % (globales y por endpoint).
+- Resultado de umbrales: **NO CUMPLE**
+
+| Alcance | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos HTTP % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Global | 230.36 | 256.90 | 279.31 | 580.95 | 29.62 | 0.06 |
+| Catálogo | 229.84 | 260.26 | 297.16 | 812.63 | Ver métricas globales | 0.12 |
+| Tutorías | 231.35 | 254.03 | 269.13 | 413.56 | Ver métricas globales | 0.00 |
+
+- Peticiones totales: 1684
+- HIT catálogo (respuestas HTTP 200): 98.32 %
+- HIT tutorías (respuestas HTTP 200): 99.41 %
+- Respuestas 5xx: 0.00 %
+- Fallos de red (status 0): 0.06 %
+
+## Umbrales incumplidos
+
+- checks: rate==1
+
+El resumen conserva preparación, rampa, meseta y bajada. Para certificar capacidad, comprobar también duración, VUs activos alcanzados y recursos del generador en el informe de campaña; un resumen de umbrales no demuestra por sí solo que se sostuvo la concurrencia solicitada.
+
+time="2026-12-14T20:20:29-05:00" level=error msg="thresholds on metrics 'checks' have been crossed"

@@ -1,0 +1,74 @@
+[
+  {
+    "atUtc": "2026-12-15T01:32:54.221Z",
+    "attempt": 1,
+    "endpoint": "catalog",
+    "status": 200,
+    "totalMs": 1427.4190999999998,
+    "edgeCache": "MISS",
+    "cfRay": "a6a1b2787e8983ea-EZE",
+    "error": null,
+    "itemCount": 1,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:32:54.700Z",
+    "attempt": 1,
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 474.98109999999997,
+    "edgeCache": "MISS",
+    "cfRay": "a6a1b27eec2683ea-EZE",
+    "error": null,
+    "itemCount": 0,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:32:55.018Z",
+    "attempt": 2,
+    "endpoint": "catalog",
+    "status": 200,
+    "totalMs": 318.0471,
+    "edgeCache": "HIT",
+    "cfRay": "a6a1b281ea7d83ea-EZE",
+    "error": null,
+    "itemCount": 1,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:32:55.388Z",
+    "attempt": 2,
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 369.4748999999997,
+    "edgeCache": "HIT",
+    "cfRay": "a6a1b283efd383ea-EZE",
+    "error": null,
+    "itemCount": 0,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:32:55.794Z",
+    "attempt": 3,
+    "endpoint": "catalog",
+    "status": 200,
+    "totalMs": 406.1642999999999,
+    "edgeCache": "HIT",
+    "cfRay": "a6a1b2863d0e83ea-EZE",
+    "error": null,
+    "itemCount": 1,
+    "valid": true
+  },
+  {
+    "atUtc": "2026-12-15T01:32:56.122Z",
+    "attempt": 3,
+    "endpoint": "tutoring/offers",
+    "status": 200,
+    "totalMs": 328.3734999999997,
+    "edgeCache": "HIT",
+    "cfRay": "a6a1b288ba4f83ea-EZE",
+    "error": null,
+    "itemCount": 0,
+    "valid": true
+  }
+]
