@@ -16,6 +16,22 @@ export function exportLoadSummary(data, run, environment = __ENV) {
       null,
     ],
   ];
+  if (run.model === 'mixed-v2')
+    rows.push(
+      [
+        'Búsqueda',
+        'http_req_duration{endpoint:catalog_search}',
+        'http_req_failed{endpoint:catalog_search}',
+        null,
+      ],
+      [
+        'Sesión autenticada',
+        'http_req_duration{endpoint:auth_session}',
+        'http_req_failed{endpoint:auth_session}',
+        null,
+      ],
+      ['Meseta', 'steady_req_duration', 'steady_req_failed', 'steady_reqs'],
+    );
   const format = (n) => (Number.isFinite(n) ? n.toFixed(2) : 'N/D');
   const percent = (n) => (Number.isFinite(n) ? n.toFixed(2) + ' %' : 'N/D');
   const failed = Object.entries(data.metrics).flatMap(([name, metric]) =>
@@ -30,16 +46,29 @@ export function exportLoadSummary(data, run, environment = __ENV) {
     '- IP fijada solo para este proceso (TLS/Host conservados): ' +
       (run.targetIp || 'No; DNS normal'),
     '- Finalizado UTC: ' + finishedAt,
-    '- VUs solicitados (total entre dos escenarios): ' + run.requestedVus,
+    '- VUs solicitados (' +
+      (run.model === 'mixed-v2' ? 'un escenario mixto' : 'total entre dos escenarios') +
+      '): ' +
+      run.requestedVus,
     '- VUs activos máximos observados (`vus.max`): ' + (value('vus').max ?? 'N/D'),
     '- Máximo disponible/preasignado (`vus_max.max`, no VUs activos): ' +
       (value('vus_max').max ?? 'N/D'),
     '- Rampa / sostenido / bajada: ' + run.rampUp + ' / ' + run.hold + ' / ' + run.rampDown,
+    ...(run.warmupSeconds
+      ? [
+          '- Calentamiento: ' + run.warmupSeconds + ' s / ' + run.warmupVus + ' VUs',
+          '- Perfil mixto: 90 % GET públicos y 10 % GET autenticados; pool reutilizable de ' +
+            run.authPoolSize +
+            ' cuentas técnicas.',
+        ]
+      : []),
     '- Pausa por iteración: ' +
       run.pacingSeconds +
       ' s; VUs no equivalen a solicitudes simultáneas ni a req/s.',
     '- Duración medida por k6: ' + format(data.state?.testRunDurationMs) + ' ms',
-    '- Umbrales: p95 < 500 ms, fallos HTTP < 1 %, checks 100 % (globales y por endpoint).',
+    run.model === 'mixed-v2'
+      ? '- Umbrales: p95 < 500 ms y fallos HTTP < 1 %, globales y por endpoint; checks > 99 % y contratos válidos en 100 % de respuestas exitosas.'
+      : '- Umbrales: p95 < 500 ms, fallos HTTP < 1 %, checks 100 % (globales y por endpoint).',
     '- Resultado de umbrales: **' + (failed.length ? 'NO CUMPLE' : 'CUMPLE') + '**',
     '',
     '| Alcance | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos HTTP % |',

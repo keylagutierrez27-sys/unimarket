@@ -16,9 +16,23 @@ export function mountCatalog(
   catalog: CatalogService,
   respondPublic: (q: SearchCriteria) => Promise<Response>,
 ) {
-  app.get('/api/v1/catalog', async (c) => respondPublic(searchInput.parse(c.req.query())));
+  app.get('/api/v1/catalog', async (c) =>
+    respondPublic(
+      searchInput.parse(
+        Object.fromEntries(
+          Object.entries(c.req.query()).filter(([, value]) => value.trim() !== ''),
+        ),
+      ),
+    ),
+  );
   app.get('/api/v1/listings', async (c) =>
-    c.json(await catalog.search(searchInput.parse(c.req.query()))),
+    respondPublic(
+      searchInput.parse(
+        Object.fromEntries(
+          Object.entries(c.req.query()).filter(([, value]) => value.trim() !== ''),
+        ),
+      ),
+    ),
   );
   app.get('/api/v1/listings/:listingId', async (c) =>
     c.json(await catalog.detail(z.string().uuid().parse(c.req.param('listingId')))),

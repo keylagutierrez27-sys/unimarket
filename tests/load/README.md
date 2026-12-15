@@ -226,3 +226,40 @@ node tests/load/build-report.mjs
 Los JSON originales y transcripts no se reescriben al regenerar el informe. El consolidado
 incluye sus SHA-256. Mantener identificadores distintos para nuevas campañas y crear su
 informe con su propio contexto; no mezclar datos de fechas ni generadores diferentes.
+
+
+## Repetición mixta v2: caché y sesiones reales
+
+`k6-mixed.js` conserva p95 < 500 ms y fallos HTTP < 1 %, globalmente, por endpoint y
+por meseta. Cada iteración hace un GET y espera aleatoriamente 1–3 s: 45 % catálogo,
+25 % búsqueda, 20 % tutorías y 10 % sesión autenticada. No se cachean sesiones ni
+se hacen escrituras de negocio masivas. Dos cuentas técnicas representan sesiones
+reutilizadas, no 10 000 identidades diferentes.
+
+```powershell
+$env:BASE_URL = 'https://unimarket.unimarket-unsch.workers.dev'
+node tests/load/prepare-auth-pool.mjs
+node tests/load/run-load.mjs --mixed --smoke --run-id campana-v2-smoke
+# Revisar cada resultado antes de subir la carga.
+node tests/load/run-load.mjs --mixed --vus 2000 --run-id campana-v2-2000
+node tests/load/run-load.mjs --mixed --vus 5000 --run-id campana-v2-5000
+node tests/load/run-load.mjs --mixed --vus 10000 --run-id campana-v2-10000
+```
+
+La preparación crea como máximo dos cuentas institucionales técnicas, secuencialmente,
+y guarda contraseñas/cookies **solo en `.wrangler/k6-auth-pool.json` ignorado por Git**.
+Las siguientes preparaciones reutilizan esas cuentas. `setup()` valida las sesiones
+secuencialmente con pausas de 200 ms y precalienta las tres URLs públicas; no registra
+ni autentica usuarios en paralelo. Las métricas HTTP incluyen la preparación.
+
+Cada prueba empieza con **20 VUs durante 10 s**, después rampa de 2 min, meseta de
+2 min y bajada de 30 s. El timeout de conexión/petición es 20 s; no cambia el umbral
+p95. El aborto por fallos HTTP se evalúa desde 160 s (calentamiento + rampa + 30 s),
+y el de 5xx desde 30 s. Todos los fallos previos se conservan en el resultado final.
+`checks > 99 %` tolera fallos HTTP según el SLO, pero `successful_payload_valid == 100 %`
+exige contratos válidos en cada HTTP 200. Esto difiere del check 100 % del perfil histórico;
+los umbrales principales de latencia y fallos no se relajan.
+
+La meseta tiene métricas separadas `steady_*`; verificar duración completa, VUs activos
+y código de salida antes de acreditar capacidad. `vus_max` mide preasignación y no basta.
+Una IP fijada debe ser resuelta/comprobada de nuevo y declararse en el informe.

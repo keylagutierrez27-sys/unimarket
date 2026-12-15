@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { fixture } from '../support/fixture';
 describe('catálogo público', () => {
-  it('consulta sin sesión y solo /catalog cachea', async () => {
+  it('consulta sin sesión y el alias comparte caché', async () => {
     const f = await fixture();
     const a = await f.request('/catalog');
     expect(a.status).toBe(200);
     expect(a.headers.get('X-Catalog-Cache')).toBe('MISS');
     expect(a.headers.get('Cache-Control')).toBe(
-      'public, max-age=15, s-maxage=30, stale-while-revalidate=60',
+      'public, max-age=30, s-maxage=120, stale-while-revalidate=300',
     );
     expect((await f.request('/catalog')).headers.get('X-Catalog-Cache')).toBe('HIT');
-    expect((await f.request('/listings')).headers.get('Cache-Control')).toBe('no-store');
+    expect((await f.request('/listings')).headers.get('X-Catalog-Cache')).toBe('HIT');
     expect(f.cache.entries.size).toBe(1);
   });
   it('errores y rutas privadas nunca se cachean', async () => {

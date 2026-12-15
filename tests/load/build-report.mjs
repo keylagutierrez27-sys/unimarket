@@ -5,7 +5,7 @@ import { exportLoadSummary } from './summary.js';
 
 const directory = 'docs/k6-results';
 const files = readdirSync(directory)
-  .filter((f) => f.startsWith('20261214-') && f.endsWith('.summary.json'))
+  .filter((f) => f.startsWith('20261214-') && !f.startsWith('20261214-v2-') && f.endsWith('.summary.json'))
   .sort();
 const parse = (file) => JSON.parse(readFileSync(directory + '/' + file, 'utf8'));
 const format = (n) => (Number.isFinite(n) ? n.toFixed(2) : 'N/D');
@@ -234,7 +234,7 @@ Para repetir: investigar las trazas del Worker/D1 y la deduplicación de cargas 
 - [Instrucciones y comandos reproducibles](../../tests/load/README.md#campaña-real-del-criterio-13). \`node tests/load/build-report.mjs\` regenera este documento y el consolidado sin repetir carga.
 - Definiciones: [métricas de k6](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/), [exportación de resúmenes](https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/).
 `;
-writeFileSync(directory + '/README.md', text);
+writeFileSync(directory + '/20261214-initial-report.md', text);
 console.log(
   JSON.stringify(
     {

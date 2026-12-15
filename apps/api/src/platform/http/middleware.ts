@@ -17,7 +17,7 @@ export function configureHttp(app: Hono<HttpEnv>, origin: string, extraOrigins?:
       if (!allowed) return;
       c.header('Access-Control-Allow-Origin', requestOrigin!);
       c.header('Access-Control-Allow-Credentials', 'true');
-      c.header('Access-Control-Expose-Headers', 'X-Edge-Cache, X-Catalog-Cache');
+      c.header('Access-Control-Expose-Headers', 'X-Edge-Cache, X-Catalog-Cache, X-Cache-Layer');
       const vary = final ? c.res.headers.get('Vary') : null;
       if (!vary?.split(',').some((value) => value.trim().toLowerCase() === 'origin'))
         c.header('Vary', vary ? vary + ', Origin' : 'Origin');
@@ -109,6 +109,22 @@ export function configureHttp(app: Hono<HttpEnv>, origin: string, extraOrigins?:
     };
     const status =
       error instanceof AppError ? error.status : known ? (statuses[known.code] ?? 422) : 503;
+    if (status >= 500) {
+      const category = /SQLITE_BUSY|database is locked|overloaded|7429/i.test(String(error))
+        ? 'd1_busy'
+        : /different request|I\/O context|canceled/i.test(String(error))
+          ? 'request_context'
+          : 'unclassified';
+      console.error(
+        JSON.stringify({
+          event: 'api_request_failed',
+          category,
+          requestId: c.get('requestId'),
+          path: c.req.path,
+          method: c.req.method,
+        }),
+      );
+    }
     if (error instanceof AppError && error.retryAfter)
       c.header('Retry-After', String(error.retryAfter));
     return c.json(

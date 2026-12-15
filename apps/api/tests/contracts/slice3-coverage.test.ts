@@ -30,7 +30,7 @@ it('mounts exactly the 48 documented operations and protects all private familie
       );
       expect(response.headers.get('Cache-Control')).toBe(
         op.operationId === 'listTutoringOffers'
-          ? 'public, max-age=15, s-maxage=30, stale-while-revalidate=60'
+          ? 'public, max-age=30, s-maxage=120, stale-while-revalidate=300'
           : 'no-store',
       );
       if (!publicOperations.includes(op.operationId))

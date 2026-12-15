@@ -16,7 +16,8 @@ if (!base || !/^https?:\/\/[^/?#\s]+$/.test(base))
 const targetIp = argument('target-ip', '');
 if (targetIp && isIP(targetIp) !== 4) throw new Error('target-ip debe ser IPv4 válida.');
 const smoke = args.includes('--smoke');
-const vus = smoke ? 2 : Number(argument('vus', '50'));
+const mixed = args.includes('--mixed');
+const vus = smoke ? (mixed ? 20 : 2) : Number(argument('vus', '50'));
 if (!Number.isInteger(vus) || vus < 2 || vus > 10000 || vus % 2)
   throw new Error('VUs pares entre 2 y 10000.');
 const runId = argument('run-id', new Date().toISOString().replace(/[^0-9]/g, '') + '-vus' + vus);
@@ -24,7 +25,7 @@ if (!/^[a-zA-Z0-9_-]+$/.test(runId)) throw new Error('RUN_ID inválido');
 const directory = resolve('docs/k6-results');
 mkdirSync(directory, { recursive: true });
 const prefix = resolve(directory, runId);
-const ramp = argument('ramp-up', '1m'),
+const ramp = argument('ramp-up', mixed ? '2m' : '1m'),
   hold = argument('hold', '2m'),
   down = argument('ramp-down', '30s');
 const command = [
@@ -53,13 +54,17 @@ const command = [
   'HOLD=' + hold,
   '-e',
   'RAMP_DOWN=' + down,
-  'tests/load/k6-unimarket.js',
+  ...(mixed
+    ? ['-e', 'AUTH_POOL_FILE=' + resolve('.wrangler/k6-auth-pool.json').replaceAll('\\', '/')]
+    : []),
+  mixed ? 'tests/load/k6-mixed.js' : 'tests/load/k6-unimarket.js',
 ];
 const record = {
   runId,
   baseUrl: base,
   targetIp: targetIp || null,
   requestedVus: vus,
+  mixed,
   smoke,
   rampUp: ramp,
   hold,

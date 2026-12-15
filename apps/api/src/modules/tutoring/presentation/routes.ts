@@ -17,17 +17,18 @@ export function mountTutoring(
   app.get('/api/v1/tutoring/offers', async (c) => {
     const params: Record<string, string> = {};
     const query: Record<string, unknown> = {};
-    query['page'] = z.coerce.number().int().min(1).optional().parse(c.req.query('page'));
+    const nonempty = (key: string) => c.req.query(key)?.trim() || undefined;
+    query['page'] = z.coerce.number().int().min(1).default(1).parse(nonempty('page'));
     query['pageSize'] = z.coerce
       .number()
       .int()
       .min(1)
       .max(50)
-      .optional()
-      .parse(c.req.query('pageSize'));
-    query['q'] = z.string().min(1).optional().parse(c.req.query('q'));
-    query['course'] = z.string().min(1).optional().parse(c.req.query('course'));
-    query['schoolId'] = z.string().min(1).optional().parse(c.req.query('schoolId'));
+      .default(20)
+      .parse(nonempty('pageSize'));
+    query['q'] = z.string().min(1).optional().parse(nonempty('q'));
+    query['course'] = z.string().min(1).optional().parse(nonempty('course'));
+    query['schoolId'] = z.string().min(1).optional().parse(nonempty('schoolId'));
     if (query.from && query.to) {
       const from = Date.parse(String(query.from)),
         to = Date.parse(String(query.to));

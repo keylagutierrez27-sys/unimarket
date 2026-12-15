@@ -201,6 +201,7 @@ describe('catálogo y gestión D1', () => {
         .displayName,
     ).toBe('Otro nombre');
     await f.bindings.DB.prepare('UPDATE users_accounts SET enabled=0 WHERE id=?').bind(a.id).run();
+    f.advance(21); // Direct SQL bypasses the local mutation hook; revision polling is bounded at 20 s.
     const disabled = await f.request('/catalog');
     expect(((await disabled.json()) as { items: unknown[] }).items).toEqual([]);
   });

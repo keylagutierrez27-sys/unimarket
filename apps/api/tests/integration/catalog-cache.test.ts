@@ -33,6 +33,7 @@ describe('ADR-10: invalidación transaccional', () => {
       { expectedVersion: 1, status: 'PAUSED' },
       a,
     );
+    f.advance(21); // Other isolates observe a revision at most 20 seconds later.
     const res = await get2();
     expect(res.headers.get('X-Catalog-Cache')).toBe('MISS');
     expect(((await res.json()) as { items: unknown[] }).items).toEqual([]);
@@ -77,6 +78,7 @@ describe('ADR-10: invalidación transaccional', () => {
     );
     release();
     expect((await old).status).toBe(200);
+    f.advance(21);
     const fresh = await get();
     expect(fresh.headers.get('X-Catalog-Cache')).toBe('MISS');
     expect(((await fresh.json()) as { items: unknown[] }).items).toEqual([]);
@@ -109,6 +111,7 @@ describe('ADR-10: invalidación transaccional', () => {
     const f = await fixture();
     await f.request('/catalog');
     await f.bindings.DB.prepare('DROP TABLE catalog_cache_state').run();
+    f.advance(21);
     const r = await f.request('/catalog');
     expect(r.status).toBe(503);
     expect(r.headers.get('Cache-Control')).toBe('no-store');

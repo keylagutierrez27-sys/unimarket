@@ -216,12 +216,13 @@ export class UsersService {
     };
   }
   async session(actor: Actor) {
-    const s = await this.repo.session(actor.sessionId);
-    return {
-      user: await this.repo.privateProfile(actor.id),
-      expiresAt: new Date(s!.expiresAt * 1000).toISOString(),
-      csrfToken: await this.security.csrf(actor.sessionId),
-    };
+    const [s, user, csrfToken] = await Promise.all([
+      this.repo.session(actor.sessionId),
+      this.repo.privateProfile(actor.id),
+      this.security.csrf(actor.sessionId),
+    ]);
+    if (!s) throw new AppError(401, 'UNAUTHENTICATED', 'Sesión inválida');
+    return { user, expiresAt: new Date(s.expiresAt * 1000).toISOString(), csrfToken };
   }
   async logout(actor: Actor) {
     await this.repo.revoke(actor.sessionId, this.clock.now());

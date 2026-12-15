@@ -155,6 +155,7 @@ it('uses the same public availability/category/owner restrictions as catalog', a
         ? stmt.bind(query.includes('users_accounts') ? f.tutor.id : f.listing.id)
         : stmt
     ).run();
+    f.advance(21); // Direct SQL changes become visible after the revision TTL.
     expect((await list()).items).toEqual([]);
   }
 });

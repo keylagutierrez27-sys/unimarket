@@ -1,3 +1,4 @@
+import { withD1Retry } from './platform/infrastructure/d1-retry';
 import { D1CompletedListingMutations } from './modules/catalog/infrastructure/d1-completed-listing-mutations';
 import { D1ReviewEligibility } from './modules/trust/infrastructure/d1-review-eligibility';
 import { refundReportQuery } from './modules/payments/infrastructure/d1-report-projection';
@@ -86,13 +87,14 @@ import {
 import { mountUsers } from './modules/users/presentation/routes';
 import { mountCatalog } from './modules/catalog/presentation/routes';
 import { mountMedia } from './platform/http/media-routes';
+const workerPublicCacheScope = {};
 export function createApplication(
   env: Bindings,
   options: { now?: () => number; cache?: PublicCache; emailSink?: EmailSink } = {},
 ) {
   const config = validateConfig(env),
     clock = { now: options.now ?? (() => Math.floor(Date.now() / 1000)) },
-    db = env.DB.withSession('first-primary'),
+    db = withD1Retry(env.DB.withSession('first-primary')),
     security = new WebCryptoSecurity(env);
   const storage = createMediaStorage(db, env.MEDIA);
   const auditWriter = new D1AuditWriter(db);
@@ -122,7 +124,10 @@ export function createApplication(
       await (caches as unknown as { default: PublicCache }).default.put(request, response);
     },
   };
-  const catalogCache = new CatalogCache(db, cache);
+  const catalogCache = new CatalogCache(db, cache, {
+    scope: options.cache ?? workerPublicCacheScope,
+    now: () => clock.now() * 1000,
+  });
   const agreementRepo = new D1AgreementsRepository(db),
     paymentRepo = new D1PaymentsRepository(db, security);
   const s3security = {
@@ -200,6 +205,10 @@ export function createApplication(
   );
   const app = new Hono<HttpEnv>();
   configureHttp(app, env.APP_ORIGIN, env.APP_ALLOWED_ORIGINS);
+  app.use('*', async (c, next) => {
+    await next();
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && c.res.ok) catalogCache.invalidate();
+  });
   mountUsers(app, users, config.secure, media);
   const privateAuth = sessionMiddleware(users);
   for (const prefix of ['/api/v1/requests', '/api/v1/agreements', '/api/v1/payments']) {

@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { it, expect } from 'vitest';
 import { fixture } from '../support/fixture';
-const policy = 'public, max-age=15, s-maxage=30, stale-while-revalidate=60';
+const policy = 'public, max-age=30, s-maxage=120, stale-while-revalidate=300';
 it('activa STUDENT de forma atómica sin token ni correo y permite login inmediato', async () => {
   const f = await fixture();
   await f.register();
@@ -73,6 +73,7 @@ it('catalógo y tutorías usan claves separadas y se invalidan tras crear, edita
   )
     .bind(own.listing.id)
     .run();
+  f.advance(21); // Direct SQL bypasses the application's local invalidation hook.
   for (const path of paths) {
     const res = await f.request(path);
     expect(res.headers.get('X-Edge-Cache')).toBe('MISS');
@@ -80,7 +81,7 @@ it('catalógo y tutorías usan claves separadas y se invalidan tras crear, edita
   }
   expect(
     [...f.cache.entries.values()].every(
-      (r) => r.headers.get('Cache-Control') === 'public, max-age=30',
+      (r) => r.headers.get('Cache-Control') === 'public, max-age=120',
     ),
   ).toBe(true);
   expect(
