@@ -151,12 +151,16 @@ npx wrangler deploy --env production
 
 El workflow [CI](.github/workflows/ci.yml) ejecuta instalación, tipos, Vitest y build en push/PR
 a `main`; el build solo hace dry run del Worker y no despliega automáticamente.
-La guía [k6](tests/load/README.md) incluye escenarios para 2000 y 10000 VU sobre catálogo y tutorías.
-La [campaña real del Criterio 13](docs/k6-results/README.md) contiene métricas JSON/Markdown
-de producción: los objetivos de 2000–10000 VUs se intentaron, pero **no se acreditó carga sostenida
-dentro de los umbrales** (máximo activo observado: 4738; abortos por errores y HTTP 503).
-Las evaluaciones humanas de los slices siguen pendientes. La caché pública usa TTL HTTP 15/30 segundos y revisión
-transaccional para invalidación; no almacena información privada.
+La guía [k6](tests/load/README.md) incluye un perfil mixto 90 % lectura pública / 10 % sesión,
+calentamiento de 20 VUs y rampas para 2000, 5000 y 10000 VUs.
+La [campaña real del Criterio 13](docs/k6-results/README.md) acredita **2000 VUs durante dos minutos**,
+p95 global **411,91 ms**, **0 % de fallos** y todos los thresholds en verde. Los intentos de 5000 y
+10000 quedaron bloqueados por **HTTP 429 / Cloudflare Error 1027 (cuota diaria de Workers Free)**;
+el criterio completo sigue pendiente. La producción permanece afectada hasta disponer de cuota.
+Las evidencias históricas y las repeticiones, incluidos fallos y abortos, se conservan en JSON/Markdown.
+Las evaluaciones humanas siguen pendientes. La caché pública usa memoria de 20 s, Edge TTL de 120 s
+y política HTTP 30/120/SWR 300; invalida localmente tras mutaciones y consulta revisión D1 como
+máximo cada 20 s entre isolates. No almacena sesiones ni información privada.
 
 ## Despliegue sin bucket R2
 

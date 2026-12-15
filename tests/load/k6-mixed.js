@@ -109,6 +109,10 @@ function request(path, endpoint, account, phase) {
     redirects: 0,
     timeout: '20s',
   });
+  if (response.status === 429 && /Error\s*1027/i.test(response.body || ''))
+    execution.test.abort(
+      'Cloudflare Error 1027: cuota diaria del plan agotada. No continuar ni escalar carga.',
+    );
   let data;
   try {
     data = response.json();
@@ -157,7 +161,9 @@ export function setup() {
     )
       throw new Error('Pool expirado: preparar fuera de k6.');
     if (!request('/auth/session', 'setup_auth', account, 'setup'))
-      throw new Error('Pool no autenticado.');
+      throw new Error(
+        'Sesión técnica no disponible en setup; revisar métricas HTTP. No se inició carga.',
+      );
     sleep(0.2);
   }
   for (const [path, endpoint] of [

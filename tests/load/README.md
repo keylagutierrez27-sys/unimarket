@@ -263,3 +263,34 @@ los umbrales principales de latencia y fallos no se relajan.
 La meseta tiene métricas separadas `steady_*`; verificar duración completa, VUs activos
 y código de salida antes de acreditar capacidad. `vus_max` mide preasignación y no basta.
 Una IP fijada debe ser resuelta/comprobada de nuevo y declararse en el informe.
+
+
+### Diagnóstico de transporte IPv4 / IPv6
+
+El runner admite `--dns-policy preferIPv6` (también `preferIPv4`, `onlyIPv4`,
+`onlyIPv6`, `any`), conserva la opción exacta en `.execution.json` y no cambia
+el DNS del sistema. En la repetición v2 IPv4 presentó timeouts, mientras que
+IPv6 permitió ejecutar carga sin fijar una IP. Comparar ambos protocolos antes
+de atribuir status 0 al Worker. La campaña principal usa:
+
+```powershell
+node tests/load/run-load.mjs --mixed --vus 2000 --dns-policy preferIPv6 --run-id identificador-unico
+```
+
+La [referencia oficial de opciones DNS de k6](https://grafana.com/docs/k6/latest/using-k6/k6-options/reference/#dns)
+explica que el valor por defecto prefiere IPv4. Los resultados con preferencia
+IPv6 no acreditan las rutas IPv4 del generador ni otras redes/regiones.
+Los headers `X-Edge-Cache: HIT` incluyen tanto memoria como Edge; consultar
+`X-Cache-Layer` para distinguir `MEMORY`, `EDGE` y `D1`.
+
+
+### Cuota del plan: detener ante Error 1027
+
+La repetición real pasó 2 000 VUs, pero los escalones posteriores fueron bloqueados
+por HTTP 429 / Cloudflare Error 1027. El script mixto aborta inmediatamente al detectar
+esa página: no cambia de IP, ruta ni protocolo para evadir la cuota. [Límites diarios oficiales](https://developers.cloudflare.com/workers/platform/limits/#daily-requests).
+
+Antes de repetir 5 000 / 10 000, disponer de cuota suficiente. Una prueba de 10 000 VUs
+con pausas 1–3 s, meseta de 120 s y rampa ya puede superar ampliamente 100 000 peticiones;
+la caché de la aplicación no elimina las invocaciones de Workers. No reducir duración,
+mezcla, percentiles ni tasa permitida para declarar un aprobado artificial.

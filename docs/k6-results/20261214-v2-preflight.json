@@ -1,0 +1,190 @@
+{
+  "origin": "https://unimarket.unimarket-unsch.workers.dev",
+  "startedAtUtc": "2026-12-15T02:03:04.819Z",
+  "ipv4": [
+    "172.67.192.97",
+    "104.21.20.114"
+  ],
+  "connections": [
+    {
+      "ip": "172.67.192.97",
+      "attempt": 1,
+      "remoteIp": "",
+      "httpCode": "000",
+      "connectSeconds": 0,
+      "firstByteSeconds": 0,
+      "totalSeconds": 5.017336,
+      "exitCode": 28,
+      "error": "curl: (28) Connection timed out after 5017 milliseconds"
+    },
+    {
+      "ip": "172.67.192.97",
+      "attempt": 2,
+      "remoteIp": "172.67.192.97",
+      "httpCode": "200",
+      "connectSeconds": 1.109551,
+      "firstByteSeconds": 1.856626,
+      "totalSeconds": 1.856843,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "ip": "172.67.192.97",
+      "attempt": 3,
+      "remoteIp": "",
+      "httpCode": "000",
+      "connectSeconds": 0,
+      "firstByteSeconds": 0,
+      "totalSeconds": 5.011955,
+      "exitCode": 28,
+      "error": "curl: (28) Connection timed out after 5011 milliseconds"
+    },
+    {
+      "ip": "104.21.20.114",
+      "attempt": 1,
+      "remoteIp": "104.21.20.114",
+      "httpCode": "200",
+      "connectSeconds": 0.070063,
+      "firstByteSeconds": 0.523628,
+      "totalSeconds": 0.5238,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "ip": "104.21.20.114",
+      "attempt": 2,
+      "remoteIp": "104.21.20.114",
+      "httpCode": "200",
+      "connectSeconds": 0.065588,
+      "firstByteSeconds": 0.701226,
+      "totalSeconds": 0.701398,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "ip": "104.21.20.114",
+      "attempt": 3,
+      "remoteIp": "104.21.20.114",
+      "httpCode": "200",
+      "connectSeconds": 0.076765,
+      "firstByteSeconds": 0.50296,
+      "totalSeconds": 0.503075,
+      "exitCode": 0,
+      "error": null
+    }
+  ],
+  "cacheProbes": [
+    {
+      "endpoint": "catalog",
+      "attempt": 1,
+      "status": 0,
+      "totalMs": 21060.6616,
+      "error": "Error: connect ETIMEDOUT 172.67.192.97:443"
+    },
+    {
+      "endpoint": "catalog",
+      "attempt": 2,
+      "status": 200,
+      "totalMs": 1425.2646999999997,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1df958f854c85-ATL",
+      "itemCount": 1,
+      "bodyBytes": 1238,
+      "valid": true
+    },
+    {
+      "endpoint": "catalog",
+      "attempt": 3,
+      "status": 200,
+      "totalMs": 1402.4037000000026,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1df9e6a30938d-ATL",
+      "itemCount": 1,
+      "bodyBytes": 1238,
+      "valid": true
+    },
+    {
+      "endpoint": "catalog",
+      "attempt": 4,
+      "status": 0,
+      "totalMs": 21018.925299999995,
+      "error": "Error: connect ETIMEDOUT 172.67.192.97:443"
+    },
+    {
+      "endpoint": "catalog",
+      "attempt": 5,
+      "status": 200,
+      "totalMs": 1379.850999999995,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e02a9918b057-ATL",
+      "itemCount": 1,
+      "bodyBytes": 1238,
+      "valid": true
+    },
+    {
+      "endpoint": "tutoring/offers",
+      "attempt": 1,
+      "status": 200,
+      "totalMs": 400.83000000000175,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e02ced40fe53-ATL",
+      "itemCount": 0,
+      "bodyBytes": 75,
+      "valid": true
+    },
+    {
+      "endpoint": "tutoring/offers",
+      "attempt": 2,
+      "status": 200,
+      "totalMs": 360.35839999999735,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e02f6ad55651-ATL",
+      "itemCount": 0,
+      "bodyBytes": 75,
+      "valid": true
+    },
+    {
+      "endpoint": "tutoring/offers",
+      "attempt": 3,
+      "status": 200,
+      "totalMs": 3642.271200000003,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e0452e2cc010-ATL",
+      "itemCount": 0,
+      "bodyBytes": 75,
+      "valid": true
+    },
+    {
+      "endpoint": "tutoring/offers",
+      "attempt": 4,
+      "status": 200,
+      "totalMs": 457.0037000000011,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e0487e39bcfc-ATL",
+      "itemCount": 0,
+      "bodyBytes": 75,
+      "valid": true
+    },
+    {
+      "endpoint": "tutoring/offers",
+      "attempt": 5,
+      "status": 200,
+      "totalMs": 348.7390000000014,
+      "edgeCache": "HIT",
+      "cacheControl": "public, max-age=30, s-maxage=120, stale-while-revalidate=300",
+      "cfRay": "a6a1e04b5e074429-ATL",
+      "itemCount": 0,
+      "bodyBytes": 75,
+      "valid": true
+    }
+  ],
+  "reachableIp": "172.67.192.97",
+  "finishedAtUtc": "2026-12-15T02:04:10.204Z"
+}

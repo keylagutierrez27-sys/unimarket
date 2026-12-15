@@ -96,7 +96,15 @@ if (reachable)
             });
           },
         );
-        req.on('error', reject);
+        req.on('error', (error) =>
+          fulfill({
+            endpoint,
+            attempt,
+            status: 0,
+            totalMs: performance.now() - start,
+            error: String(error),
+          }),
+        );
         req.setTimeout(12000, () => req.destroy(new Error('timeout')));
       });
       result.cacheProbes.push(row);

@@ -74,7 +74,11 @@ export function exportLoadSummary(data, run, environment = __ENV) {
     '| Alcance | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos HTTP % |',
     '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...rows.map(([title, trend, errors, requests]) => {
-      if (!requests && !executed) return '| ' + title + ' | N/D | N/D | N/D | N/D | N/D | N/D |';
+      if (
+        (!requests && !executed) ||
+        (requests === 'steady_reqs' && !(value('steady_reqs').count > 0))
+      )
+        return '| ' + title + ' | N/D | N/D | N/D | N/D | N/D | N/D |';
       const m = value(trend);
       return (
         '| ' +
@@ -84,13 +88,25 @@ export function exportLoadSummary(data, run, environment = __ENV) {
           format(m['p(90)']),
           format(m['p(95)']),
           format(m['p(99)']),
-          requests ? format(value(requests).rate) : 'Ver métricas globales',
+          requests
+            ? format(
+                requests === 'steady_reqs' && run.holdSeconds
+                  ? value(requests).count / run.holdSeconds
+                  : value(requests).rate,
+              )
+            : 'Ver métricas globales',
           format(value(errors).rate * 100),
         ].join(' | ') +
         ' |'
       );
     }),
     '',
+    ...(run.model === 'mixed-v2'
+      ? [
+          'La tasa de meseta se calcula como peticiones steady / duración planificada de meseta; interpretar solo si se completó. Las tasas Counter originales de k6 usan la duración global y permanecen en el JSON.',
+          '',
+        ]
+      : []),
     '- Iteraciones VU completadas: ' + (value('iterations').count ?? 0),
     '- Peticiones totales: ' + (value('http_reqs').count ?? 'N/D'),
     ...(!executed

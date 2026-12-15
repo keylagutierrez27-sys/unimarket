@@ -1,0 +1,1603 @@
+{
+  "baseUrl": "https://unimarket.unimarket-unsch.workers.dev",
+  "generatedAtUtc": "2026-12-15T02:14:42.279Z",
+  "accredited": false,
+  "runs": [
+    {
+      "runId": "20261214-v2-10000",
+      "requestedVus": 10000,
+      "smoke": false,
+      "peak": 0,
+      "fullHold": false,
+      "completed": false,
+      "passed": false,
+      "exitCode": 107,
+      "elapsedSeconds": 0.628266,
+      "latency": {
+        "avg": 195.6501,
+        "min": 195.6501,
+        "med": 195.6501,
+        "max": 195.6501,
+        "p(50)": 195.6501,
+        "p(90)": 195.6501,
+        "p(95)": 195.6501,
+        "p(99)": 195.6501
+      },
+      "failed": {
+        "rate": 1,
+        "passes": 1,
+        "fails": 0
+      },
+      "requests": {
+        "rate": 1.5916825039075806,
+        "count": 1
+      },
+      "vusMax": 10000,
+      "serverErrors": {
+        "passes": 0,
+        "fails": 0,
+        "rate": 0
+      },
+      "networkErrors": {},
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {
+        "count": 0,
+        "rate": 0
+      },
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        },
+        "catalog_search": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        },
+        "tutoring_offers": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        },
+        "auth_session": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "rate": 0,
+            "count": 0
+          },
+          "hit": {},
+          "steadyLatency": {
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "checks",
+          "condition": "rate>0.99"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog_search}",
+          "condition": "count>0"
+        },
+        {
+          "name": "steady_reqs",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:auth_session}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:tutoring_offers}",
+          "condition": "count>0"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 2714804224,
+        "minFreeBytes": 3409670144,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-2000",
+      "requestedVus": 2000,
+      "smoke": false,
+      "peak": 2000,
+      "fullHold": true,
+      "completed": true,
+      "passed": true,
+      "exitCode": 0,
+      "elapsedSeconds": 285.5568351,
+      "latency": {
+        "max": 9144.7107,
+        "p(50)": 317.4945,
+        "p(90)": 389.00579999999997,
+        "p(95)": 411.914845,
+        "p(99)": 557.045199000001,
+        "avg": 334.27845368903945,
+        "min": 152.6945,
+        "med": 317.4945
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 168472
+      },
+      "requests": {
+        "count": 168472,
+        "rate": 589.9771229114592
+      },
+      "vusMax": 2000,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 168467
+      },
+      "networkErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 168467
+      },
+      "steadyLatency": {
+        "p(50)": 316.745,
+        "p(90)": 386.81970000000007,
+        "p(95)": 408.52074999999996,
+        "p(99)": 499.70553399999955,
+        "avg": 332.1760938454525,
+        "min": 152.6945,
+        "med": 316.745,
+        "max": 9144.7107
+      },
+      "steadyFailed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 102867
+      },
+      "steadyRequests": {
+        "count": 102867,
+        "rate": 360.2330161838945
+      },
+      "steadyOffset": {
+        "value": 120.73500000000001,
+        "min": 0.1769999999999925,
+        "max": 120.73500000000001
+      },
+      "steadyVus": {
+        "min": 1988,
+        "max": 2000,
+        "value": 1988
+      },
+      "endpoints": {
+        "catalog": {
+          "latency": {
+            "med": 315.8087,
+            "max": 9144.7107,
+            "p(50)": 315.8087,
+            "p(90)": 346.30742999999995,
+            "p(95)": 377.61053999999996,
+            "p(99)": 587.1688119999985,
+            "avg": 328.1176953003432,
+            "min": 153.442
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 75814
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 75814,
+            "rate": 265.49530839789026
+          },
+          "hit": {
+            "rate": 0.999749386656818,
+            "passes": 75795,
+            "fails": 19
+          },
+          "steadyLatency": {
+            "p(95)": 372.02188499999994,
+            "p(99)": 536.3277050000004,
+            "avg": 326.2871764117493,
+            "min": 153.442,
+            "med": 315.0613,
+            "max": 9144.7107,
+            "p(50)": 315.0613,
+            "p(90)": 344.12470999999994
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 46290
+          }
+        },
+        "catalog_search": {
+          "latency": {
+            "min": 152.6945,
+            "med": 316.5923,
+            "max": 1745.5471,
+            "p(50)": 316.5923,
+            "p(90)": 346.13779999999997,
+            "p(95)": 367.7641599999999,
+            "p(99)": 530.404072,
+            "avg": 325.5420090585316
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 42115
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 42115,
+            "rate": 147.48377493836426
+          },
+          "hit": {
+            "rate": 0.9995963433456013,
+            "passes": 42098,
+            "fails": 17
+          },
+          "steadyLatency": {
+            "min": 152.6945,
+            "med": 315.9447,
+            "max": 1601.405,
+            "p(50)": 315.9447,
+            "p(90)": 344.46214,
+            "p(95)": 363.90945,
+            "p(99)": 461.90747,
+            "avg": 322.8894188848729
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 25719
+          }
+        },
+        "tutoring_offers": {
+          "latency": {
+            "med": 316.59405000000004,
+            "max": 2017.8954,
+            "p(50)": 316.59405000000004,
+            "p(90)": 343.50083,
+            "p(95)": 362.49215,
+            "p(99)": 501.68552099999937,
+            "avg": 323.91642560845594,
+            "min": 153.8516
+          },
+          "failed": {
+            "fails": 33692,
+            "rate": 0,
+            "passes": 0
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 33692,
+            "rate": 117.98701995069142
+          },
+          "hit": {
+            "rate": 0.999821916181883,
+            "passes": 33686,
+            "fails": 6
+          },
+          "steadyLatency": {
+            "p(99)": 417.20416900000055,
+            "avg": 321.5664368753651,
+            "min": 153.8516,
+            "med": 315.96,
+            "max": 1612.4977,
+            "p(50)": 315.96,
+            "p(90)": 341.91424,
+            "p(95)": 359.41865
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 20572
+          }
+        },
+        "auth_session": {
+          "latency": {
+            "p(50)": 397.11805,
+            "p(90)": 431.0036,
+            "p(95)": 449.330625,
+            "p(99)": 550.1094549999992,
+            "avg": 404.5471312774538,
+            "min": 365.1308,
+            "med": 397.11805,
+            "max": 1249.9755
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 16846
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 16846,
+            "rate": 58.99350997534571
+          },
+          "hit": {},
+          "steadyLatency": {
+            "avg": 403.1175525763174,
+            "min": 365.1308,
+            "med": 396.62535,
+            "max": 1170.093,
+            "p(50)": 396.62535,
+            "p(90)": 430.08165,
+            "p(95)": 446.34810000000004,
+            "p(99)": 504.4219
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 10286
+          }
+        }
+      },
+      "thresholdsFailed": [],
+      "resources": {
+        "peakRssBytes": 1332842496,
+        "minFreeBytes": 4280397824,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-5000",
+      "requestedVus": 5000,
+      "smoke": false,
+      "peak": 3735,
+      "fullHold": false,
+      "completed": false,
+      "passed": false,
+      "exitCode": 103,
+      "elapsedSeconds": 102.6850269,
+      "latency": {
+        "p(50)": 835.1754,
+        "p(90)": 3747.0697,
+        "p(95)": 4404.6271,
+        "p(99)": 6153.647179999995,
+        "avg": 1550.7735423127012,
+        "min": 0,
+        "med": 835.1754,
+        "max": 20006.9227
+      },
+      "failed": {
+        "fails": 1743,
+        "rate": 0.9601518026565465,
+        "passes": 41998
+      },
+      "requests": {
+        "count": 43741,
+        "rate": 425.9725231663741
+      },
+      "vusMax": 5000,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 43736
+      },
+      "networkErrors": {
+        "fails": 43699,
+        "rate": 0.0008459850009145784,
+        "passes": 37
+      },
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {
+        "count": 0,
+        "rate": 0
+      },
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {
+            "med": 826.54615,
+            "max": 20006.9227,
+            "p(50)": 826.54615,
+            "p(90)": 3743.9029600000003,
+            "p(95)": 4407.858235000001,
+            "p(99)": 6146.385948999998,
+            "avg": 1546.9434254191594,
+            "min": 0
+          },
+          "failed": {
+            "rate": 0.9601158418859872,
+            "passes": 18897,
+            "fails": 785
+          },
+          "statuses": {
+            "0": 18,
+            "429": 18879,
+            "503": 0
+          },
+          "requests": {
+            "count": 19682,
+            "rate": 191.67351457352544
+          },
+          "hit": {
+            "rate": 1,
+            "passes": 785,
+            "fails": 0
+          },
+          "steadyLatency": {
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0
+          },
+          "steadyFailed": {
+            "fails": 0,
+            "rate": 0,
+            "passes": 0
+          }
+        },
+        "catalog_search": {
+          "latency": {
+            "p(99)": 6205.110000000001,
+            "avg": 1553.0678313304743,
+            "min": 0,
+            "med": 856.1635,
+            "max": 20001.6672,
+            "p(50)": 856.1635,
+            "p(90)": 3745.1059,
+            "p(95)": 4400.492200000001
+          },
+          "failed": {
+            "rate": 0.9603689160807232,
+            "passes": 10517,
+            "fails": 434
+          },
+          "statuses": {
+            "0": 10,
+            "429": 10507,
+            "503": 0
+          },
+          "requests": {
+            "count": 10951,
+            "rate": 106.6465124527323
+          },
+          "hit": {
+            "rate": 1,
+            "passes": 434,
+            "fails": 0
+          },
+          "steadyLatency": {
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        },
+        "tutoring_offers": {
+          "latency": {
+            "p(50)": 850.12815,
+            "p(90)": 3730.74222,
+            "p(95)": 4378.091949999998,
+            "p(99)": 6035.726768999968,
+            "avg": 1550.8771613641557,
+            "min": 0,
+            "med": 850.12815,
+            "max": 20004.7996
+          },
+          "failed": {
+            "rate": 0.9602883955138476,
+            "passes": 8391,
+            "fails": 347
+          },
+          "statuses": {
+            "0": 7,
+            "429": 8384,
+            "503": 0
+          },
+          "requests": {
+            "count": 8738,
+            "rate": 85.09517174796592
+          },
+          "hit": {
+            "fails": 0,
+            "rate": 1,
+            "passes": 347
+          },
+          "steadyLatency": {
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        },
+        "auth_session": {
+          "latency": {
+            "med": 819.713,
+            "max": 20000.493,
+            "p(50)": 819.713,
+            "p(90)": 3781.38034,
+            "p(95)": 4436.267320000001,
+            "p(99)": 6220.511483999982,
+            "avg": 1563.338709576174,
+            "min": 0
+          },
+          "failed": {
+            "fails": 172,
+            "rate": 0.9605956471935854,
+            "passes": 4193
+          },
+          "statuses": {
+            "0": 2,
+            "429": 4191,
+            "503": 0
+          },
+          "requests": {
+            "count": 4365,
+            "rate": 42.508631801312795
+          },
+          "hit": {},
+          "steadyLatency": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0
+          },
+          "steadyFailed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          }
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "http_req_duration",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "steady_reqs",
+          "condition": "count>0"
+        },
+        {
+          "name": "http_req_duration{endpoint:catalog_search}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_duration{endpoint:auth_session}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "checks",
+          "condition": "rate>0.99"
+        },
+        {
+          "name": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_failed{endpoint:catalog_search}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed{endpoint:auth_session}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 3743436800,
+        "minFreeBytes": 1854697472,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-quota-guard",
+      "requestedVus": 20,
+      "smoke": true,
+      "peak": 0,
+      "fullHold": false,
+      "completed": false,
+      "passed": false,
+      "exitCode": 108,
+      "elapsedSeconds": 0.6008646999999999,
+      "latency": {
+        "p(99)": 197.2791,
+        "avg": 197.2791,
+        "min": 197.2791,
+        "med": 197.2791,
+        "max": 197.2791,
+        "p(50)": 197.2791,
+        "p(90)": 197.2791,
+        "p(95)": 197.2791
+      },
+      "failed": {
+        "rate": 1,
+        "passes": 1,
+        "fails": 0
+      },
+      "requests": {
+        "count": 1,
+        "rate": 1.664268178842924
+      },
+      "serverErrors": {
+        "passes": 0,
+        "fails": 0,
+        "rate": 0
+      },
+      "networkErrors": {},
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {},
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "catalog_search": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "tutoring_offers": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "rate": 0,
+            "count": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "auth_session": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "endpoint_requests{endpoint:catalog}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:auth_session}",
+          "condition": "count>0"
+        },
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "endpoint_requests{endpoint:tutoring_offers}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog_search}",
+          "condition": "count>0"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 35561472,
+        "minFreeBytes": 6220058624,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-smoke-fixedip",
+      "requestedVus": 20,
+      "smoke": true,
+      "peak": 0,
+      "fullHold": false,
+      "completed": false,
+      "passed": false,
+      "exitCode": 107,
+      "elapsedSeconds": 20.034642199999997,
+      "latency": {
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(50)": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "avg": 0
+      },
+      "failed": {
+        "passes": 1,
+        "fails": 0,
+        "rate": 1
+      },
+      "requests": {
+        "count": 1,
+        "rate": 0.04991354425086763
+      },
+      "vusMax": 20,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      },
+      "networkErrors": {},
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {},
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "catalog_search": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "tutoring_offers": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "auth_session": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "endpoint_requests{endpoint:auth_session}",
+          "condition": "count>0"
+        },
+        {
+          "name": "checks",
+          "condition": "rate>0.99"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:tutoring_offers}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog_search}",
+          "condition": "count>0"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 36900864,
+        "minFreeBytes": 5835026432,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-smoke-ip2",
+      "requestedVus": 20,
+      "smoke": true,
+      "peak": 20,
+      "fullHold": false,
+      "completed": true,
+      "passed": false,
+      "exitCode": 99,
+      "elapsedSeconds": 25.1399942,
+      "latency": {
+        "p(90)": 218.5833,
+        "p(95)": 299.18061999999975,
+        "p(99)": 472.7228359999996,
+        "avg": 58.87036400000001,
+        "min": 0,
+        "med": 0,
+        "max": 521.7011,
+        "p(50)": 0
+      },
+      "failed": {
+        "fails": 5,
+        "rate": 0.8,
+        "passes": 20
+      },
+      "requests": {
+        "count": 25,
+        "rate": 0.9944314147852906
+      },
+      "vusMax": 20,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 20
+      },
+      "networkErrors": {
+        "rate": 1,
+        "passes": 20,
+        "fails": 0
+      },
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {},
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0
+          },
+          "failed": {
+            "rate": 1,
+            "passes": 9,
+            "fails": 0
+          },
+          "statuses": {
+            "0": 9,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 9,
+            "rate": 0.3579953093227046
+          },
+          "hit": {
+            "passes": 0,
+            "fails": 0,
+            "rate": 0
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "catalog_search": {
+          "latency": {
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0
+          },
+          "failed": {
+            "rate": 1,
+            "passes": 5,
+            "fails": 0
+          },
+          "statuses": {
+            "0": 5,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 5,
+            "rate": 0.19888628295705812
+          },
+          "hit": {
+            "passes": 0,
+            "fails": 0,
+            "rate": 0
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "tutoring_offers": {
+          "latency": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0
+          },
+          "failed": {
+            "rate": 1,
+            "passes": 4,
+            "fails": 0
+          },
+          "statuses": {
+            "0": 4,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 4,
+            "rate": 0.1591090263656465
+          },
+          "hit": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 0
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "auth_session": {
+          "latency": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(50)": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "avg": 0
+          },
+          "failed": {
+            "rate": 1,
+            "passes": 2,
+            "fails": 0
+          },
+          "statuses": {
+            "0": 2,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 2,
+            "rate": 0.07955451318282325
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "http_req_failed{endpoint:tutoring_offers}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "checks",
+          "condition": "rate>0.99"
+        },
+        {
+          "name": "http_req_failed{endpoint:catalog_search}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed{endpoint:auth_session}",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "http_req_failed{endpoint:catalog}",
+          "condition": "rate<0.01"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 43003904,
+        "minFreeBytes": 5679251456,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-smoke-ipv6",
+      "requestedVus": 20,
+      "smoke": true,
+      "peak": 20,
+      "fullHold": false,
+      "completed": true,
+      "passed": false,
+      "exitCode": 99,
+      "elapsedSeconds": 16.304638699999998,
+      "latency": {
+        "p(95)": 677.7483299999998,
+        "p(99)": 889.5164700000003,
+        "avg": 390.83914466019434,
+        "min": 302.9593,
+        "med": 351.2651,
+        "max": 893.1562,
+        "p(50)": 351.2651,
+        "p(90)": 471.66364
+      },
+      "failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 103
+      },
+      "requests": {
+        "count": 103,
+        "rate": 6.317220632432658
+      },
+      "vusMax": 20,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 98
+      },
+      "networkErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 98
+      },
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {},
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {
+            "min": 310.4247,
+            "med": 346.8614,
+            "max": 829.9212,
+            "p(50)": 346.8614,
+            "p(90)": 447.9318800000001,
+            "p(95)": 625.8596999999995,
+            "p(99)": 764.1151960000004,
+            "avg": 376.3461511111111
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 45
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 45,
+            "rate": 2.7599507617424233
+          },
+          "hit": {
+            "rate": 1,
+            "passes": 45,
+            "fails": 0
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "catalog_search": {
+          "latency": {
+            "p(95)": 526.4615999999996,
+            "p(99)": 809.8748319999993,
+            "avg": 388.2474159999999,
+            "min": 302.9593,
+            "med": 341.467,
+            "max": 893.1562,
+            "p(50)": 341.467,
+            "p(90)": 439.95524
+          },
+          "failed": {
+            "passes": 0,
+            "fails": 25,
+            "rate": 0
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 25,
+            "rate": 1.5333059787457908
+          },
+          "hit": {
+            "passes": 25,
+            "fails": 0,
+            "rate": 1
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "tutoring_offers": {
+          "latency": {
+            "min": 315.7305,
+            "med": 346.366,
+            "max": 737.5997,
+            "p(50)": 346.366,
+            "p(90)": 397.5237600000002,
+            "p(95)": 543.326125,
+            "p(99)": 698.7449849999997,
+            "avg": 372.90299000000005
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 20
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 20,
+            "rate": 1.2266447829966327
+          },
+          "hit": {
+            "rate": 0.95,
+            "passes": 19,
+            "fails": 1
+          },
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "auth_session": {
+          "latency": {
+            "p(95)": 826.437385,
+            "p(99)": 877.8736369999999,
+            "avg": 507.55285,
+            "min": 395.5382,
+            "med": 414.73990000000003,
+            "max": 890.7327,
+            "p(50)": 414.73990000000003,
+            "p(90)": 762.14207
+          },
+          "failed": {
+            "rate": 0,
+            "passes": 0,
+            "fails": 8
+          },
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 8,
+            "rate": 0.49065791319865304
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "http_req_duration{endpoint:auth_session}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_duration{endpoint:tutoring_offers}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_duration",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_duration{endpoint:catalog_search}",
+          "condition": "p(95)<500"
+        },
+        {
+          "name": "http_req_duration{endpoint:catalog}",
+          "condition": "p(95)<500"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 48807936,
+        "minFreeBytes": 5759479808,
+        "stopReason": null
+      }
+    },
+    {
+      "runId": "20261214-v2-smoke",
+      "requestedVus": 20,
+      "smoke": true,
+      "peak": 0,
+      "fullHold": false,
+      "completed": false,
+      "passed": false,
+      "exitCode": 107,
+      "elapsedSeconds": 20.0311172,
+      "latency": {
+        "p(99)": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(50)": 0,
+        "p(90)": 0,
+        "p(95)": 0
+      },
+      "failed": {
+        "rate": 1,
+        "passes": 1,
+        "fails": 0
+      },
+      "requests": {
+        "rate": 0.04992232784699597,
+        "count": 1
+      },
+      "vusMax": 20,
+      "serverErrors": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 0
+      },
+      "networkErrors": {},
+      "steadyLatency": {},
+      "steadyFailed": {},
+      "steadyRequests": {},
+      "steadyOffset": {},
+      "steadyVus": {},
+      "endpoints": {
+        "catalog": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "catalog_search": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "tutoring_offers": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "rate": 0,
+            "count": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        },
+        "auth_session": {
+          "latency": {},
+          "failed": {},
+          "statuses": {
+            "0": 0,
+            "429": 0,
+            "503": 0
+          },
+          "requests": {
+            "count": 0,
+            "rate": 0
+          },
+          "hit": {},
+          "steadyLatency": {},
+          "steadyFailed": {}
+        }
+      },
+      "thresholdsFailed": [
+        {
+          "name": "endpoint_requests{endpoint:auth_session}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:tutoring_offers}",
+          "condition": "count>0"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog}",
+          "condition": "count>0"
+        },
+        {
+          "name": "checks",
+          "condition": "rate>0.99"
+        },
+        {
+          "name": "http_req_failed",
+          "condition": "rate<0.01"
+        },
+        {
+          "name": "endpoint_requests{endpoint:catalog_search}",
+          "condition": "count>0"
+        }
+      ],
+      "resources": {
+        "peakRssBytes": 39518208,
+        "minFreeBytes": 5853569024,
+        "stopReason": null
+      }
+    }
+  ],
+  "sha256": {
+    "20261214-v2-10000.console.txt": "156060f693c375de2c8acc679edeb7949e59d144bf1c4116387fa647082401b9",
+    "20261214-v2-10000.execution.json": "b555a5ea05a0b5988d27204615e184c02e3f9dd1bf94f5d3f502f3d623f0ddde",
+    "20261214-v2-10000.summary.json": "bafc09898883820882439c997828776047ca7cbf0d1b5bacba8ce8ffc567abd2",
+    "20261214-v2-2000.console.txt": "db0e4c172f7827f086ab718e1e7bc99271476feab4fc2e3668c29e4962340071",
+    "20261214-v2-2000.execution.json": "b0023777c1a856d44fda201469acce24f15f395bc806281a43a30753bc784f58",
+    "20261214-v2-2000.summary.json": "487711973ca9f2f0a30800bb3b76a6225c95f93b68077e0dd50b25f8a641a43a",
+    "20261214-v2-5000.console.txt": "590385f3d0b2ca3594b4aa51cb3cece775c240d66dca3998a8b20175ca35da03",
+    "20261214-v2-5000.execution.json": "74013f316bfa3fe5383c9da46ea73fe5e75c6da5e1cb05a6b608d91f8aea1740",
+    "20261214-v2-5000.summary.json": "a4148268386abf0e53407911941fe575a0147b6a447aea25a3d98b580c63ba7d",
+    "20261214-v2-control-events.json": "f02f5c55dca76792b90cbf418057787321b1758151c487d753c95e9fc31e641e",
+    "20261214-v2-deployment.json": "e80f6413e3a5a63ef55fe0283c8874200fbc33bb5f4f5ff880fee9c1f8e387a0",
+    "20261214-v2-edge-rejection.json": "7da3591496f7f32af1c435bad03990850f239a0d18568a606556ac0b3d37e04a",
+    "20261214-v2-final-health.json": "6805274a90c2247035d1723970567603a8ec3677db6a4d4fe3179adbfcc0cc62",
+    "20261214-v2-health-during-2000.json": "3070d122ed086d3080d6743a6413c258054a69c8c813be14b0e644b15383315e",
+    "20261214-v2-preflight.json": "e52dd6e02df0632935accdcb1cf70ae28910c94ce71b824fd079303224594b41",
+    "20261214-v2-quota-guard.console.txt": "fe6274fe1be39c5c81a6a29c20e3b6de040c002c814e177011b1a932d43dcbd6",
+    "20261214-v2-quota-guard.execution.json": "00be29dbe72cca0eb89abf906cb15719ae0fe8c7052444f6a852118f4b2d14f3",
+    "20261214-v2-quota-guard.summary.json": "782f9401a0bffddf03d019e311220e5533478e3fb3b8fe7aa9b01bccb5e0856f",
+    "20261214-v2-smoke-fixedip.console.txt": "29e328aa37ff196708c062d9421b4128b5a748924d2573f018d958b418471f56",
+    "20261214-v2-smoke-fixedip.execution.json": "24d65ab10cabe4352528d2b1267bf688d678d3a91c7d7632187eabaed1d211e2",
+    "20261214-v2-smoke-fixedip.summary.json": "b68ee701235c18460717488c5e14d60e6c5bf363e3447c9b6541c59fef0d4bfd",
+    "20261214-v2-smoke-ip2.console.txt": "b6bab93b50f5d63aac75c30f0fb240d39e62f2e61b74e426c25f3f3c8244b1a6",
+    "20261214-v2-smoke-ip2.execution.json": "d9ee11189f54f43c46ee97e5f10ced5fdfa6874d8f42d71b0701bcfd91b4ccaf",
+    "20261214-v2-smoke-ip2.summary.json": "d8b0af575fa0c9bcc59e42c9a70408be4ddba924fa1c9d22973c7556b74eb4d6",
+    "20261214-v2-smoke-ipv6.console.txt": "7956cc16517d01f34b444b1f9eabb831ec893a440b09788f8348d54c0bb88521",
+    "20261214-v2-smoke-ipv6.execution.json": "97373884726ff18268452c5870d14d480228011482056fc0472f52a64393fc5b",
+    "20261214-v2-smoke-ipv6.summary.json": "8a178db5e7eed3f86244fe558a2e6b12246a844d5a05668874d467b1d7963496",
+    "20261214-v2-smoke.console.txt": "d80ba871a86d1e1663df5e538ee02ad3771e473ea4c0789f2e06a1062a02bdb9",
+    "20261214-v2-smoke.execution.json": "c5cb94ac68310e63b9dfab96b918162c79b6fbc69b83edc2488976b1b75d7bbc",
+    "20261214-v2-smoke.summary.json": "fb8b51b6eb5829bc38388b3571b44d035422432c6a6669028c0fe225afebb857"
+  }
+}

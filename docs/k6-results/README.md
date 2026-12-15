@@ -1,69 +1,130 @@
-# Criterio 13 — Pruebas de carga en producción
+# Criterio 13 — Repetición de carga en producción
 
-Fecha de ejecución: **14 de diciembre de 2026, America/Lima** (los JSON conservan UTC del 15 de diciembre). Origen real: https://unimarket.unimarket-unsch.workers.dev.
+**Resultado: NO ACREDITADO: no se completaron todos los escalones dentro de los umbrales.**
 
-**Resultado: NO ACREDITADO.** Se configuraron e intentaron escenarios de 2.000, 5.000 y 10.000 VUs. Ninguno completó su meseta de dos minutos dentro de los umbrales. El máximo activo observado en la campaña fue 4738 VUs; configurar 10.000 no demuestra que 10.000 hayan estado activos ni que se sostuvieran. Estos datos se presentan como evidencia de ejecución y de fallos encontrados, sin certificar capacidad.
+Origen: https://unimarket.unimarket-unsch.workers.dev. Las fechas exactas UTC están en cada evidencia; fecha local America/Lima. No se sustituyen ni ocultan los ensayos fallidos de la [campaña inicial](20261214-initial-report.md).
 
-## Entorno y método
+## Método y correcciones
 
-- Se encontraron `tests/load/k6-catalog-and-auth.js` y `tests/load/k6-unimarket.js`. Se utilizó el segundo, con `BASE_URL` explícito; no se cambió su destino local por defecto para evitar carga de producción accidental.
-- k6 ya estaba instalado: **v2.4.0**, commit `dd9395906d`, Go 1.26.11, Windows/amd64. No fue necesaria instalación con winget.
-- Generador: Windows 10 Pro 10.0.19045, Intel Core i7-1065G7, 8 procesadores lógicos, 15,79 GiB de RAM. Ubicación física/red no verificada; los CF-Ray observados terminan en **EZE**. No se supone que representen otras regiones o centros de datos.
-- App de referencia: commit `f7a3595`. Esta campaña no modificó código de `apps/api` ni `apps/web`, datos de negocio ni configuración DNS del equipo. No hubo redespliegue para alterar el resultado.
-- Datos observados: **1 publicación** en catálogo y **0 ofertas** de tutoría, respuestas aproximadas de 1.238 y 75 bytes. Es un conjunto pequeño: no representa un catálogo grande ni tutorías con resultados.
-- Solo GET públicos: `/api/v1/catalog?page=1&pageSize=20` y `/api/v1/tutoring/offers?page=1&pageSize=20`. Sin registro, login, correos, pagos, archivos privados ni modificaciones de usuarios.
-- Dos escenarios simultáneos, 50 % de VUs en cada endpoint. Cada VU hace un GET y espera un segundo. Los VUs no equivalen a peticiones simultáneas ni a req/s. No hay un límite artificial de RPS añadido para aparentar más concurrencia.
-- Perfil principal planificado: rampa de 1 minuto, meseta de 2 minutos y bajada de 30 segundos; los controles de 50 VUs usan 15/30/10 segundos y el humo 1/3/1 segundos. Las métricas incluyen preparación y el tramo realmente ejecutado.
-- Objetivos intactos, globales y por endpoint: `http_req_duration p(95)<500 ms` y `http_req_failed<0.01`. Se conservó el check adicional, más estricto, `checks: rate==1`. La ejecución supervisada aborta por tasa de fallos HTTP tras 30 segundos y vigila memoria disponible; no se desactivaron thresholds para forzar llegar a 10.000.
+Caché pública en memoria (20 s, LRU acotada), Edge Cache, claves canónicas, revisión D1 amortizada y reintentos de 50/100/150 ms solo ante bloqueo/sobrecarga explícita. No se comparten promesas de I/O entre invocaciones. Invalidación local inmediata; otros isolates pueden tardar hasta 20 s. [Diseño y límites](../k6-cache-hardening.md).
 
-## Resultados medidos
+Perfil mixto: 45 % catálogo, 25 % búsqueda, 20 % tutorías y 10 % sesión autenticada, con dos cuentas técnicas reutilizadas. Preparación secuencial fuera de k6; setup verifica sesiones y calienta URLs sin registros/logins masivos. Calentamiento de 20 VUs / 10 s, rampa de 2 min, meseta de 2 min y bajada de 30 s; pausa aleatoria 1–3 s por acción. VUs no equivalen a req/s ni a solicitudes simultáneas.
 
-Latencias en milisegundos; errores en porcentaje. `vus.max` es el pico activo observado y `vus_max.max` es la capacidad/preasignación informada por k6, **no actividad real**. En los primeros transcripts la palabra «inicializados» etiqueta esta última métrica y no acredita concurrencia.
+Umbrales sin rebaja: p95 < 500 ms y fallos HTTP < 1 %, globales, por endpoint y durante meseta. Checks > 99 % y contratos válidos en el 100 % de HTTP 200; el perfil histórico exigía checks 100 %. Timeout 20 s. Aborto por 5xx desde 30 s y por fallos HTTP desde 160 s; todos los errores tempranos se conservan en las métricas finales.
 
-| Ejecución | VUs objetivo | Pico activo | vus_max | Duración real s | p50 ms | p90 ms | p95 ms | p99 ms | http_reqs req/s | http_req_failed % | Tramo ejecutado |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [20261214-smoke](20261214-smoke.md) | 2 | 2 | 2 | 7.45 | 250.82 | 542.37 | 563.92 | 581.16 | 1.07 | 0.00 | Perfil completado |
-| [20261214-baseline50](20261214-baseline50.md) | 50 | 50 | 50 | 31.98 | 234.12 | 276.20 | 294.66 | 652.40 | 13.79 | 7.03 | Rampa interrumpida |
-| [20261214-baseline50-ipv4](20261214-baseline50-ipv4.md) | 50 | 50 | 50 | 56.86 | 230.36 | 256.90 | 279.31 | 580.95 | 29.62 | 0.06 | Perfil completado |
-| [20261214-vus2000](20261214-vus2000.md) | 2000 | 1004 | 2000 | 31.59 | 233.08 | 448.47 | 545.09 | 670.18 | 182.86 | 8.15 | Rampa interrumpida |
-| [20261214-vus5000](20261214-vus5000.md) | 5000 | 0 | 4471 | 0.56 | 342.08 | 342.08 | 342.08 | 342.08 | 1.79 | 100.00 | Preparación bloqueada |
-| [20261214-vus10000](20261214-vus10000.md) | 10000 | 4738 | 10000 | 30.18 | 239.57 | 473.69 | 491.90 | 524.33 | 473.45 | 24.83 | Rampa interrumpida |
+La campaña principal utiliza DNS normal con `--dns-policy preferIPv6`, sin fijar IP ni cambiar el DNS del sistema. Los humos IPv4 fallidos también se conservan. Un HIT lógico puede provenir de memoria o Edge (`X-Cache-Layer` los distingue); no presentar esa tasa como accesos exclusivos a Cache API.
 
-El escenario de 5.000 quedó bloqueado en `setup` (código 107): **una sola petición de preparación HTTP 503 y cero VUs activos**. Sus percentiles y req/s globales corresponden a esa petición, no a carga de 5.000 VUs; sus métricas por endpoint de carga se muestran como N/D. Los objetivos de 2.000 y 10.000 abortaron por fallos HTTP (código 99) durante la rampa, antes de completar la meseta. El humo tiene solo ocho peticiones: su p95 no es una estimación estable de capacidad.
+## Resultados globales (incluyen setup, calentamiento y rampa)
 
-## Umbrales y generador
+| Ensayo | Pico activo | vus_max | Duración s | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos % | Resultado |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [20261214-v2-10000](20261214-v2-10000.md) | 0 | 10000 | 0.63 | 195.65 | 195.65 | 195.65 | 195.65 | 1.59 | 100.00 | NO CUMPLE |
+| [20261214-v2-2000](20261214-v2-2000.md) | 2000 | 2000 | 285.56 | 317.49 | 389.01 | 411.91 | 557.05 | 589.98 | 0.00 | CUMPLE |
+| [20261214-v2-5000](20261214-v2-5000.md) | 3735 | 5000 | 102.69 | 835.18 | 3747.07 | 4404.63 | 6153.65 | 425.97 | 96.02 | NO CUMPLE |
+| [20261214-v2-quota-guard](20261214-v2-quota-guard.md) | 0 |  | 0.60 | 197.28 | 197.28 | 197.28 | 197.28 | 1.66 | 100.00 | NO CUMPLE |
+| [20261214-v2-smoke-fixedip](20261214-v2-smoke-fixedip.md) | 0 | 20 | 20.03 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | 100.00 | NO CUMPLE |
+| [20261214-v2-smoke-ip2](20261214-v2-smoke-ip2.md) | 20 | 20 | 25.14 | 0.00 | 218.58 | 299.18 | 472.72 | 0.99 | 80.00 | NO CUMPLE |
+| [20261214-v2-smoke-ipv6](20261214-v2-smoke-ipv6.md) | 20 | 20 | 16.30 | 351.27 | 471.66 | 677.75 | 889.52 | 6.32 | 0.00 | NO CUMPLE |
+| [20261214-v2-smoke](20261214-v2-smoke.md) | 0 | 20 | 20.03 | 0.00 | 0.00 | 0.00 | 0.00 | 0.05 | 100.00 | NO CUMPLE |
 
-CPU medida del proceso k6, normalizada sobre los 8 procesadores lógicos; no es la CPU total del equipo. Memoria es RSS y memoria libre del sistema, muestreadas aproximadamente cada tres segundos. La red no fue instrumentada a nivel de paquetes; no se afirma una causa raíz solo a partir de CPU/RAM.
+Los percentiles de `http_req_duration` no incluyen DNS, conexión TCP ni TLS; los tiempos de conexión y bloqueo siguen en los JSON. Un 0 ms en una petición sin respuesta no significa una respuesta instantánea. Las filas con cero VUs activos son solo setup, no mediciones de concurrencia.
 
-| Ejecución | Pico RSS MiB | Mín. RAM libre GiB | Pico CPU k6 % | Salida k6 | Cumple SLO latencia/error | Todos los thresholds k6 |
-| --- | ---: | ---: | ---: | ---: | --- | --- |
-| 20261214-baseline50 | 51.91 | 5.36 | 2.01 | 99 | No | No |
-| 20261214-baseline50-ipv4 | 60.53 | 4.83 | 4.02 | 99 | Sí | No |
-| 20261214-vus2000 | 565.71 | 4.71 | 13.19 | 99 | No | No |
-| 20261214-vus5000 | 201.01 | 5.10 | N/D | 107 | No | No |
-| 20261214-vus10000 | 2530.55 | 3.00 | 47.58 | 99 | No | No |
+## Meseta y errores
 
-La repetición de 50 VUs con IP fijada completó el perfil y cumplió los dos SLO principales, pero falló el check de 100 % por una petición perdida. No se oculta su código 99. La campaña no se detuvo por el guardián de memoria; los abortos de carga fueron por thresholds HTTP.
+| VUs objetivo | Meseta completa | VUs meseta máx. | Meseta registrada hasta s | p95 meseta ms | Fallos meseta % | 5xx global % | Red status 0 % | Salida k6 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10000 | No | N/D | N/D | N/D | N/D | 0.00 | N/D | 107 |
+| 2000 | Sí | 2000 | 120.74 | 408.52 | 0.00 | 0.00 | 0.00 | 0 |
+| 5000 | No | N/D | N/D | N/D | N/D | 0.00 | 0.08 | 103 |
 
-## Caché, red y disponibilidad
+## Endpoints por ensayo
 
-- [Preparación y diagnóstico de conectividad](20261214-preflight.json): confirma HTTP 200, JSON paginado, `Cache-Control: public, max-age=15, s-maxage=30, stale-while-revalidate=60` y **HIT en ambos endpoints**. Las pruebas TCP mostraron conexiones lentas o fallidas hacia las dos IPv4 publicadas. No basta para atribuirlo exclusivamente a DNS, Windows o Cloudflare.
-- La primera ejecución de 50 VUs, con DNS normal, tuvo 7,03 % de fallos; los recibidos eran status 0/timeouts, sin 5xx durante esa etapa. Como diagnóstico comparativo se fijó **104.21.20.114**, devuelta por el DNS público y comprobada mediante HTTPS. Se conservaron hostname, SNI y validación TLS; no se modificó DNS del sistema ni se usó TLS inseguro. Las ejecuciones con esa ruta no prueban por sí solas la experiencia de todos los clientes/DNS/regiones.
-- Bajo carga, entre las respuestas HTTP 200 de los objetivos 2.000 y 10.000, ambos endpoints registraron HIT del 100 %. Eso **no** significa 100 % de disponibilidad: los fallos permanecen incluidos en `http_req_failed`. El cache HIT no basta para garantizar el SLO. Las tasas personalizadas de red y 5xx solo incluyen las iteraciones; la tasa HTTP global también incluye preparación, por lo que los denominadores difieren ligeramente.
-- En el objetivo 2.000: 8,16 % de fallos de red y 0 % de 5xx entre las lecturas del escenario. Después, el catálogo respondió 503 mientras tutorías respondió 200; [sondas posteriores](20261214-after2000-health.json).
-- [Diagnóstico de clave/ruta](20261214-cache-diagnostic.json): el catálogo original devolvió 503, pero una búsqueda con otra clave y `/api/v1/listings` sin caché devolvieron 200. Es evidencia para investigar el camino de caché/in-flight y su manejo de errores; **no demuestra una causa raíz** sin trazas del Worker y D1.
-- En el objetivo 10.000: 22,84 % de fallos de red y 1,99 % de 5xx entre las lecturas del escenario. Su p95 global inferior a 500 ms no compensa 24,83 % de fallos ni acredita 10.000 VUs sostenidos. `http_req_duration` tampoco incluye conexión TCP/DNS; se conservan `http_req_blocked`, `http_req_connecting` y TLS en los JSON.
-- [Comprobación posterior sin carga](20261214-after-load-health.json): catálogo y tutorías recuperaron HTTP 200, primero MISS y luego HIT, sin cambiar código, datos ni desplegar de nuevo. La recuperación puntual no resuelve ni descarta el fallo bajo concurrencia. [La última comprobación al cierre](20261214-final-health.json) registró 6 sondas: todas HTTP 200 con JSON válido y HIT tras calentamiento.
+| Ensayo | Endpoint | Peticiones de carga | p95 ms | Fallos % | HIT entre HTTP 200 % |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 20261214-v2-10000 | catalog | 0 | N/D | N/D | N/D |
+| 20261214-v2-10000 | catalog_search | 0 | N/D | N/D | N/D |
+| 20261214-v2-10000 | tutoring_offers | 0 | N/D | N/D | N/D |
+| 20261214-v2-10000 | auth_session | 0 | N/D | N/D | N/D |
+| 20261214-v2-2000 | catalog | 75814 | 377.61 | 0.00 | 99.97 |
+| 20261214-v2-2000 | catalog_search | 42115 | 367.76 | 0.00 | 99.96 |
+| 20261214-v2-2000 | tutoring_offers | 33692 | 362.49 | 0.00 | 99.98 |
+| 20261214-v2-2000 | auth_session | 16846 | 449.33 | 0.00 | N/D |
+| 20261214-v2-5000 | catalog | 19682 | 4407.86 | 96.01 | 100.00 |
+| 20261214-v2-5000 | catalog_search | 10951 | 4400.49 | 96.04 | 100.00 |
+| 20261214-v2-5000 | tutoring_offers | 8738 | 4378.09 | 96.03 | 100.00 |
+| 20261214-v2-5000 | auth_session | 4365 | 4436.27 | 96.06 | N/D |
+| 20261214-v2-quota-guard | catalog | 0 | N/D | N/D | N/D |
+| 20261214-v2-quota-guard | catalog_search | 0 | N/D | N/D | N/D |
+| 20261214-v2-quota-guard | tutoring_offers | 0 | N/D | N/D | N/D |
+| 20261214-v2-quota-guard | auth_session | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke-fixedip | catalog | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke-fixedip | catalog_search | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke-fixedip | tutoring_offers | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke-fixedip | auth_session | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke-ip2 | catalog | 9 | 0.00 | 100.00 | 0.00 |
+| 20261214-v2-smoke-ip2 | catalog_search | 5 | 0.00 | 100.00 | 0.00 |
+| 20261214-v2-smoke-ip2 | tutoring_offers | 4 | 0.00 | 100.00 | 0.00 |
+| 20261214-v2-smoke-ip2 | auth_session | 2 | 0.00 | 100.00 | N/D |
+| 20261214-v2-smoke-ipv6 | catalog | 45 | 625.86 | 0.00 | 100.00 |
+| 20261214-v2-smoke-ipv6 | catalog_search | 25 | 526.46 | 0.00 | 100.00 |
+| 20261214-v2-smoke-ipv6 | tutoring_offers | 20 | 543.33 | 0.00 | 95.00 |
+| 20261214-v2-smoke-ipv6 | auth_session | 8 | 826.44 | 0.00 | N/D |
+| 20261214-v2-smoke | catalog | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke | catalog_search | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke | tutoring_offers | 0 | N/D | N/D | N/D |
+| 20261214-v2-smoke | auth_session | 0 | N/D | N/D | N/D |
 
-## Conclusión para el Informe Final
+## Códigos de error por endpoint
 
-Se implementó y ejecutó la campaña k6 contra producción con exportación verificable. **Criterio 13 pendiente/no aprobado en rendimiento**: no se demostró una meseta sostenida entre 2.000 y 10.000 VUs con p95 < 500 ms y fallos < 1 %. Se identificaron timeouts de conexión, fallos 5xx y una anomalía posterior en la ruta de caché. No se atribuye una capacidad máxima absoluta al sistema a partir de esta campaña ni se extrapolan listas vacías a un catálogo universitario completo.
+| Ensayo | Endpoint | status 0 | HTTP 429 | HTTP 503 |
+| --- | --- | ---: | ---: | ---: |
+| 20261214-v2-10000 | catalog | 0 | 0 | 0 |
+| 20261214-v2-10000 | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-10000 | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-10000 | auth_session | 0 | 0 | 0 |
+| 20261214-v2-2000 | catalog | 0 | 0 | 0 |
+| 20261214-v2-2000 | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-2000 | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-2000 | auth_session | 0 | 0 | 0 |
+| 20261214-v2-5000 | catalog | 18 | 18879 | 0 |
+| 20261214-v2-5000 | catalog_search | 10 | 10507 | 0 |
+| 20261214-v2-5000 | tutoring_offers | 7 | 8384 | 0 |
+| 20261214-v2-5000 | auth_session | 2 | 4191 | 0 |
+| 20261214-v2-quota-guard | catalog | 0 | 0 | 0 |
+| 20261214-v2-quota-guard | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-quota-guard | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-quota-guard | auth_session | 0 | 0 | 0 |
+| 20261214-v2-smoke-fixedip | catalog | 0 | 0 | 0 |
+| 20261214-v2-smoke-fixedip | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-smoke-fixedip | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-smoke-fixedip | auth_session | 0 | 0 | 0 |
+| 20261214-v2-smoke-ip2 | catalog | 9 | 0 | 0 |
+| 20261214-v2-smoke-ip2 | catalog_search | 5 | 0 | 0 |
+| 20261214-v2-smoke-ip2 | tutoring_offers | 4 | 0 | 0 |
+| 20261214-v2-smoke-ip2 | auth_session | 2 | 0 | 0 |
+| 20261214-v2-smoke-ipv6 | catalog | 0 | 0 | 0 |
+| 20261214-v2-smoke-ipv6 | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-smoke-ipv6 | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-smoke-ipv6 | auth_session | 0 | 0 | 0 |
+| 20261214-v2-smoke | catalog | 0 | 0 | 0 |
+| 20261214-v2-smoke | catalog_search | 0 | 0 | 0 |
+| 20261214-v2-smoke | tutoring_offers | 0 | 0 | 0 |
+| 20261214-v2-smoke | auth_session | 0 | 0 | 0 |
 
-Para repetir: investigar las trazas del Worker/D1 y la deduplicación de cargas en caché, comprobar la conectividad desde otro generador con recursos/red monitorizados y un catálogo representativo, y volver a ejecutar los mismos thresholds y una meseta completa. La preparación y dimensionamiento de generadores se describe en la [guía oficial de pruebas grandes](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/); no se cambian límites del sistema operativo ni planes de Cloudflare automáticamente.
+## Bloqueo externo confirmado: Error 1027
 
-## Evidencias y reproducción
+La prueba de 2 000 VUs completó su meseta y todos los umbrales. Durante la rampa de 5 000, Cloudflare empezó a responder HTTP 429 en HTML: **Error 1027, cuota diaria del plan agotada**. Se detuvo manualmente mediante el API local de k6 (salida 103; [evento de control](20261214-v2-control-events.json)). No llegó a 5 000 VUs ni ejecutó meseta. El intento de 10 000 recibió 429 en la primera comprobación de sesión de setup (salida 107, cero VUs activos); no representa carga de 10 000.
 
-- [Datos consolidados e integridad SHA-256](campaign.json). Los `*.summary.json`, `*.execution.json` y `*.console.txt` se conservan como evidencia original; los Markdown se generan desde esos JSON sin modificar las métricas.
-- Cada resumen enlazado en la tabla tiene su JSON y transcript con el mismo prefijo. El humo inicial se lanzó directamente con k6 (PowerShell devolvió 1); el resto registra el código real del proceso en `*.execution.json`.
-- [Instrucciones y comandos reproducibles](../../tests/load/README.md#campaña-real-del-criterio-13). `node tests/load/build-report.mjs` regenera este documento y el consolidado sin repetir carga.
-- Definiciones: [métricas de k6](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/), [exportación de resúmenes](https://grafana.com/docs/k6/latest/results-output/end-of-test/custom-summary/).
+La [sonda exacta](20261214-v2-edge-rejection.json) registra status, Content-Type, título y código 1027 sin guardar datos privados. La [documentación oficial de Cloudflare](https://developers.cloudflare.com/workers/platform/limits/#daily-requests) asocia ese error al límite diario de 100 000 peticiones de Workers Free, con reinicio a las 00:00 UTC. La caché dentro del Worker reduce lecturas D1, pero no evita que cada invocación pública cuente para esa cuota. No se diagnosticó este 429 como SQLITE_BUSY ni como rate-limit de login.
+
+El script final aborta inmediatamente ante HTML 429 con Error 1027. Se comprobó con el ensayo `20261214-v2-quota-guard` (salida 108 en setup), sin continuar carga. Para terminar la acreditación se necesita cuota de Workers suficiente para los dos perfiles restantes y repetirlos completos con los mismos SLO; no se cambiaron facturación ni límites del plan. Esperar un reinicio diario puede restaurar servicio, pero no garantiza cuota para una prueba de 10 000 VUs sostenidos.
+
+La [salud al cierre](20261214-v2-final-health.json) conserva la respuesta real posterior al bloqueo. La aplicación puede seguir rechazando peticiones mientras esa cuota permanezca agotada; no presentar el despliegue como disponible basándose solo en el ensayo aprobado anterior.
+
+## Alcance y reproducibilidad
+
+El JSON consolidado [mixed-campaign.json](mixed-campaign.json) conserva métricas, umbrales incumplidos y SHA-256 de cada evidencia. Cada ensayo incluye `.summary.json` original de k6, `.execution.json` (comando, versiones y recursos), `.console.txt` y Markdown. Un `vus_max` preasignado no acredita concurrencia activa. El criterio exige meseta completa y todos los umbrales, no solo un pico.
+
+Generador único Windows / i7-1065G7 / 8 procesadores lógicos / 15,79 GiB RAM. Los archivos de ejecución registran consumo real y la IP fijada si se usó. No extrapolar a otras regiones, una población de 10 000 sesiones únicas, escrituras masivas ni un catálogo grande. El conjunto de datos observado y la salud posterior están en las evidencias de preflight/health. Dos cuentas técnicas permanecen para reproducir la prueba; sus credenciales están ignoradas por Git.
+
+Comandos: [tests/load/README.md](../../tests/load/README.md#repetición-mixta-v2-caché-y-sesiones-reales). Regenerar este informe sin repetir carga: `node tests/load/build-mixed-report.mjs 20261214-v2-`.

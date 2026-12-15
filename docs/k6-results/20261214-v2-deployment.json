@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "cc26808",
+  "workerVersionId": "db2bf968-c44f-47c0-92f3-3e9f44c1a79b",
+  "baseUrl": "https://unimarket.unimarket-unsch.workers.dev",
+  "checks": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "apiVitest": 184,
+    "webVitest": 82
+  },
+  "changedApplication": "apps/api only",
+  "dnsPolicyCampaign": "preferIPv6; IPv4 failures retained separately",
+  "capturedAtUtc": "2026-12-15T02:05:06.016112+00:00"
+}

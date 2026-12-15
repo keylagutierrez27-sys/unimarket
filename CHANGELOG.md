@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-12-14 — Caché pública y repetición de carga
+
+- Caché pública acotada por isolate (20 s), claves canónicas y Edge TTL 120 s; no se comparten promesas de I/O entre peticiones. Invalidación local y revisión D1 amortizada con propagación de hasta 20 s.
+- Backoff D1 50/100/150 ms solo para bloqueo/sobrecarga explícita, diagnóstico 5xx sin datos sensibles y lecturas independientes de sesión en paralelo, manteniendo `no-store`.
+- Perfil k6 90/10 con sesiones técnicas reutilizadas, calentamiento y medición separada de meseta. Diagnóstico de IPv4/IPv6 y parada inmediata ante Error 1027.
+- Producción: 2000 VUs sostenidos durante dos minutos, p95 411,91 ms y 0 % fallos; 5000/10000 pendientes por cuota diaria de Workers Free (HTTP 429 / Error 1027). Se conservan todos los reportes, sin declarar acreditación completa.
+- Validación: TypeScript, build y 266 pruebas Vitest en verde; despliegue `db2bf968-c44f-47c0-92f3-3e9f44c1a79b` (fuente `cc26808`). [Resultados verificables](docs/k6-results/README.md).
+
 ## 2026-12-14 — Compra directa y seguimiento de operaciones
 
 - Revisión previa: productos y servicios compartían solicitud → primera versión → dos aceptaciones, y los formularios de versiones, pago, entrega y cancelación se mostraban juntos. Se separan los recorridos sin alterar el pago P2P externo ni la privacidad de comprobantes.

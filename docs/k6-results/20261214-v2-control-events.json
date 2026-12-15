@@ -1,0 +1,8 @@
+{
+  "runId": "20261214-v2-5000",
+  "atUtc": "2026-12-15T02:11:25.747Z",
+  "action": "PATCH http://127.0.0.1:6573/v1/status stopped=true",
+  "controlResponseStatus": 200,
+  "reason": "Manual stop after confirmed Cloudflare HTTP 429 / Error 1027 plan quota; not a natural profile completion.",
+  "rawExecutionExitCode": 103
+}

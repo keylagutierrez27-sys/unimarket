@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { exportLoadSummary } from './summary.js';
 const directory = 'docs/k6-results';
 const prefix = process.argv[2] || '20261214-v2-';
 const files = readdirSync(directory)
@@ -10,6 +11,11 @@ const format = (n) => (Number.isFinite(n) ? n.toFixed(2) : 'N/D');
 const runs = files.map((file) => {
   const data = parse(file),
     run = data.run;
+  const regenerated = exportLoadSummary(data, run, { RUN_ID: run.runId, RESULTS_DIR: directory });
+  writeFileSync(
+    directory + '/' + run.runId + '.md',
+    regenerated[directory + '/' + run.runId + '.md'],
+  );
   const execution = parse(file.replace('.summary.json', '.execution.json'));
   const metric = (name) => data.metrics[name]?.values || {};
   const thresholdsFailed = Object.entries(data.metrics).flatMap(([name, m]) =>
@@ -23,7 +29,7 @@ const runs = files.map((file) => {
     metric('steady_offset_seconds').max >= run.holdSeconds - 3 &&
     metric('steady_active_vus').max >= run.requestedVus;
   const completed =
-    execution.exitCode === 0 &&
+    [0, 99].includes(execution.exitCode) &&
     !execution.stopReason &&
     peak >= run.requestedVus &&
     (run.smoke || fullHold);
@@ -31,8 +37,14 @@ const runs = files.map((file) => {
     ['catalog', 'catalog_search', 'tutoring_offers', 'auth_session'].map((e) => [
       e,
       {
-        latency: metric('http_req_duration{endpoint:' + e + '}'),
-        failed: metric('http_req_failed{endpoint:' + e + '}'),
+        latency:
+          metric('endpoint_requests{endpoint:' + e + '}').count > 0
+            ? metric('http_req_duration{endpoint:' + e + '}')
+            : {},
+        failed:
+          metric('endpoint_requests{endpoint:' + e + '}').count > 0
+            ? metric('http_req_failed{endpoint:' + e + '}')
+            : {},
         statuses: Object.fromEntries(
           ['0', '429', '503'].map((s) => [
             s,
@@ -40,7 +52,10 @@ const runs = files.map((file) => {
           ]),
         ),
         requests: metric('endpoint_requests{endpoint:' + e + '}'),
-        hit: metric('edge_cache_hit{endpoint:' + e + '}'),
+        hit:
+          metric('endpoint_requests{endpoint:' + e + '}').count > 0
+            ? metric('edge_cache_hit{endpoint:' + e + '}')
+            : {},
         steadyLatency: metric('steady_req_duration{endpoint:' + e + '}'),
         steadyFailed: metric('steady_req_failed{endpoint:' + e + '}'),
       },
@@ -53,7 +68,7 @@ const runs = files.map((file) => {
     peak,
     fullHold,
     completed,
-    passed: completed && thresholdsFailed.length === 0,
+    passed: completed && execution.exitCode === 0 && thresholdsFailed.length === 0,
     exitCode: execution.exitCode,
     elapsedSeconds: data.state.testRunDurationMs / 1000,
     latency: metric('http_req_duration'),
@@ -62,15 +77,15 @@ const runs = files.map((file) => {
     vusMax: metric('vus_max').max,
     serverErrors: metric('server_errors'),
     networkErrors: metric('network_errors'),
-    steadyLatency: metric('steady_req_duration'),
-    steadyFailed: metric('steady_req_failed'),
+    steadyLatency: metric('steady_reqs').count > 0 ? metric('steady_req_duration') : {},
+    steadyFailed: metric('steady_reqs').count > 0 ? metric('steady_req_failed') : {},
     steadyRequests: metric('steady_reqs'),
-    steadyOffset: metric('steady_offset_seconds'),
-    steadyVus: metric('steady_active_vus'),
+    steadyOffset: metric('steady_reqs').count > 0 ? metric('steady_offset_seconds') : {},
+    steadyVus: metric('steady_reqs').count > 0 ? metric('steady_active_vus') : {},
     endpoints,
     thresholdsFailed,
     resources: {
-      peakRssBytes: Math.max(0, ...execution.samples.map((s) => s.rssBytes || 0)),
+      peakRssBytes: Math.max(0, ...execution.samples.map((s) => s.memoryBytes || 0)),
       minFreeBytes: Math.min(...execution.samples.map((s) => s.freeMemoryBytes)),
       stopReason: execution.stopReason,
     },
@@ -117,6 +132,8 @@ const lines = [
   '',
   'Umbrales sin rebaja: p95 < 500 ms y fallos HTTP < 1 %, globales, por endpoint y durante meseta. Checks > 99 % y contratos válidos en el 100 % de HTTP 200; el perfil histórico exigía checks 100 %. Timeout 20 s. Aborto por 5xx desde 30 s y por fallos HTTP desde 160 s; todos los errores tempranos se conservan en las métricas finales.',
   '',
+  'La campaña principal utiliza DNS normal con `--dns-policy preferIPv6`, sin fijar IP ni cambiar el DNS del sistema. Los humos IPv4 fallidos también se conservan. Un HIT lógico puede provenir de memoria o Edge (`X-Cache-Layer` los distingue); no presentar esa tasa como accesos exclusivos a Cache API.',
+  '',
   '## Resultados globales (incluyen setup, calentamiento y rampa)',
   '',
   '| Ensayo | Pico activo | vus_max | Duración s | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos % | Resultado |',
@@ -142,6 +159,8 @@ const lines = [
       ].join(' | ') +
       ' |',
   ),
+  '',
+  'Los percentiles de `http_req_duration` no incluyen DNS, conexión TCP ni TLS; los tiempos de conexión y bloqueo siguen en los JSON. Un 0 ms en una petición sin respuesta no significa una respuesta instantánea. Las filas con cero VUs activos son solo setup, no mediciones de concurrencia.',
   '',
   '## Meseta y errores',
   '',
@@ -198,6 +217,16 @@ const lines = [
         ' |',
     ),
   ),
+  '',
+  '## Bloqueo externo confirmado: Error 1027',
+  '',
+  'La prueba de 2 000 VUs completó su meseta y todos los umbrales. Durante la rampa de 5 000, Cloudflare empezó a responder HTTP 429 en HTML: **Error 1027, cuota diaria del plan agotada**. Se detuvo manualmente mediante el API local de k6 (salida 103; [evento de control](20261214-v2-control-events.json)). No llegó a 5 000 VUs ni ejecutó meseta. El intento de 10 000 recibió 429 en la primera comprobación de sesión de setup (salida 107, cero VUs activos); no representa carga de 10 000.',
+  '',
+  'La [sonda exacta](20261214-v2-edge-rejection.json) registra status, Content-Type, título y código 1027 sin guardar datos privados. La [documentación oficial de Cloudflare](https://developers.cloudflare.com/workers/platform/limits/#daily-requests) asocia ese error al límite diario de 100 000 peticiones de Workers Free, con reinicio a las 00:00 UTC. La caché dentro del Worker reduce lecturas D1, pero no evita que cada invocación pública cuente para esa cuota. No se diagnosticó este 429 como SQLITE_BUSY ni como rate-limit de login.',
+  '',
+  'El script final aborta inmediatamente ante HTML 429 con Error 1027. Se comprobó con el ensayo `20261214-v2-quota-guard` (salida 108 en setup), sin continuar carga. Para terminar la acreditación se necesita cuota de Workers suficiente para los dos perfiles restantes y repetirlos completos con los mismos SLO; no se cambiaron facturación ni límites del plan. Esperar un reinicio diario puede restaurar servicio, pero no garantiza cuota para una prueba de 10 000 VUs sostenidos.',
+  '',
+  'La [salud al cierre](20261214-v2-final-health.json) conserva la respuesta real posterior al bloqueo. La aplicación puede seguir rechazando peticiones mientras esa cuota permanezca agotada; no presentar el despliegue como disponible basándose solo en el ensayo aprobado anterior.',
   '',
   '## Alcance y reproducibilidad',
   '',

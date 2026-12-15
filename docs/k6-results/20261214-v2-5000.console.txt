@@ -1,0 +1,87 @@
+time="2026-12-14T21:10:58-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/tutoring/offers?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:03-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:07-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:09-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:10-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?q=libro&type=PRODUCT&page=1&pageSize=20\": read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:59289->[2606:4700:3032::6815:1472]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:10-05:00" level=warning msg="Request Failed" error="read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:60628->[2606:4700:3032::ac43:c061]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:11-05:00" level=warning msg="Request Failed" error="read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:61952->[2606:4700:3032::ac43:c061]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:11-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?q=libro&type=PRODUCT&page=1&pageSize=20\": read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:59914->[2606:4700:3032::6815:1472]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:11-05:00" level=warning msg="Request Failed" error="read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:62093->[2606:4700:3032::6815:1472]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:11-05:00" level=warning msg="Request Failed" error="read tcp [2803:a3e0:14e:15f0:38d8:a51:79cb:2cf7]:62341->[2606:4700:3032::ac43:c061]:443: wsarecv: Se ha forzado la interrupción de una conexión existente por el host remoto."
+time="2026-12-14T21:11:12-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:12-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:13-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:13-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/auth/session\": request timeout"
+time="2026-12-14T21:11:13-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:15-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?q=libro&type=PRODUCT&page=1&pageSize=20\": http2: client conn could not be established"
+time="2026-12-14T21:11:17-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:17-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:17-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:17-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?q=libro&type=PRODUCT&page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:18-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/tutoring/offers?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:20-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:20-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:21-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?q=libro&type=PRODUCT&page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:23-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:23-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:24-05:00" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-14T21:11:24-05:00" level=warning msg="Request Failed" error="Get \"https://unimarket.unimarket-unsch.workers.dev/api/v1/catalog?page=1&pageSize=20\": request timeout"
+time="2026-12-14T21:11:24-05:00" level=warning msg="Request Failed" error="request timeout"
+# k6 — 20261214-v2-5000
+
+- Origen: https://unimarket.unimarket-unsch.workers.dev
+- IP fijada solo para este proceso (TLS/Host conservados): No; DNS normal
+- Finalizado UTC: 2026-12-15T02:11:26.035Z
+- VUs solicitados (un escenario mixto): 5000
+- VUs activos máximos observados (`vus.max`): 3735
+- Máximo disponible/preasignado (`vus_max.max`, no VUs activos): 5000
+- Rampa / sostenido / bajada: 2m / 2m / 30s
+- Calentamiento: 10 s / 20 VUs
+- Perfil mixto: 90 % GET públicos y 10 % GET autenticados; pool reutilizable de 2 cuentas técnicas.
+- Pausa por iteración: 1–3 s; VUs no equivalen a solicitudes simultáneas ni a req/s.
+- Duración medida por k6: 102685.03 ms
+- Umbrales: p95 < 500 ms y fallos HTTP < 1 %, globales y por endpoint; checks > 99 % y contratos válidos en 100 % de respuestas exitosas.
+- Resultado de umbrales: **NO CUMPLE**
+
+| Alcance | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos HTTP % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Global | 835.18 | 3747.07 | 4404.63 | 6153.65 | 425.97 | 96.02 |
+| Catálogo | 826.55 | 3743.90 | 4407.86 | 6146.39 | Ver métricas globales | 96.01 |
+| Tutorías | 850.13 | 3730.74 | 4378.09 | 6035.73 | Ver métricas globales | 96.03 |
+| Búsqueda | 856.16 | 3745.11 | 4400.49 | 6205.11 | Ver métricas globales | 96.04 |
+| Sesión autenticada | 819.71 | 3781.38 | 4436.27 | 6220.51 | Ver métricas globales | 96.06 |
+| Meseta | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+- Iteraciones VU completadas: 42954
+- Peticiones totales: 43741
+- HIT catálogo (respuestas HTTP 200): 100.00 %
+- HIT tutorías (respuestas HTTP 200): 100.00 %
+- Respuestas 5xx: 0.00 %
+- Fallos de red (status 0): 0.08 %
+
+## Umbrales incumplidos
+
+- http_req_failed{endpoint:catalog}: rate<0.01
+- http_req_failed: rate<0.01
+- http_req_duration: p(95)<500
+- steady_reqs: count>0
+- http_req_duration{endpoint:catalog_search}: p(95)<500
+- http_req_duration{endpoint:auth_session}: p(95)<500
+- checks: rate>0.99
+- http_req_duration{endpoint:tutoring_offers}: p(95)<500
+- http_req_failed{endpoint:catalog_search}: rate<0.01
+- http_req_duration{endpoint:catalog}: p(95)<500
+- http_req_failed{endpoint:tutoring_offers}: rate<0.01
+- http_req_failed{endpoint:auth_session}: rate<0.01
+
+El resumen conserva preparación, rampa, meseta y bajada. Para certificar capacidad, comprobar también duración, VUs activos alcanzados y recursos del generador en el informe de campaña; un resumen de umbrales no demuestra por sí solo que se sostuvo la concurrencia solicitada.
+
+time="2026-12-14T21:11:26-05:00" level=error msg="test run stopped from REST API"

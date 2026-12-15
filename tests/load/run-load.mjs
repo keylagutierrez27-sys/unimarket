@@ -15,6 +15,9 @@ if (!base || !/^https?:\/\/[^/?#\s]+$/.test(base))
   throw new Error('Define BASE_URL explícitamente (origen sin /api/v1).');
 const targetIp = argument('target-ip', '');
 if (targetIp && isIP(targetIp) !== 4) throw new Error('target-ip debe ser IPv4 válida.');
+const dnsPolicy = argument('dns-policy', 'preferIPv4');
+if (!['preferIPv4', 'preferIPv6', 'onlyIPv4', 'onlyIPv6', 'any'].includes(dnsPolicy))
+  throw new Error('dns-policy inválida');
 const smoke = args.includes('--smoke');
 const mixed = args.includes('--mixed');
 const vus = smoke ? (mixed ? 20 : 2) : Number(argument('vus', '50'));
@@ -32,6 +35,8 @@ const command = [
   'run',
   '--no-usage-report',
   '--quiet',
+  '--dns',
+  'ttl=1m,select=roundRobin,policy=' + dnsPolicy,
   '--address',
   '127.0.0.1:6573',
   '-e',
@@ -63,6 +68,7 @@ const record = {
   runId,
   baseUrl: base,
   targetIp: targetIp || null,
+  dnsPolicy,
   requestedVus: vus,
   mixed,
   smoke,

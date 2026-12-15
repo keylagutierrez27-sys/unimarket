@@ -1,0 +1,34 @@
+# k6 — 20261214-v2-2000
+
+- Origen: https://unimarket.unimarket-unsch.workers.dev
+- IP fijada solo para este proceso (TLS/Host conservados): No; DNS normal
+- Finalizado UTC: 2026-12-15T02:09:15.940Z
+- VUs solicitados (un escenario mixto): 2000
+- VUs activos máximos observados (`vus.max`): 2000
+- Máximo disponible/preasignado (`vus_max.max`, no VUs activos): 2000
+- Rampa / sostenido / bajada: 2m / 2m / 30s
+- Calentamiento: 10 s / 20 VUs
+- Perfil mixto: 90 % GET públicos y 10 % GET autenticados; pool reutilizable de 2 cuentas técnicas.
+- Pausa por iteración: 1–3 s; VUs no equivalen a solicitudes simultáneas ni a req/s.
+- Duración medida por k6: 285556.84 ms
+- Umbrales: p95 < 500 ms y fallos HTTP < 1 %, globales y por endpoint; checks > 99 % y contratos válidos en 100 % de respuestas exitosas.
+- Resultado de umbrales: **CUMPLE**
+
+| Alcance | p50 ms | p90 ms | p95 ms | p99 ms | req/s | Fallos HTTP % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Global | 317.49 | 389.01 | 411.91 | 557.05 | 589.98 | 0.00 |
+| Catálogo | 315.81 | 346.31 | 377.61 | 587.17 | Ver métricas globales | 0.00 |
+| Tutorías | 316.59 | 343.50 | 362.49 | 501.69 | Ver métricas globales | 0.00 |
+| Búsqueda | 316.59 | 346.14 | 367.76 | 530.40 | Ver métricas globales | 0.00 |
+| Sesión autenticada | 397.12 | 431.00 | 449.33 | 550.11 | Ver métricas globales | 0.00 |
+| Meseta | 316.75 | 386.82 | 408.52 | 499.71 | 360.23 | 0.00 |
+
+- Iteraciones VU completadas: 168467
+- Peticiones totales: 168472
+- HIT catálogo (respuestas HTTP 200): 99.97 %
+- HIT tutorías (respuestas HTTP 200): 99.98 %
+- Respuestas 5xx: 0.00 %
+- Fallos de red (status 0): 0.00 %
+
+El resumen conserva preparación, rampa, meseta y bajada. Para certificar capacidad, comprobar también duración, VUs activos alcanzados y recursos del generador en el informe de campaña; un resumen de umbrales no demuestra por sí solo que se sostuvo la concurrencia solicitada.
+

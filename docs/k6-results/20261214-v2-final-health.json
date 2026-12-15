@@ -1,0 +1,62 @@
+[
+  {
+    "atUtc": "2026-12-15T02:13:20.600Z",
+    "attempt": 1,
+    "endpoint": "catalog",
+    "status": 429,
+    "totalMs": 563.6102,
+    "cfRay": "a6a1edbabe6d1e82-EZE",
+    "error": null,
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T02:13:20.804Z",
+    "attempt": 1,
+    "endpoint": "tutoring/offers",
+    "status": 429,
+    "totalMs": 201.35929999999996,
+    "cfRay": "a6a1edbbff7f1e82-EZE",
+    "error": null,
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T02:13:20.999Z",
+    "attempt": 2,
+    "endpoint": "catalog",
+    "status": 429,
+    "totalMs": 194.71410000000003,
+    "cfRay": "a6a1edbd38a11e82-EZE",
+    "error": null,
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T02:13:21.197Z",
+    "attempt": 2,
+    "endpoint": "tutoring/offers",
+    "status": 429,
+    "totalMs": 197.12530000000015,
+    "cfRay": "a6a1edbe79cb1e82-EZE",
+    "error": null,
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T02:13:21.394Z",
+    "attempt": 3,
+    "endpoint": "catalog",
+    "status": 429,
+    "totalMs": 197.6051,
+    "cfRay": "a6a1edbfbae31e82-EZE",
+    "error": null,
+    "valid": false
+  },
+  {
+    "atUtc": "2026-12-15T02:13:21.591Z",
+    "attempt": 3,
+    "endpoint": "tutoring/offers",
+    "status": 429,
+    "totalMs": 195.7228,
+    "cfRay": "a6a1edc0ec281e82-EZE",
+    "error": null,
+    "valid": false
+  }
+]
