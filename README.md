@@ -1,10 +1,14 @@
 # UniMarket — UNSCH
 
+**Informe final oficial:** [UNIMARKET-Propuesta-V.5.0](docs/UNIMARKET-Propuesta-V.5.0.md).
+Incluye los dieciséis criterios, arquitectura, esquema, evidencia de pruebas y pendientes reales.
+
 Monorepo TypeScript: React/Vite/Tailwind v4 en `apps/web`, API Hono en Cloudflare Workers
 en `apps/api`, contratos HTTP en `packages/contracts`. D1 conserva datos y el almacenamiento
 ligero; R2 es opcional para archivos.
-RF-01 a RF-13 implementados en API y SPA: catálogo público, detalle/oferente, registro,
-verificación, login/recuperación, perfil y gestión de productos/servicios.
+Identidad y catálogo implementados en API y SPA: consulta pública, detalle/oferente, registro
+institucional directo, login/recuperación, perfil y productos/servicios. La verificación por
+correo inicial fue sustituida por activación directa; ver diferencias de alcance en el informe final.
 La evaluación humana de SC-006/SC-007 con 10 participantes queda pendiente.
 
 Slice 2: backend M04/M05 implementado (31 operaciones HTTP), acuerdos versionados,
@@ -80,7 +84,7 @@ Cada caso D1 reconstruye solo su binding sintético; no toca persistencia local 
 ## Backend
 
 - `/api/v1/catalog`: catálogo público con búsqueda/filtros y caché por revisión D1;
-  `/api/v1/listings` es alias no-store. Perfil público y detalle son allowlist, sin email completo.
+  `/api/v1/listings` comparte la caché pública como alias. Perfil público y detalle son allowlist, sin email completo.
 - `/api/v1/auth/*`: alta institucional, tokens opacos 24 h, JWT ES256 en cookie HttpOnly,
   cierre revocable, recuperación y segundo factor ADMIN.
 - `/api/v1/me` y `/api/v1/me/listings`: perfil y ofertas propias con guardas CAS, propiedad
@@ -93,9 +97,10 @@ aditivas preparan revisión de caché, guardas MFA/sesión, vista pública y ele
 Los slices 2 y 3 incorporan acuerdos, pagos P2P externos, reservas, reputación, incidentes,
 notificaciones y administración. No hay chat interno, IA ni pasarela bancaria.
 
-Para staging/producción se deben provisionar recursos, completar APP_ORIGIN/MAIL_FROM,
-database_id y secretos por entorno; DEV_ALLOW_ANY_EMAIL se rechaza fuera de desarrollo/tests.
-No se ha desplegado ni medido capacidad, costos o disponibilidad de producción.
+El Worker predeterminado está desplegado en https://unimarket.unimarket-unsch.workers.dev.
+Cada entorno requiere recursos, orígenes y secretos propios; DEV_ALLOW_ANY_EMAIL se rechaza
+fuera de desarrollo/tests. Se midió carga de lectura productiva de 2000 VUs; no hay medición
+mensual de disponibilidad ni costo real certificado. Ver el informe final y las evidencias k6.
 
 Diseño, contratos y tareas: [Slice 1](specs/001-usuarios-catalogo/plan.md).
 Resultados reproducibles: [validación](specs/001-usuarios-catalogo/validation.md).
@@ -134,8 +139,9 @@ Detalles, resultados y límites de validación: [validation.md](specs/003-tutori
 ## Preparación del despliegue y sustentación
 
 Antes del despliegue, confirma el identificador de D1 y los orígenes HTTPS (R2 es opcional)
-por entorno en `apps/api/wrangler.toml`; no se han provisionado recursos ni desplegado desde
-este cambio. Configura con `wrangler secret put --env production` las claves JWT, cifrado,
+por entorno en `apps/api/wrangler.toml`. La URL publicada usa el Worker predeterminado
+`unimarket` (`--env=""`); `--env production` selecciona otro Worker. Configura únicamente
+los secretos que falten con `wrangler secret put --env=""`: claves JWT, cifrado,
 CSRF, credenciales de seguridad y proveedor de correo descritas en `.dev.vars.example`.
 Nunca copies `.dev.vars` al repositorio. Valida y migra el entorno de destino antes de desplegar:
 
@@ -145,8 +151,9 @@ npm run typecheck
 npm test
 npm run build
 # Ejecutar desde apps/api con el entorno y la cuenta Cloudflare preparados:
-npx wrangler d1 migrations apply DB --remote --env production
-npx wrangler deploy --env production
+npx wrangler d1 migrations list DB --remote --env=""
+npx wrangler d1 migrations apply DB --remote --env=""
+npx wrangler deploy --env=""
 ```
 
 El workflow [CI](.github/workflows/ci.yml) ejecuta instalación, tipos, Vitest y build en push/PR
