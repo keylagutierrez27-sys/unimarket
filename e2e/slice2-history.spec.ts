@@ -4,10 +4,11 @@ test('bandeja propia, historial y ruta directa mantienen permisos y navegación 
   context,
 }) => {
   await f.buyer.goto('/operaciones?tab=agreements&role=buyer');
-  await expect(f.buyer.getByRole('link', { name: 'Ver detalle', exact: true })).toBeVisible();
-  await f.buyer.getByRole('link', { name: 'Ver detalle', exact: true }).focus();
+  await expect(f.buyer.getByRole('link', { name: 'Aceptar propuesta', exact: true })).toBeVisible();
+  await f.buyer.getByRole('link', { name: 'Aceptar propuesta', exact: true }).focus();
   await f.buyer.keyboard.press('Enter');
-  await expect(f.buyer.getByRole('heading', { name: 'Historial de la operación' })).toBeVisible();
+  await f.buyer.getByText('Historial de la operación', { exact: true }).click();
+  await expect(f.buyer.getByRole('heading', { name: 'Eventos registrados' })).toBeVisible();
   await f.buyer.reload();
   await expect(f.buyer.getByRole('heading', { name: 'Seguimiento del acuerdo' })).toBeVisible();
   await f.seller.goto('/operaciones?tab=agreements&role=buyer');

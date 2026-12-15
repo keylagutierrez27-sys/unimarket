@@ -33,6 +33,12 @@ export function RequestDialog({ listing }: { listing: ListingDto }) {
     }
     trigger.current?.focus();
   }
+  const cta =
+    listing.type === 'PRODUCT'
+      ? 'Solicitar producto'
+      : listing.serviceKind === 'TUTORING'
+        ? 'Solicitar tutoría'
+        : 'Solicitar servicio';
   if (session.status === 'loading') return null;
   if (listing.status !== 'AVAILABLE')
     return <p>Esta publicación no está disponible para solicitudes.</p>;
@@ -47,13 +53,13 @@ export function RequestDialog({ listing }: { listing: ListingDto }) {
           '/login?returnTo=' + encodeURIComponent('/publicaciones/' + listing.id + '?solicitar=1')
         }
       >
-        Solicitar acuerdo
+        {cta}
       </Link>
     );
   return (
     <>
       <button ref={trigger} className="button" onClick={() => setOpen(true)}>
-        Solicitar acuerdo
+        {cta}
       </button>
       <dialog
         ref={dialog}
@@ -64,15 +70,32 @@ export function RequestDialog({ listing }: { listing: ListingDto }) {
           close();
         }}
       >
-        <h2 id="request-title">Solicitar acuerdo</h2>
+        <h2 id="request-title">{cta}</h2>
         <p>
           Solicitarás «{listing.title}» a {listing.owner.displayName}. El propietario decidirá si
           desea continuar.
         </p>
-        <p>
-          Los datos de cobro estarán disponibles después de aceptar ambos la misma versión del
-          acuerdo.
-        </p>
+        {listing.type === 'PRODUCT' ? (
+          <div className="direct-purchase-notice">
+            <strong>
+              Precio fijo:{' '}
+              {new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(
+                (listing.priceCents ?? 0) / 100,
+              )}
+            </strong>
+            <p>
+              Sin renegociación. Entrega coordinada en un lugar seguro del campus UNSCH dentro de 7
+              días desde la solicitud. Al confirmar, aceptas estas condiciones. Los datos de cobro
+              se habilitan cuando el vendedor acepta la solicitud. El pago P2P externo requiere
+              confirmación manual del vendedor.
+            </p>
+          </div>
+        ) : (
+          <p>
+            Los datos de cobro estarán disponibles después de aceptar ambos la misma versión del
+            acuerdo.
+          </p>
+        )}
         {listing.serviceKind === 'TUTORING' && open && (
           <TutoringRequestFields id={listing.id} onSelection={setSelection} />
         )}
@@ -84,7 +107,11 @@ export function RequestDialog({ listing }: { listing: ListingDto }) {
             onClick={() =>
               void op.run<S2MutationResult>(
                 '/requests',
-                { listingId: listing.id, ...(selection ? { tutoringSelection: selection } : {}) },
+                {
+                  listingId: listing.id,
+                  ...(listing.type === 'PRODUCT' ? { expectedPriceCents: listing.priceCents } : {}),
+                  ...(selection ? { tutoringSelection: selection } : {}),
+                },
                 (r) => navigate('/solicitudes/' + r.resource.id),
               )
             }

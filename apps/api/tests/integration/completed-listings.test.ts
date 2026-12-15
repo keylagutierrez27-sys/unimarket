@@ -5,14 +5,6 @@ import images from '../fixtures/valid-images.json';
 async function ready(f: Awaited<ReturnType<typeof slice2Fixture>>) {
   await f.accept();
   let a = await f.get();
-  await f.json(
-    await f.call('/agreements/' + a.id + '/fulfillment', f.seller, { expectedVersion: a.version }),
-  );
-  a = await f.get();
-  await f.json(
-    await f.call('/agreements/' + a.id + '/receipt', f.buyer, { expectedVersion: a.version }),
-  );
-  a = await f.get();
   expect(
     (await f.call('/agreements/' + a.id + '/completion', f.buyer, { expectedVersion: a.version }))
       .status,
@@ -44,6 +36,15 @@ async function ready(f: Awaited<ReturnType<typeof slice2Fixture>>) {
       expectedReportVersion: a.payment.currentReportVersion,
     }),
   );
+  a = await f.get();
+  await f.json(
+    await f.call('/agreements/' + a.id + '/fulfillment', f.seller, { expectedVersion: a.version }),
+  );
+  a = await f.get();
+  await f.json(
+    await f.call('/agreements/' + a.id + '/receipt', f.buyer, { expectedVersion: a.version }),
+  );
+  a = await f.get();
 }
 for (const type of ['PRODUCT', 'SERVICE'] as const)
   it(
@@ -180,7 +181,17 @@ it('0008 rebuild preserves populated relationships, histories, indexes and trigg
   const beforeListing = await f.bindings.DB.prepare('SELECT * FROM catalog_listings WHERE id=?')
     .bind(f.listingId)
     .first();
-  await f.bindings.DB.batch(env.TEST_MIGRATIONS[7]!.queries.map((q) => f.bindings.DB.prepare(q)));
+  // Replaying historical table rebuilds must temporarily detach later dependent triggers.
+  const dependent = (
+    await f.bindings.DB.prepare(
+      "SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ('product_request_price','product_no_negotiation','product_paid_before_delivery')",
+    ).all<{ name: string; sql: string }>()
+  ).results;
+  await f.bindings.DB.batch([
+    ...dependent.map((t) => f.bindings.DB.prepare('DROP TRIGGER ' + t.name)),
+    ...env.TEST_MIGRATIONS[7]!.queries.map((q) => f.bindings.DB.prepare(q)),
+    ...dependent.map((t) => f.bindings.DB.prepare(t.sql)),
+  ]);
   expect(await counts()).toEqual(before);
   expect(await triggers()).toEqual(beforeTriggers);
   expect(

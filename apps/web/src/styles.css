@@ -2748,3 +2748,256 @@ a.active,
     white-space: nowrap;
   }
 }
+/* Clear buying and service journeys in the UNSCH community. */
+.operation-workspace {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.operation-workspace > h1 {
+  color: #6b141a;
+  margin: 1.2rem 0;
+}
+.operation-workspace .operation-card {
+  background: #fff;
+  border: 1px solid #e6ddd3;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(36, 20, 20, 0.05);
+}
+.operation-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 1.25rem 0;
+  padding: 0;
+  gap: 0.75rem;
+}
+.operation-progress li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-top: 3px solid #e6ddd3;
+  padding: 0.85rem 0.35rem;
+  color: #6e5d5a;
+  font-size: 0.9rem;
+}
+.operation-progress li.is-current {
+  border-color: #e5b33b;
+  color: #6b141a;
+  font-weight: 700;
+}
+.operation-progress li.is-done {
+  border-color: #6b141a;
+  color: #6b141a;
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f7f3ec;
+  color: #6e5d5a;
+  font-weight: 700;
+}
+.is-current .step-number {
+  background: #6b141a;
+  color: #f6d37a;
+}
+.is-done .step-number {
+  background: #fdf3d7;
+  color: #6b141a;
+}
+.operation-waiting {
+  background: #f7f3ec;
+  border-left: 3px solid #e5b33b;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  color: #6e5d5a;
+  line-height: 1.6;
+}
+.operation-role-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.operation-role-tabs button[aria-pressed='true'],
+.operation-tabs button[aria-pressed='true'] {
+  background: #6b141a;
+  color: #fff;
+  border-color: #6b141a;
+}
+.operation-disclosure {
+  margin: 1rem 0;
+  background: #fff;
+  border: 1px solid #e6ddd3;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+}
+.operation-disclosure > summary {
+  cursor: pointer;
+  color: #6b141a;
+  font-weight: 650;
+  padding: 0.35rem 0;
+}
+.operation-disclosure[open] > summary {
+  margin-bottom: 0.9rem;
+}
+.operation-disclosure .operation-card {
+  box-shadow: none;
+}
+.direct-purchase-notice {
+  margin: 1rem 0;
+  padding: 1.1rem;
+  background: #fdf3d7;
+  border: 1px solid #f2d68a;
+  border-radius: 12px;
+  color: #5c3d00;
+  line-height: 1.65;
+}
+.direct-purchase-notice p:last-child {
+  margin-bottom: 0;
+}
+.listing-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.listing-detail-badges > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e6ddd3;
+  border-radius: 999px;
+  color: #6b141a;
+  background: #fff;
+  font-size: 0.8rem;
+}
+.listing-detail-badges svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.detail-copy h1 {
+  color: #6b141a;
+  line-height: 1.15;
+}
+.detail-purchase-card {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 1px solid #f2d68a;
+  border-top: 4px solid #e5b33b;
+  border-radius: 16px;
+  background: linear-gradient(125deg, #fff, #fdf3d7);
+  box-shadow: 0 4px 14px rgba(36, 20, 20, 0.05);
+}
+.detail-price {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  color: #6b141a;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.detail-purchase-card > .button {
+  min-height: 48px;
+  width: 100%;
+}
+.purchase-guidance {
+  font-size: 0.85rem;
+  color: #6e5d5a;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+.seller-panel {
+  background: #fff;
+  border: 1px solid #e6ddd3;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 14px rgba(36, 20, 20, 0.05);
+}
+.seller-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.seller-avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 2px solid #e5b33b;
+  border-radius: 50%;
+  background: #6b141a;
+  color: #f6d37a;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+.seller-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.seller-identity p {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #6e5d5a;
+}
+.institutional-verified {
+  display: block;
+  width: fit-content;
+  padding: 0.4rem 0.6rem;
+  margin: 0.75rem 0;
+  background: #fdf3d7;
+  border-radius: 8px;
+  color: #6b141a;
+  font-size: 0.75rem;
+}
+.campus-safety {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  background: #f7f3ec;
+  border-radius: 10px;
+  color: #6e5d5a;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.campus-safety strong {
+  color: #6b141a;
+}
+.campus-safety ul {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+}
+.listing-type-chip {
+  color: #6b141a;
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .operation-progress {
+    gap: 0.35rem;
+  }
+  .operation-progress li {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.75rem;
+    padding: 0.7rem 0.2rem;
+  }
+  .operation-role-tabs > button {
+    flex: 1;
+    font-size: 0.8rem;
+  }
+  .detail-purchase-card,
+  .seller-panel {
+    padding: 1.1rem;
+  }
+  .operation-disclosure {
+    padding: 0.85rem;
+  }
+}

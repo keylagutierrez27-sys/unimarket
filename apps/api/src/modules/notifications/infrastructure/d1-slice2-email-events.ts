@@ -39,7 +39,9 @@ export class D1Slice2EmailEvents {
         c.id,
       ).first<Row>();
       recipient = String(r?.buyer_id ?? '');
-      path = '/solicitudes/' + c.id;
+      path = c.data.directAgreementId
+        ? '/acuerdos/' + c.data.directAgreementId
+        : '/solicitudes/' + c.id;
     } else return [];
     if (!recipient) return [];
     const recipients = [recipient];

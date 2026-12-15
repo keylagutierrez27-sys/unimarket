@@ -3,7 +3,7 @@ test('solicitar desde detalle, continuar/rechazar y primera versión sin aceptac
   operation: f,
 }) => {
   await f.buyer.goto('/publicaciones/' + f.listingId);
-  await f.buyer.getByRole('button', { name: 'Solicitar acuerdo', exact: true }).click();
+  await f.buyer.getByRole('button', { name: 'Solicitar servicio', exact: true }).click();
   await expect(f.buyer.getByRole('dialog')).toBeVisible();
   await f.buyer.getByRole('button', { name: 'Confirmar solicitud', exact: true }).click();
   await expect(f.buyer).toHaveURL(/\/solicitudes\//);

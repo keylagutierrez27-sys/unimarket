@@ -12,7 +12,7 @@ it('los cuatro ejes son independientes y el cierre incompleto no se ofrece', asy
   renderApp('/acuerdos/' + agreement.id);
   await screen.findByText('Aceptado');
   expect(screen.getByText('Reportado')).toBeTruthy();
-  expect(screen.getByText('Sin reembolso')).toBeTruthy();
+  expect(screen.queryByText('Sin reembolso')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Completar operación' })).toBeNull();
 });
 it('ofrece cierre solo con elegibilidad del servidor', async () => {

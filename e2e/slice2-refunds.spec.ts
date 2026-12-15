@@ -8,6 +8,9 @@ for (const confirmed of [false, true])
       if (confirmed) await f.confirm();
       await openAgreement(f.buyer, f.agreementId);
       await f.buyer
+        .getByText('¿Hay un problema? Cancelación, reembolso o incidente', { exact: true })
+        .click();
+      await f.buyer
         .getByLabel('Motivo de cancelación o anulación')
         .fill('Acordamos devolver el producto.');
       await f.buyer

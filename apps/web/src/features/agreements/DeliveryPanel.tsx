@@ -19,8 +19,16 @@ export function DeliveryPanel({
       <div className="form-actions">
         {(
           [
-            ['REPORT_FULFILLMENT', 'fulfillment', 'Informar cumplimiento'],
-            ['CONFIRM_RECEIPT', 'receipt', 'Confirmar recepción'],
+            [
+              'REPORT_FULFILLMENT',
+              'fulfillment',
+              a.listingType === 'PRODUCT' ? 'Informar entrega' : 'Informar cumplimiento',
+            ],
+            [
+              'CONFIRM_RECEIPT',
+              'receipt',
+              a.listingType === 'PRODUCT' ? 'Confirmar entrega' : 'Confirmar recepción',
+            ],
             ['COMPLETE', 'completion', 'Completar operación'],
           ] as const
         )

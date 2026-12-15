@@ -24,6 +24,8 @@ import type {
 } from './public-contracts';
 import type { PaymentsRepository } from '../../payments/application/public-contracts';
 import {
+  canNegotiate,
+  directProductTerms,
   canCancelUnilateral,
   canComplete,
   deliveryStatus,
@@ -51,10 +53,11 @@ export class AgreementsService extends OperationService {
       ...r,
       createdAt: iso(r.createdAt),
       resolvedAt: iso(r.resolvedAt),
+      productDueAt: iso(r.productDueAt),
       allowedActions:
         r.status === 'PENDING' && actor.id === r.sellerId
           ? ['DECIDE_REQUEST']
-          : r.status === 'CONTINUE' && !r.agreementId
+          : r.listingType !== 'PRODUCT' && r.status === 'CONTINUE' && !r.agreementId
             ? ['CREATE_AGREEMENT']
             : [],
     };
@@ -63,36 +66,72 @@ export class AgreementsService extends OperationService {
     return this.repo.requests(actor.id, q);
   }
   createRequest(actor: Actor, key: string, b: Record<string, unknown>) {
-    return this.perform('CREATE_REQUEST', actor, key, '', b, async () => {
+    return this.perform('CREATE_REQUEST', actor, key, '', b, async ({ now }) => {
       const l = await this.listings.available(str(b, 'listingId'));
       if (!l) notFound();
       assertActor(canRequest(actor.id, l.ownerId, true));
+      const productTerms = l.type === 'PRODUCT' ? directProductTerms(l.priceCents!, now) : null;
+      if (productTerms && b.expectedPriceCents !== undefined)
+        assertState(
+          b.expectedPriceCents === productTerms.amountCents,
+          'El precio cambió; revisa la publicación antes de solicitar.',
+        );
       const selection =
         b.tutoringSelection && this.tutoringTerms
           ? await this.tutoringTerms.validate(l.id, b.tutoringSelection)
           : null;
       return {
         resourceType: 'REQUEST',
-        data: { ...b, tutoringSelection: selection, sellerId: l.ownerId },
+        data: { ...b, productTerms, tutoringSelection: selection, sellerId: l.ownerId },
       };
     });
   }
   decide(actor: Actor, id: string, key: string, b: Record<string, unknown>) {
-    return this.perform('DECIDE_REQUEST', actor, key, id, b, async () => {
+    return this.perform('DECIDE_REQUEST', actor, key, id, b, async ({ id: agreementId, now }) => {
       const r = await this.request(actor, id);
       assertActor(r.sellerId === actor.id);
       assertState(canDecideRequest(r.status, actor.id, r.sellerId));
+      const direct = r.listingType === 'PRODUCT' && b.decision === 'CONTINUE';
+      if (direct) {
+        assertState(
+          r.productAmountCents &&
+            r.productConditions &&
+            r.productDueAt &&
+            Date.parse(r.productDueAt) / 1000 > now,
+          'Solicitud antigua o vencida: el comprador debe solicitar nuevamente desde la publicación.',
+        );
+      }
       return {
         id,
         requestId: id,
         expectedRequestVersion: n(b, 'expectedVersion'),
         resourceType: 'REQUEST',
+        data: {
+          ...b,
+          ...(direct
+            ? {
+                directAgreementId: agreementId,
+                paymentId: this.security.id(),
+                listingId: r.listingId,
+                buyerId: r.buyerId,
+                sellerId: r.sellerId,
+                amountCents: r.productAmountCents,
+                conditions: r.productConditions,
+                dueAt: Date.parse(r.productDueAt!) / 1000,
+                buyerAcceptedAt: Date.parse(r.createdAt!) / 1000,
+              }
+            : {}),
+        },
       };
     });
   }
   create(actor: Actor, requestId: string, key: string, b: Record<string, unknown>) {
     return this.perform('CREATE_AGREEMENT', actor, key, requestId, b, async () => {
       const r = await this.request(actor, requestId);
+      assertState(
+        canNegotiate(r.listingType),
+        'Los productos se confirman directamente al aceptar la solicitud.',
+      );
       assertState(r.status === 'CONTINUE' && !r.agreementId);
       const due = Math.floor(Date.parse(str(b, 'dueAt')) / 1000);
       validateConditions(n(b, 'amountCents'), str(b, 'conditions'), due);
@@ -128,7 +167,7 @@ export class AgreementsService extends OperationService {
       ?.acceptances.some((x) => x.userId === actor.id);
     const actions: string[] = [];
     if (a.status === 'PENDING_ACCEPTANCE') {
-      actions.push('CREATE_VERSION');
+      if (canNegotiate(a.listingType)) actions.push('CREATE_VERSION');
       if (!ownAccepted) actions.push('ACCEPT_VERSION');
     }
     if (a.status === 'ACCEPTED') {
@@ -139,7 +178,8 @@ export class AgreementsService extends OperationService {
       }
       if (actor.id === a.sellerId) {
         if (p.status === 'REPORTED') actions.push('CONFIRM_PAYMENT', 'OBSERVE_PAYMENT');
-        if (d === 'PENDING') actions.push('REPORT_FULFILLMENT');
+        if (d === 'PENDING' && (a.listingType !== 'PRODUCT' || p.status === 'CONFIRMED'))
+          actions.push('REPORT_FULFILLMENT');
       }
       if (canComplete(a.status, p.status, d)) actions.push('COMPLETE');
     }
@@ -170,6 +210,8 @@ export class AgreementsService extends OperationService {
       requestId: a.requestId,
       listingId: a.listingId,
       listingTitle: a.listingTitle,
+      listingType: a.listingType,
+      serviceKind: a.serviceKind,
       canReview:
         a.status === 'COMPLETED' && this.reviews
           ? await this.reviews.canReview(a.id, actor.id)
@@ -248,6 +290,10 @@ export class AgreementsService extends OperationService {
   propose(actor: Actor, id: string, key: string, b: Record<string, unknown>) {
     return this.perform('PROPOSE_VERSION', actor, key, id, b, async () => {
       const a = await this.repo.authorize(actor, id);
+      assertState(
+        canNegotiate(a.listingType),
+        'Los productos tienen precio y condiciones fijos; no admiten nuevas versiones.',
+      );
       assertState(a.status === 'PENDING_ACCEPTANCE');
       const due = Math.floor(Date.parse(str(b, 'dueAt')) / 1000);
       validateConditions(n(b, 'amountCents'), str(b, 'conditions'), due);
@@ -296,6 +342,8 @@ export class AgreementsService extends OperationService {
       if (action === 'FULFILLMENT') {
         assertActor(actor.id === a.sellerId);
         assertState(d === 'PENDING');
+        if (a.listingType === 'PRODUCT')
+          assertState(p?.status === 'CONFIRMED', 'Confirma el pago antes de informar la entrega.');
       }
       if (action === 'RECEIPT') {
         assertActor(actor.id === a.buyerId);

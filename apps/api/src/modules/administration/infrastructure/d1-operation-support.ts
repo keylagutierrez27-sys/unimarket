@@ -4,6 +4,18 @@ export class D1OperationSupport {
   constructor(private db: Database) {}
   async build(c: OperationCommand) {
     return [
+      ...(c.data.directAgreementId
+        ? [
+            sql(
+              this.db,
+              "INSERT INTO administration_audit_entries(id,actor_id,action,entity_type,entity_id,created_at) VALUES(?,?,'CREATE_DIRECT_PRODUCT_AGREEMENT','AGREEMENT',?,?)",
+              String(c.data.directAgreementId),
+              c.actor.id,
+              String(c.data.directAgreementId),
+              c.now,
+            ),
+          ]
+        : []),
       sql(
         this.db,
         'INSERT INTO administration_audit_entries(id,actor_id,action,entity_type,entity_id,created_at) VALUES(?,?,?,?,?,?)',

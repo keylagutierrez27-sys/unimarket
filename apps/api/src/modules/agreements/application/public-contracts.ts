@@ -3,12 +3,17 @@ export interface RequestRecord {
   id: string;
   listingId: string;
   listingTitle: string;
+  listingType: 'PRODUCT' | 'SERVICE';
+  serviceKind: string | null;
   buyerId: string;
   sellerId: string;
   status: string;
   version: number;
   createdAt: number;
   resolvedAt: number | null;
+  productAmountCents: number | null;
+  productConditions: string | null;
+  productDueAt: number | null;
   agreementId: string | null;
 }
 export interface AgreementContext {
@@ -16,6 +21,8 @@ export interface AgreementContext {
   requestId: string;
   listingId: string;
   listingTitle: string;
+  listingType: 'PRODUCT' | 'SERVICE';
+  serviceKind: string | null;
   buyerId: string;
   sellerId: string;
   status: string;
@@ -30,7 +37,15 @@ export interface AgreementContext {
   updatedAt: number;
 }
 export interface ListingReader {
-  available(id: string): Promise<{ id: string; ownerId: string; title: string } | null>;
+  available(
+    id: string,
+  ): Promise<{
+    id: string;
+    ownerId: string;
+    title: string;
+    type: 'PRODUCT' | 'SERVICE';
+    priceCents: number | null;
+  } | null>;
 }
 export interface AgreementReader {
   context(id: string): Promise<AgreementContext | null>;
@@ -47,6 +62,9 @@ export interface CancellationRecord {
   createdAt: number;
   resolvedBy: string | null;
   resolvedAt: number | null;
+  productAmountCents: number | null;
+  productConditions: string | null;
+  productDueAt: number | null;
   agreementVersionNumber: number | null;
   agreementLockSnapshot: number | null;
   paymentLockSnapshot: number | null;

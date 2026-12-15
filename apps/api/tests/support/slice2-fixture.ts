@@ -4,7 +4,10 @@ import type {
   S2MutationResult,
   S2FinancialMedia,
 } from '@unimarket/contracts/agreements';
-export async function slice2Fixture(type: 'PRODUCT' | 'SERVICE' = 'PRODUCT') {
+export async function slice2Fixture(
+  type: 'PRODUCT' | 'SERVICE' = 'SERVICE',
+  kind: 'PROGRAMMING' | 'TUTORING' = 'PROGRAMMING',
+) {
   const f = await fixture(),
     seller = await f.student('seller@unsch.edu.pe'),
     buyer = await f.student('buyer@unsch.edu.pe');
@@ -50,12 +53,15 @@ export async function slice2Fixture(type: 'PRODUCT' | 'SERVICE' = 'PRODUCT') {
         type,
         title: 'Libro para operaciones',
         description: 'Libro universitario en buen estado.',
-        categoryId: type === 'PRODUCT' ? 'cat-libros' : 'cat-programacion',
+        categoryId:
+          type === 'PRODUCT'
+            ? 'cat-libros'
+            : kind === 'TUTORING'
+              ? 'cat-tutorias'
+              : 'cat-programacion',
         pricingMode: 'FIXED',
         priceCents: 1000,
-        ...(type === 'PRODUCT'
-          ? { condition: 'GOOD' }
-          : { serviceKind: 'PROGRAMMING', modality: 'ONLINE' }),
+        ...(type === 'PRODUCT' ? { condition: 'GOOD' } : { serviceKind: kind, modality: 'ONLINE' }),
         imageIds: type === 'PRODUCT' ? [image] : [],
       },
       seller,
@@ -70,15 +76,26 @@ export async function slice2Fixture(type: 'PRODUCT' | 'SERVICE' = 'PRODUCT') {
       decision: 'CONTINUE',
     }),
   );
-  const agreement = await json<S2MutationResult>(
-    await call('/requests/' + request.resource.id + '/agreements', seller, {
-      expectedRequestVersion: 2,
-      amountCents: 1000,
-      conditions: 'Entrega del libro en la universidad.',
-      dueAt: new Date((f.now() + 86400) * 1000).toISOString(),
-    }),
-    201,
-  );
+  const agreement =
+    type === 'PRODUCT'
+      ? {
+          resource: {
+            id: (
+              (await (
+                await f.request('/requests/' + request.resource.id, 'GET', undefined, buyer)
+              ).json()) as { agreementId: string }
+            ).agreementId,
+          },
+        }
+      : await json<S2MutationResult>(
+          await call('/requests/' + request.resource.id + '/agreements', seller, {
+            expectedRequestVersion: 2,
+            amountCents: 1000,
+            conditions: 'Entrega del libro en la universidad.',
+            dueAt: new Date((f.now() + 86400) * 1000).toISOString(),
+          }),
+          201,
+        );
   const agreementId = agreement.resource.id;
   async function callGet(path: string, auth: { cookie: string; csrf: string }) {
     return f.request(path, 'GET', undefined, auth);
@@ -87,6 +104,7 @@ export async function slice2Fixture(type: 'PRODUCT' | 'SERVICE' = 'PRODUCT') {
   const get = async () => json<S2Agreement>(await callGet('/agreements/' + agreementId, buyer));
   const accept = async () => {
     let a = await get();
+    if (a.status === 'ACCEPTED') return a;
     await json(
       await call('/agreements/' + agreementId + '/acceptances', buyer, {
         expectedVersion: a.version,

@@ -2,12 +2,13 @@ import type { OperationCommand } from '../../../platform/application/operation-p
 import { sql, type Database } from '../../../platform/d1';
 export class D1AgreementMutations {
   constructor(private db: Database) {}
-  async build(c: OperationCommand) {
+  async build(c: OperationCommand): Promise<D1PreparedStatement[]> {
     const d = c.data,
       s: D1PreparedStatement[] = [];
     const q = (query: string, ...v: (string | number | null)[]) => sql(this.db, query, ...v);
     const text = (k: string) => String(d[k] ?? '');
     const num = (k: string) => Number(d[k]);
+    const product = (d.productTerms ?? null) as Record<string, unknown> | null;
     const selection = (d.tutoringSelection ?? null) as Record<string, unknown> | null;
     const terms = (d.tutoringTerms ?? null) as Record<string, unknown> | null;
     const term = (r: Record<string, unknown> | null, k: string) =>
@@ -16,7 +17,7 @@ export class D1AgreementMutations {
       case 'CREATE_REQUEST':
         s.push(
           q(
-            'INSERT INTO agreements_requests(id,listing_id,buyer_id,seller_id,created_at,tutoring_availability_id,tutoring_starts_at,tutoring_ends_at,tutoring_modality) VALUES(?,?,?,?,?,?,?,?,?)',
+            'INSERT INTO agreements_requests(id,listing_id,buyer_id,seller_id,created_at,tutoring_availability_id,tutoring_starts_at,tutoring_ends_at,tutoring_modality,product_amount_cents,product_conditions,product_due_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
             c.id,
             text('listingId'),
             c.actor.id,
@@ -26,6 +27,9 @@ export class D1AgreementMutations {
             term(selection, 'startsAt'),
             term(selection, 'endsAt'),
             term(selection, 'modality'),
+            term(product, 'amountCents'),
+            term(product, 'conditions'),
+            term(product, 'dueAt'),
           ),
         );
         break;
@@ -38,6 +42,29 @@ export class D1AgreementMutations {
             c.id,
           ),
         );
+        if (d.directAgreementId) {
+          const agreementId = text('directAgreementId');
+          s.push(
+            ...(await this.build({
+              ...c,
+              action: 'CREATE_AGREEMENT',
+              id: agreementId,
+              requestId: c.id,
+            })),
+          );
+          s.push(
+            q(
+              'INSERT INTO agreements_acceptances(agreement_id,version,user_id,accepted_at) VALUES(?,1,?,?),(?,1,?,?)',
+              agreementId,
+              text('buyerId'),
+              num('buyerAcceptedAt'),
+              agreementId,
+              c.actor.id,
+              c.now,
+            ),
+          );
+          s.push(q("UPDATE agreements_agreements SET status='ACCEPTED' WHERE id=?", agreementId));
+        }
         break;
       case 'CREATE_AGREEMENT':
         s.push(

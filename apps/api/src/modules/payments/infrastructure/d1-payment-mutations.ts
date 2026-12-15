@@ -16,6 +16,18 @@ export class D1PaymentMutations {
         mediaId,
       );
     switch (c.action) {
+      case 'DECIDE_REQUEST':
+        if (d.directAgreementId)
+          s.push(
+            q(
+              'INSERT INTO payments_records(id,agreement_id,receiver_id,created_at) VALUES(?,?,?,?)',
+              text('paymentId'),
+              text('directAgreementId'),
+              text('sellerId'),
+              c.now,
+            ),
+          );
+        break;
       case 'CREATE_AGREEMENT':
         s.push(
           q(

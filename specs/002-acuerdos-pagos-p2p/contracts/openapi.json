@@ -625,7 +625,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Para productos, CONTINUE crea atómicamente el acuerdo ACCEPTED con el precio y condiciones inmutables consentidas al solicitar, ambos registros de consentimiento y pago UNREPORTED. La respuesta sigue identificando la solicitud; GET request devuelve agreementId. Servicios: CONTINUE permite definir la primera versión."
       }
     },
     "/requests/{requestId}/agreements": {
@@ -1379,7 +1380,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Solo servicios negociables y tutorías en PENDING_ACCEPTANCE. Productos devuelven 409; no admiten cambios de monto, condiciones ni plazo."
       }
     },
     "/agreements/{agreementId}/acceptances": {
@@ -5015,6 +5017,39 @@
                 "type": "null"
               }
             ]
+          },
+          "listingType": {
+            "type": "string",
+            "enum": [
+              "PRODUCT",
+              "SERVICE"
+            ]
+          },
+          "serviceKind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "productAmountCents": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "productConditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "productDueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         },
         "required": [
@@ -5461,6 +5496,19 @@
           },
           "canReview": {
             "type": "boolean"
+          },
+          "listingType": {
+            "type": "string",
+            "enum": [
+              "PRODUCT",
+              "SERVICE"
+            ]
+          },
+          "serviceKind": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6126,6 +6174,12 @@
           },
           "tutoringSelection": {
             "$ref": "#/components/schemas/TutoringIntent"
+          },
+          "expectedPriceCents": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000,
+            "description": "Precio mostrado al comprador; si cambió el precio de un producto devuelve 409."
           }
         },
         "required": [

@@ -29,7 +29,16 @@ export function ListingCard({ listing }: { listing: ListingDto }) {
       </Link>
       <div className="card-copy">
         <p className="card-meta">
-          {listing.type === 'PRODUCT' ? 'PRODUCTO' : modalityLabels[listing.modality ?? 'ONLINE']}
+          <span className="listing-type-chip">
+            {listing.type === 'PRODUCT'
+              ? '▤ Producto'
+              : listing.serviceKind === 'TUTORING'
+                ? '◇ Tutoría'
+                : '✦ Servicio'}
+          </span>
+          {listing.type !== 'PRODUCT' && (
+            <span> · {modalityLabels[listing.modality ?? 'ONLINE']}</span>
+          )}
         </p>
         <Link className="card-title" to={'/publicaciones/' + listing.id}>
           {listing.title}

@@ -31,3 +31,12 @@ export const deliveryStatus = (
   received: number | null,
 ): DeliveryStatus =>
   received !== null ? 'RECEIPT_CONFIRMED' : fulfilled !== null ? 'FULFILLMENT_REPORTED' : 'PENDING';
+
+export const canNegotiate = (listingType: string) => listingType === 'SERVICE';
+export function directProductTerms(amountCents: number, now: number) {
+  const conditions =
+    'Compra al precio publicado, sin renegociación. Entrega coordinada en un lugar seguro del campus UNSCH dentro de 7 días desde la solicitud. Pago P2P externo con confirmación manual del vendedor.';
+  const dueAt = now + 7 * 86400;
+  validateConditions(amountCents, conditions, dueAt);
+  return { amountCents, conditions, dueAt };
+}

@@ -1,3 +1,4 @@
+import { canNegotiate, directProductTerms } from '../../src/modules/agreements/domain/agreement';
 import { describe, it, expect } from 'vitest';
 import {
   canComplete,
@@ -55,4 +56,14 @@ describe('Slice2 reglas puras', () => {
     expect(() => validateEvidence(1, 'application/pdf', 'PAYMENT_QR')).toThrow();
     expect(() => validateEvidence(0, 'image/jpeg', 'REFUND_PROOF')).toThrow();
   });
+});
+
+it('productos tienen términos fijos y servicios admiten negociación', () => {
+  expect(canNegotiate('PRODUCT')).toBe(false);
+  expect(canNegotiate('SERVICE')).toBe(true);
+  expect(directProductTerms(1200, 100)).toMatchObject({
+    amountCents: 1200,
+    dueAt: 100 + 7 * 86400,
+  });
+  expect(() => directProductTerms(0, 100)).toThrow();
 });

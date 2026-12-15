@@ -1,9 +1,13 @@
+import { OperationProgress, nextOperation } from './OperationProgress';
+import { useSession } from '../../app/session';
+import type { S2Agreement } from '@unimarket/contracts/agreements';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { S2RequestPage, S2AgreementPage } from '@unimarket/contracts/agreements';
 import { usePrivateQuery } from '../../app/use-operation';
 import { Loading, ErrorNotice, Empty } from '../../components/forms/feedback';
 import { labels, Pagination, date } from './shared';
 export function OperationsInbox() {
+  const { user } = useSession();
   const [params, setParams] = useSearchParams(),
     kind = params.get('tab') === 'agreements' ? 'agreements' : 'requests',
     role = params.get('role') === 'seller' ? 'seller' : 'buyer',
@@ -24,13 +28,34 @@ export function OperationsInbox() {
     setParams(next);
   }
   return (
-    <>
+    <section className="operation-workspace">
       <div className="page-heading">
         <h1>Mis operaciones</h1>
         <Link className="button secondary" to="/medios-de-cobro">
           Mis medios de cobro
         </Link>
       </div>
+      <div className="operation-role-tabs" aria-label="Mis compras y ventas">
+        <button
+          className="button secondary"
+          aria-pressed={role === 'buyer'}
+          onClick={() => change('role', 'buyer')}
+        >
+          Mis compras / Tutorías solicitadas
+        </button>
+        <button
+          className="button secondary"
+          aria-pressed={role === 'seller'}
+          onClick={() => change('role', 'seller')}
+        >
+          Mis ventas / Tutorías impartidas
+        </button>
+      </div>
+      <p className="muted">
+        {role === 'buyer'
+          ? 'Tus compras y servicios solicitados, con el siguiente paso a la vista.'
+          : 'Tus ventas y servicios ofrecidos, con las acciones que te corresponden.'}
+      </p>
       <div className="operation-tabs" aria-label="Tipo de operación">
         {[
           ['requests', 'Solicitudes'],
@@ -47,13 +72,6 @@ export function OperationsInbox() {
         ))}
       </div>
       <div className="management-toolbar">
-        <label>
-          Participación
-          <select value={role} onChange={(e) => change('role', e.target.value)}>
-            <option value="buyer">Como comprador</option>
-            <option value="seller">Como vendedor</option>
-          </select>
-        </label>
         <label>
           Estado
           <select value={status} onChange={(e) => change('status', e.target.value)}>
@@ -79,16 +97,35 @@ export function OperationsInbox() {
           <div className="operations-list">
             {q.data.items.map((item) => (
               <article className="operation-card" key={item.id}>
-                <h2>
-                  <Link to={(kind === 'requests' ? '/solicitudes/' : '/acuerdos/') + item.id}>
-                    {item.listingTitle}
-                  </Link>
-                </h2>
+                <h2>{item.listingTitle}</h2>
                 <p>
                   {labels[item.status]} · {date(item.createdAt)}
                 </p>
-                <Link to={(kind === 'requests' ? '/solicitudes/' : '/acuerdos/') + item.id}>
-                  Ver detalle
+                {'payment' in item && <OperationProgress agreement={item as S2Agreement} />}
+                <p className="operation-waiting">
+                  {'payment' in item
+                    ? nextOperation(item as S2Agreement, user?.id).message
+                    : item.status === 'PENDING'
+                      ? role === 'seller'
+                        ? 'Tienes una solicitud por responder.'
+                        : 'Esperando que el vendedor acepte tu solicitud.'
+                      : 'Revisa la resolución de tu solicitud.'}
+                </p>
+                <Link
+                  className="button"
+                  to={
+                    'agreementId' in item && item.agreementId
+                      ? '/acuerdos/' + item.agreementId
+                      : (kind === 'requests' ? '/solicitudes/' : '/acuerdos/') + item.id
+                  }
+                >
+                  {'payment' in item
+                    ? nextOperation(item as S2Agreement, user?.id).label
+                    : item.status === 'PENDING' && role === 'seller'
+                      ? 'Aceptar solicitud'
+                      : 'agreementId' in item && item.agreementId
+                        ? 'Ver acuerdo'
+                        : 'Ver solicitud'}
                 </Link>
               </article>
             ))}
@@ -96,6 +133,6 @@ export function OperationsInbox() {
           <Pagination value={q.data.pagination} onPage={(n) => change('page', String(n))} />
         </>
       )}
-    </>
+    </section>
   );
 }

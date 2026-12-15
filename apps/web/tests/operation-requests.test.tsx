@@ -6,7 +6,7 @@ it('CTA invitado conserva retorno y la publicación propia explica el bloqueo', 
   mockApi();
   const app = renderApp('/publicaciones/' + listing.id);
   expect(
-    (await screen.findByRole('link', { name: 'Solicitar acuerdo' })).getAttribute('href'),
+    (await screen.findByRole('link', { name: 'Solicitar producto' })).getAttribute('href'),
   ).toContain('returnTo=');
   app.unmount();
   mockApi(undefined, authenticated);

@@ -6,7 +6,10 @@ export class D1OperationEvents {
     private id: () => string,
   ) {}
   async build(c: OperationCommand) {
-    const agreementId = c.agreementId ?? (c.action === 'CREATE_AGREEMENT' ? c.id : null);
+    const agreementId =
+      (c.data.directAgreementId as string | undefined) ??
+      c.agreementId ??
+      (c.action === 'CREATE_AGREEMENT' ? c.id : null);
     const requestId = c.requestId ?? (c.action === 'CREATE_REQUEST' ? c.id : null);
     const aggregateId = agreementId ?? requestId ?? c.id;
     const aggregateType = agreementId ? 'AGREEMENT' : requestId ? 'REQUEST' : 'PAYMENT_DETAILS';

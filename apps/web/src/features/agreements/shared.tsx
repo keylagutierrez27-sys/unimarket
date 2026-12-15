@@ -56,7 +56,7 @@ export function StateBadges({ agreement: a }: { agreement: S2Agreement }) {
         ['Acuerdo', a.status],
         ['Pago', a.payment.status],
         ['Entrega', a.deliveryStatus],
-        ['Reembolso', a.refund.status],
+        ...(a.refund.status !== 'NONE' ? [['Reembolso', a.refund.status]] : []),
       ].map(([title, state]) => (
         <div key={title}>
           <dt>{title}</dt>

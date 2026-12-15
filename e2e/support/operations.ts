@@ -54,8 +54,12 @@ type Operation = {
   report(): Promise<void>;
   confirm(): Promise<void>;
 };
-export const test = base.extend<{ operation: Operation }>({
-  operation: async ({ page, browser, local }, use) => {
+export const test = base.extend<{
+  operation: Operation;
+  operationListingType: 'PRODUCT' | 'SERVICE';
+}>({
+  operationListingType: ['SERVICE', { option: true }],
+  operation: async ({ page, browser, local, operationListingType }, use) => {
     const s = await local.seed(),
       b = await local.seed(),
       ctx = await browser.newContext({
@@ -75,13 +79,15 @@ export const test = base.extend<{ operation: Operation }>({
     expect(upload.ok()).toBe(true);
     const media = await upload.json();
     const l = await api<{ listing: { id: string } }>(page, '/me/listings', {
-      type: 'PRODUCT',
+      type: operationListingType,
       title: 'Libro operación ' + crypto.randomUUID().slice(0, 8),
       description: 'Libro universitario para probar acuerdos.',
-      categoryId: 'cat-libros',
+      categoryId: operationListingType === 'PRODUCT' ? 'cat-libros' : 'cat-programacion',
       pricingMode: 'FIXED',
       priceCents: 1000,
-      condition: 'GOOD',
+      ...(operationListingType === 'PRODUCT'
+        ? { condition: 'GOOD' }
+        : { serviceKind: 'PROGRAMMING', modality: 'ONLINE' }),
       imageIds: [media.mediaId],
     });
     const r = await api<S2MutationResult>(buyer, '/requests', { listingId: l.listing.id });
@@ -89,12 +95,20 @@ export const test = base.extend<{ operation: Operation }>({
       expectedVersion: 1,
       decision: 'CONTINUE',
     });
-    const a = await api<S2MutationResult>(page, '/requests/' + r.resource.id + '/agreements', {
-      expectedRequestVersion: 2,
-      amountCents: 1000,
-      conditions: 'Entrega del libro en el campus universitario.',
-      dueAt: new Date(Date.now() + 86400000).toISOString(),
-    });
+    const a =
+      operationListingType === 'PRODUCT'
+        ? {
+            resource: {
+              id: (await api<{ agreementId: string }>(buyer, '/requests/' + r.resource.id))
+                .agreementId,
+            },
+          }
+        : await api<S2MutationResult>(page, '/requests/' + r.resource.id + '/agreements', {
+            expectedRequestVersion: 2,
+            amountCents: 1000,
+            conditions: 'Entrega del libro en el campus universitario.',
+            dueAt: new Date(Date.now() + 86400000).toISOString(),
+          });
     const id = a.resource.id;
     const get = () => api<S2Agreement>(buyer, '/agreements/' + id);
     const op: Operation = {
@@ -108,6 +122,7 @@ export const test = base.extend<{ operation: Operation }>({
       get,
       async accept() {
         let a = await get();
+        if (a.status === 'ACCEPTED') return;
         await api(buyer, '/agreements/' + id + '/acceptances', {
           expectedVersion: a.version,
           versionNumber: a.currentVersionNumber,
@@ -160,7 +175,7 @@ export const test = base.extend<{ operation: Operation }>({
 export async function openAgreement(page: Page, id: string) {
   await page.goto('/acuerdos/' + id);
   await expect(page.getByRole('heading', { name: 'Seguimiento del acuerdo' })).toBeVisible();
-  await expect(page.getByText('Versión vigente:', { exact: false })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Etapas de la operación' })).toBeVisible();
 }
 export async function uploadProof(page: Page, file = image) {
   await page.getByLabel('Comprobante privado', { exact: true }).setInputFiles(file);

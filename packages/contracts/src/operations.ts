@@ -12,6 +12,7 @@ export const tutoringSelection = z
 export const createRequest = z
   .object({
     listingId: z.string().uuid(),
+    expectedPriceCents: z.number().int().min(1).max(100000000).optional(),
     tutoringSelection: tutoringSelection.omit({ accessNotBefore: true }).optional(),
   })
   .strict();
@@ -138,12 +139,17 @@ export type S2Request = {
   id: string;
   listingId: string;
   listingTitle: string;
+  listingType?: 'PRODUCT' | 'SERVICE';
+  serviceKind?: string | null;
   buyerId: string;
   sellerId: string;
   status: 'PENDING' | 'CONTINUE' | 'REJECTED';
   version: number;
   createdAt: string;
   resolvedAt: string | null;
+  productAmountCents?: number | null;
+  productConditions?: string | null;
+  productDueAt?: string | null;
   agreementId: string | null;
   allowedActions: (
     | 'DECIDE_REQUEST'
@@ -203,6 +209,8 @@ export type S2Agreement = {
   requestId: string;
   listingId: string;
   listingTitle: string;
+  listingType?: 'PRODUCT' | 'SERVICE';
+  serviceKind?: string | null;
   buyerId: string;
   sellerId: string;
   status: 'PENDING_ACCEPTANCE' | 'ACCEPTED' | 'CANCELLED' | 'COMPLETED';

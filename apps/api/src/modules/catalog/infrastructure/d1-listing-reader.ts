@@ -5,8 +5,14 @@ export class D1ListingReader implements ListingReader {
   available(id: string) {
     return sql(
       this.db,
-      "SELECT l.id,l.owner_id ownerId,l.title FROM catalog_listings l JOIN catalog_categories c ON c.id=l.category_id JOIN users_accounts a ON a.id=l.owner_id WHERE l.id=? AND l.status='AVAILABLE' AND l.restricted=0 AND c.active=1 AND a.enabled=1 AND a.verified_at IS NOT NULL",
+      "SELECT l.id,l.owner_id ownerId,l.title,l.type,l.price_cents priceCents FROM catalog_listings l JOIN catalog_categories c ON c.id=l.category_id JOIN users_accounts a ON a.id=l.owner_id WHERE l.id=? AND l.status='AVAILABLE' AND l.restricted=0 AND c.active=1 AND a.enabled=1 AND a.verified_at IS NOT NULL",
       id,
-    ).first<{ id: string; ownerId: string; title: string }>();
+    ).first<{
+      id: string;
+      ownerId: string;
+      title: string;
+      type: 'PRODUCT' | 'SERVICE';
+      priceCents: number | null;
+    }>();
   }
 }

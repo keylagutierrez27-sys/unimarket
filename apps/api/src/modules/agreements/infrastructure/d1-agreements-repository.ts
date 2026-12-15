@@ -8,8 +8,8 @@ import type {
   ListQuery,
   RequestRecord,
 } from '../application/public-contracts';
-const contextSelect = `SELECT a.id,a.request_id requestId,a.listing_id listingId,l.title listingTitle,a.buyer_id buyerId,a.seller_id sellerId,a.status,a.lock_version version,a.current_version currentVersionNumber,v.amount_cents amountCents,v.conditions,v.due_at dueAt,d.fulfilled_at fulfilledAt,d.received_at receivedAt,a.created_at createdAt,a.updated_at updatedAt FROM agreements_agreements a JOIN catalog_listings l ON l.id=a.listing_id JOIN agreements_versions v ON v.agreement_id=a.id AND v.version=a.current_version LEFT JOIN agreements_deliveries d ON d.agreement_id=a.id`;
-const requestSelect = `SELECT r.id,r.listing_id listingId,l.title listingTitle,r.buyer_id buyerId,r.seller_id sellerId,r.status,r.lock_version version,r.created_at createdAt,r.resolved_at resolvedAt,a.id agreementId FROM agreements_requests r JOIN catalog_listings l ON l.id=r.listing_id LEFT JOIN agreements_agreements a ON a.request_id=r.id`;
+const contextSelect = `SELECT a.id,a.request_id requestId,a.listing_id listingId,l.title listingTitle,l.type listingType,l.service_kind serviceKind,a.buyer_id buyerId,a.seller_id sellerId,a.status,a.lock_version version,a.current_version currentVersionNumber,v.amount_cents amountCents,v.conditions,v.due_at dueAt,d.fulfilled_at fulfilledAt,d.received_at receivedAt,a.created_at createdAt,a.updated_at updatedAt FROM agreements_agreements a JOIN catalog_listings l ON l.id=a.listing_id JOIN agreements_versions v ON v.agreement_id=a.id AND v.version=a.current_version LEFT JOIN agreements_deliveries d ON d.agreement_id=a.id`;
+const requestSelect = `SELECT r.id,r.listing_id listingId,l.title listingTitle,l.type listingType,l.service_kind serviceKind,r.buyer_id buyerId,r.seller_id sellerId,r.status,r.lock_version version,r.created_at createdAt,r.resolved_at resolvedAt,r.product_amount_cents productAmountCents,r.product_conditions productConditions,r.product_due_at productDueAt,a.id agreementId FROM agreements_requests r JOIN catalog_listings l ON l.id=r.listing_id LEFT JOIN agreements_agreements a ON a.request_id=r.id`;
 const cancelSelect = `SELECT id,agreement_id agreementId,mode,status,lock_version version,requested_by requestedBy,reason,created_at createdAt,resolved_by resolvedBy,resolved_at resolvedAt,agreement_version agreementVersionNumber,agreement_lock_snapshot agreementLockSnapshot,payment_lock_snapshot paymentLockSnapshot,source_report_version sourceReportVersion,source_amount_cents sourceAmountCents,payment_status_snapshot sourcePaymentStatus FROM agreements_cancellations`;
 export class D1AgreementsRepository implements AgreementsRepository {
   constructor(private db: Database) {}
@@ -72,11 +72,13 @@ export class D1AgreementsRepository implements AgreementsRepository {
       items: rows.results.map((r) => ({
         ...r,
         createdAt: new Date(r.createdAt * 1000).toISOString(),
+        productDueAt:
+          r.productDueAt === null ? null : new Date(r.productDueAt * 1000).toISOString(),
         resolvedAt: r.resolvedAt === null ? null : new Date(r.resolvedAt * 1000).toISOString(),
         allowedActions:
           actor === r.sellerId && r.status === 'PENDING'
             ? ['DECIDE_REQUEST']
-            : r.status === 'CONTINUE' && !r.agreementId
+            : r.listingType !== 'PRODUCT' && r.status === 'CONTINUE' && !r.agreementId
               ? ['CREATE_AGREEMENT']
               : [],
       })),
