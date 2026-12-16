@@ -27,3 +27,31 @@ y cifrado: cambiarlas sin conservar las anteriores puede impedir login o descifr
 `.dev.vars` es solo local y no se carga automáticamente como secretos al desplegar.
 Los fallos de arranque registran nombres de bindings ausentes con un requestId en logs
 privados; la API conserva una respuesta genérica sin valores secretos.
+
+
+## Promoción de una cuenta existente en producción
+
+`promote-admin-remote.ts` es una herramienta de operador para el Worker predeterminado
+`unimarket` y D1 `DB` (`--env=""`). Recibe por stdin únicamente `{ "email": "...@unsch.edu.pe" }`.
+No crea cuentas ni cambia contraseñas: conserva todas las columnas de credenciales,
+activa ADMIN y MFA, incrementa auth_version y revoca sesiones/desafíos previos.
+
+Primero validar tipos/tests, aplicar migraciones remotas y ejecutar `npm run deploy`
+desde la raíz. Después, desde apps/api, pasar el JSON por stdin a
+`npm exec tsx scripts/promote-admin-remote.ts` mediante un canal local controlado.
+Requiere acceso de despliegue y D1 a la cuenta Cloudflare.
+
+La clave AUTH_DATA_KEY remota no se puede leer con Wrangler. La herramienta cifra
+TOTP dentro del runtime productivo mediante una entrada temporal de despliegue,
+sin añadir endpoints públicos ni aceptar destinatarios desde HTTP. El trabajo fija
+cuenta, ID y clave pública RSA de entrega; su clave privada permanece solo en memoria.
+El batch verifica que la contraseña siga intacta, cifra TOTP con la clave del runtime
+y conserva un recibo de auditoría sellado. El rol no concede operaciones sobre terceros.
+ADMIN mantiene operaciones personales con MFA; moderación sigue requiriendo ADMIN/MFA.
+
+Al terminar restaura la entrada normal del Worker y elimina el archivo temporal
+(que contiene solo configuración pública). Stdout muestra únicamente correo y clave
+Base32 para un autenticador TOTP de 6 dígitos/30 segundos. No usar loggers, tee ni
+redirección a archivo sobre esa salida. No versionar la clave. Si falla la restauración,
+revisar el despliegue y restaurarlo antes de reintentar; una nueva provisión reemplaza
+el TOTP anterior. `provision-admin.ts` conserva su comportamiento exclusivamente local.

@@ -1,4 +1,4 @@
-import type { Actor } from '../domain/actor';
+import { canParticipate, type Actor } from '../domain/actor';
 import type { Clock } from './ports';
 import {
   canonical,
@@ -44,7 +44,7 @@ export class OperationService {
     input: Record<string, unknown>,
     build: (seed: { id: string; now: number }) => Promise<Partial<OperationCommand>>,
   ) {
-    assertActor(actor.role === 'STUDENT');
+    assertActor(canParticipate(actor));
     const hash = await this.security.hash(canonical({ target, input }));
     const replay = await this.uow.replay(actor, action, key, hash);
     if (replay) return replay;

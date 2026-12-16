@@ -69,7 +69,7 @@ describe('Slice 3 pure policies', () => {
       }),
     ).toThrow();
   });
-  it('never reveals access to ADMIN or before payment, even to tutor', () => {
+  it('reveals access only to paid participants, including ADMIN with MFA', () => {
     const r = {
       tutor: 't',
       student: 's',
@@ -81,6 +81,8 @@ describe('Slice 3 pure policies', () => {
     expect(canRevealAccess(r, 't', 'STUDENT', 100)).toBe(true);
     expect(canRevealAccess(r, 's', 'STUDENT', 99)).toBe(false);
     expect(canRevealAccess(r, 't', 'ADMIN', 101)).toBe(false);
+    expect(canRevealAccess(r, 't', 'ADMIN', 101, true)).toBe(true);
+    expect(canRevealAccess(r, 'unrelated-admin', 'ADMIN', 101, true)).toBe(false);
     expect(canRevealAccess({ ...r, payment: 'REPORTED' }, 't', 'STUDENT', 101)).toBe(false);
   });
   it('reviews require completion and nonblank content', () => {

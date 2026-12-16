@@ -81,7 +81,7 @@ export function AccountMenu({
         >
           <p className="account-heading">Tu espacio UniMarket</p>
           <NavLink to="/mis-publicaciones">Mis publicaciones</NavLink>
-          {user.role === 'STUDENT' && <NavLink to="/mis-tutorias">Mis tutorías</NavLink>}
+          <NavLink to="/mis-tutorias">Mis tutorías</NavLink>
           <NavLink to="/operaciones">Operaciones</NavLink>
           <NavLink to="/medios-de-cobro">Medios de cobro</NavLink>
           <NavLink to="/incidentes">Incidentes</NavLink>

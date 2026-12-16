@@ -1,4 +1,5 @@
 import { tutoringSearchText } from '../domain/rules';
+import { canParticipate } from '../../../platform/domain/actor';
 import { Slice3Service } from '../../../platform/application/slice3-service';
 import {
   string as s,
@@ -19,7 +20,7 @@ export class TutoringService extends Slice3Service {
         searchText: typeof c.query.q === 'string' ? tutoringSearchText(c.query.q) : null,
       });
     const actor = this.actor(c);
-    this.allow(actor.role === 'STUDENT');
+    this.allow(canParticipate(actor));
     if (['listOwnAvailability', 'listOwnReservations'].includes(o))
       return this.repo.list(o, actor, p, c.query);
     if (o === 'upsertTutoringOffer') {
@@ -120,6 +121,7 @@ export class TutoringService extends Slice3Service {
           actor.id,
           actor.role,
           now,
+          actor.mfa,
         ),
       );
       const v = JSON.parse(await this.security.decrypt(s(access, 'access_encrypted'))) as {

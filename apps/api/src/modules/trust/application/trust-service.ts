@@ -1,4 +1,5 @@
 import { canonical } from '../../../platform/application/operation-ports';
+import { canParticipate } from '../../../platform/domain/actor';
 import { Slice3Service } from '../../../platform/application/slice3-service';
 import {
   string as s,
@@ -47,7 +48,11 @@ export class TrustService extends Slice3Service {
         !!grant && grant.revoked_at === null && s(grant, 'justification').trim().length > 0,
       ),
     );
-    if (actor.role === 'ADMIN') this.allow(!!grant && grant.revoked_at === null && actor.mfa);
+    const participant =
+      i.reporter_id === actor.id ||
+      (i.access_scope === 'AGREEMENT_PARTIES' && a && [a.buyer_id, a.seller_id].includes(actor.id));
+    if (actor.role === 'ADMIN')
+      this.allow(actor.mfa && (participant || (!!grant && grant.revoked_at === null)));
   }
   async attach(c: Call, bytes: Uint8Array, mime: string) {
     const i = await this.row('incident', c.params.incidentId!);
@@ -93,7 +98,7 @@ export class TrustService extends Slice3Service {
       return this.repo.list(o, actor, p, c.query);
     if (o === 'submitCompletedAgreementReview') {
       const a = await this.row('agreement', p.agreementId!);
-      this.allow(actor.role === 'STUDENT' && (a.buyer_id === actor.id || a.seller_id === actor.id));
+      this.allow(canParticipate(actor) && (a.buyer_id === actor.id || a.seller_id === actor.id));
       validateReview(s(a, 'status'), n(b, 'rating'), s(b, 'comment'));
       const subject = actor.id === a.buyer_id ? s(a, 'seller_id') : s(a, 'buyer_id');
       return this.mutation(
@@ -107,7 +112,7 @@ export class TrustService extends Slice3Service {
       );
     }
     if (o === 'createIncident') {
-      this.allow(actor.role === 'STUDENT');
+      this.allow(canParticipate(actor));
       const target = b.target as { type: string; id: string };
       let locks: { kind: string; id: string; version: number }[] = [],
         recipients: string[] = [],

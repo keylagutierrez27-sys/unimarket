@@ -10,7 +10,8 @@
     "test:contracts": "vitest run --project workers tests/contracts",
     "dev": "wrangler dev --var APP_ENV:development",
     "build": "wrangler deploy --dry-run --outdir dist",
-    "db:migrate": "wrangler d1 migrations apply DB --local"
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "deploy": "wrangler deploy --env=\"\""
   },
   "dependencies": {
     "@unimarket/contracts": "*",

@@ -5,3 +5,7 @@ export interface Actor {
   authVersion: number;
   mfa: boolean;
 }
+
+// Administrative privileges add capabilities; they do not remove personal participation.
+export const canParticipate = (actor: Pick<Actor, 'role' | 'mfa'>): boolean =>
+  actor.role === 'STUDENT' || (actor.role === 'ADMIN' && actor.mfa);

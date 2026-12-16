@@ -16,7 +16,8 @@
     "build": "npm run build --workspace apps/web && npm run build --workspace apps/api",
     "dev:api": "npm run dev --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy": "npm run build && npm run deploy --workspace apps/api"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",

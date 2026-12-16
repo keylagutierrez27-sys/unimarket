@@ -19,7 +19,7 @@ export class D1TrustRepository {
       const now = this.now();
       const result = await sql(
         this.db,
-        `INSERT INTO administration_audit_entries(id,actor_id,action,entity_type,entity_id,created_at) SELECT ?,?,'INCIDENT_EVIDENCE_READ','INCIDENT',?,? WHERE EXISTS(SELECT 1 FROM users_accounts u JOIN users_sessions ss ON ss.user_id=u.id WHERE u.id=? AND u.enabled=1 AND u.auth_version=? AND ss.id=? AND ss.revoked_at IS NULL AND ss.expires_at>? AND ss.auth_version=u.auth_version) AND EXISTS(SELECT 1 FROM trust_incidents i LEFT JOIN agreements_agreements a ON a.id=i.target_agreement_id WHERE i.id=? AND ((?='STUDENT' AND (i.reporter_id=? OR (i.access_scope='AGREEMENT_PARTIES' AND ? IN(a.buyer_id,a.seller_id)))) OR (?='ADMIN' AND EXISTS(SELECT 1 FROM trust_incident_access x JOIN users_sessions ss ON ss.id=? WHERE x.incident_id=i.id AND x.user_id=? AND x.revoked_at IS NULL AND ss.mfa_verified_at IS NOT NULL))))`,
+        `INSERT INTO administration_audit_entries(id,actor_id,action,entity_type,entity_id,created_at) SELECT ?,?,'INCIDENT_EVIDENCE_READ','INCIDENT',?,? WHERE EXISTS(SELECT 1 FROM users_accounts u JOIN users_sessions ss ON ss.user_id=u.id WHERE u.id=? AND u.enabled=1 AND u.auth_version=? AND ss.id=? AND ss.revoked_at IS NULL AND ss.expires_at>? AND ss.auth_version=u.auth_version AND (u.role='STUDENT' OR ss.mfa_verified_at IS NOT NULL)) AND EXISTS(SELECT 1 FROM trust_incidents i LEFT JOIN agreements_agreements a ON a.id=i.target_agreement_id WHERE i.id=? AND ((? IN('STUDENT','ADMIN') AND (i.reporter_id=? OR (i.access_scope='AGREEMENT_PARTIES' AND ? IN(a.buyer_id,a.seller_id)))) OR (?='ADMIN' AND EXISTS(SELECT 1 FROM trust_incident_access x JOIN users_sessions ss ON ss.id=? WHERE x.incident_id=i.id AND x.user_id=? AND x.revoked_at IS NULL AND ss.mfa_verified_at IS NOT NULL))))`,
         this.id(),
         actor!.id,
         p.incidentId!,
@@ -130,7 +130,7 @@ export class D1TrustRepository {
         allowedActions:
           i.status === 'RESOLVED'
             ? ['READ_EVIDENCE']
-            : actor!.role === 'ADMIN'
+            : view === 'getAssignedAdminIncident'
               ? ['READ_EVIDENCE', 'ASSIGN_REVIEWER', 'RESOLVE_INCIDENT']
               : i.reporter_id === actor!.id
                 ? ['ATTACH_EVIDENCE', 'READ_EVIDENCE']

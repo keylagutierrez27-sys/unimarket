@@ -34,9 +34,10 @@ export function canRevealAccess(
   actor: string,
   role: string,
   now: number,
+  mfa = false,
 ) {
   return (
-    role === 'STUDENT' &&
+    (role === 'STUDENT' || (role === 'ADMIN' && mfa)) &&
     (actor === r.tutor || actor === r.student) &&
     r.status === 'CONFIRMED' &&
     r.agreement === 'ACCEPTED' &&
