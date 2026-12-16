@@ -17,8 +17,15 @@ test('reporte, observación, aclaración y confirmación manual conservan revisi
   await expect(f.seller.getByText('Observado', { exact: true })).toBeVisible();
   await f.buyer.reload();
   await reportUI(f.buyer, true);
-  await expect(f.buyer.getByRole('heading', { name: /Reporte 1/ })).toBeVisible();
-  await expect(f.buyer.getByRole('heading', { name: /Reporte 2/ })).toBeVisible();
+  await f.buyer.getByText('Comprobantes e historial de pago', { exact: true }).click();
+  for (const reportVersion of [1, 2]) {
+    await expect(
+      f.buyer.getByRole('button', {
+        name: 'Ver comprobante del reporte ' + reportVersion,
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
   await f.seller.reload();
   await f.seller.getByRole('button', { name: 'Ver comprobante del reporte 2' }).click();
   await expect(f.seller.getByAltText('comprobante del reporte 2')).toBeVisible();

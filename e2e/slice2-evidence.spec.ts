@@ -37,7 +37,14 @@ test('PDF privado se descarga autenticado y aclaración admite JFIF real', async
     mimeType: 'image/pjpeg',
     buffer: Buffer.from(images['image/jpeg'], 'base64'),
   });
-  await expect(f.buyer.getByRole('heading', { name: /Reporte 2/ })).toBeVisible();
+  await f.buyer.getByText('Comprobantes e historial de pago', { exact: true }).click();
+  const updatedProof = f.buyer.getByRole('button', {
+    name: 'Ver comprobante del reporte 2',
+    exact: true,
+  });
+  await expect(updatedProof).toBeVisible();
+  await updatedProof.click();
+  await expect(f.buyer.getByAltText('comprobante del reporte 2', { exact: true })).toBeVisible();
   await f.buyer.screenshot({
     path: test.info().outputPath('acuerdo-reportes.png'),
     fullPage: true,
