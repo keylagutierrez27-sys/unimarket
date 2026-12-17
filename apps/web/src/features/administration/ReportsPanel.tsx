@@ -1,3 +1,4 @@
+import { AdminIcon, AdminSummary } from './AdminVisuals';
 import { useEffect, useRef, useState } from 'react';
 import type { S3Dashboard, S3CategoriesList } from '@unimarket/contracts/slice3';
 import type { FacultyDto } from '@unimarket/contracts/responses';
@@ -86,6 +87,25 @@ export function ReportsPanel() {
         Pagos reportados y confirmados son medidas no aditivas. Los reembolsos se muestran
         separados. Facultad actual, no afiliación histórica.
       </p>
+      <AdminSummary
+        items={[
+          {
+            label: 'Reportes disponibles',
+            value: q.data?.reports.filter((r) => r.exportable).length,
+            hint: 'Listos para descargar con estos filtros',
+          },
+          {
+            label: 'Tipos de reporte',
+            value: q.data?.reports.length,
+            hint: 'Acuerdos, pagos, tutorías, incidentes y auditoría',
+          },
+          {
+            label: 'Categorías habilitadas',
+            value: categories.data?.items.filter((c) => c.active).length,
+            hint: 'Configuración actual',
+          },
+        ]}
+      />
       <form
         className="filters"
         onSubmit={(e) => {
@@ -151,7 +171,7 @@ export function ReportsPanel() {
       {q.data && (
         <>
           <p>Corte: {limaDate(q.data.asOf)}</p>
-          <ul className="record-list">
+          <ul className="record-list admin-metrics">
             {q.data.metrics.map((m, i) => (
               <li key={m.name + ':' + i}>
                 <strong>{names[m.name] ?? m.name}</strong>
@@ -166,16 +186,17 @@ export function ReportsPanel() {
           {q.data.notes.map((n) => (
             <p key={n}>{n}</p>
           ))}
-          <div className="s3-grid">
+          <div className="s3-grid admin-report-grid">
             {q.data.reports.map((r) => (
               <section key={r.kind} className="operation-card">
                 <h3>{names[r.kind]}</h3>
                 <p>{r.rowCount} filas totales (incluye resumen y criterios).</p>
                 <button
-                  className="button"
+                  className="button admin-download"
                   disabled={!r.exportable || !!busy}
                   onClick={() => void download(r.kind, r.fingerprint)}
                 >
+                  <AdminIcon download />
                   {busy === r.kind
                     ? 'Generando Excel…'
                     : 'Descargar Excel (.xlsx): ' + names[r.kind]}

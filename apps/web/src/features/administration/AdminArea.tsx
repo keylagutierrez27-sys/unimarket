@@ -1,3 +1,4 @@
+import { AdminHeader, AdminSummary } from './AdminVisuals';
 import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { S3CategoriesList, S3IncidentsPage } from '@unimarket/contracts/slice3';
@@ -32,13 +33,32 @@ function AdminIncidents() {
       '/admin/incidents?page=' + page + (status ? '&status=' + status : ''),
     );
   return (
-    <section>
+    <section className="admin-section">
       <h2>Incidentes reportados</h2>
       <p>
         La bandeja muestra metadatos. Revisar contenido o evidencias requiere una asignación
         justificada.
       </p>
-      <label>
+      <AdminSummary
+        items={[
+          {
+            label: 'Incidentes encontrados',
+            value: q.data?.pagination.total,
+            hint: 'Según los filtros actuales',
+          },
+          {
+            label: 'Pendientes visibles',
+            value: q.data?.items.filter((i) => i.status !== 'RESOLVED').length,
+            hint: 'En esta página',
+          },
+          {
+            label: 'Resueltos visibles',
+            value: q.data?.items.filter((i) => i.status === 'RESOLVED').length,
+            hint: 'En esta página',
+          },
+        ]}
+      />
+      <label className="admin-single-filter">
         Estado de revisión
         <select
           value={status}
@@ -55,7 +75,7 @@ function AdminIncidents() {
       <QueryState query={q} />
       <ul className="record-list">
         {q.data?.items.map((i) => (
-          <li key={i.id}>
+          <li key={i.id} data-admin-state={i.status}>
             <Link to={'/administracion/incidentes/' + i.id}>
               Revisar incidente del {limaDate(i.createdAt)}
             </Link>
@@ -63,7 +83,9 @@ function AdminIncidents() {
           </li>
         ))}
       </ul>
-      {q.data && !q.data.items.length && <p>Sin incidentes con estos filtros.</p>}
+      {q.data && !q.data.items.length && (
+        <p className="admin-empty">Sin incidentes con estos filtros.</p>
+      )}
       {q.data && (
         <Pager
           value={q.data.pagination}
@@ -86,11 +108,10 @@ export function AdminArea() {
       ['mail', 'Correo'],
     ];
   return (
-    <>
-      <h1>Administración</h1>
-      <p>
+    <div className="admin-workspace">
+      <AdminHeader title="Administración">
         Acciones protegidas por rol ADMIN y segundo factor. Cada intervención conserva auditoría.
-      </p>
+      </AdminHeader>
       <nav className="admin-tabs" aria-label="Secciones de administración">
         {tabs.map(([key, label]) => (
           <Link
@@ -102,7 +123,7 @@ export function AdminArea() {
           </Link>
         ))}
       </nav>
-      <div key={tab}>
+      <div className="admin-panel" key={tab}>
         {tab === 'users' ? (
           <ModerationPanel kind="users" />
         ) : tab === 'incidents' ? (
@@ -119,6 +140,6 @@ export function AdminArea() {
           <ModerationPanel kind="listings" />
         )}
       </div>
-    </>
+    </div>
   );
 }

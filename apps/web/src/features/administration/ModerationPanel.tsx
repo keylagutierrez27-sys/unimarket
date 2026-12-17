@@ -1,3 +1,4 @@
+import { AdminSummary } from './AdminVisuals';
 import { useState } from 'react';
 import type { S3AdminListingsPage, S3AdminUsersPage } from '@unimarket/contracts/slice3';
 import { usePrivateQuery, useOperation } from '../../app/use-operation';
@@ -98,6 +99,25 @@ export function ModerationPanel({ kind }: { kind: 'listings' | 'users' }) {
   return (
     <>
       <h2>{kind === 'users' ? 'Moderación de cuentas' : 'Moderación de publicaciones'}</h2>
+      <AdminSummary
+        items={[
+          {
+            label: 'Resultados encontrados',
+            value: q.data?.pagination.total,
+            hint: 'Según la búsqueda actual',
+          },
+          {
+            label: 'Habilitados visibles',
+            value: q.data ? targets.filter((t) => !t.restricted).length : undefined,
+            hint: 'En esta página',
+          },
+          {
+            label: 'Restringidos visibles',
+            value: q.data ? targets.filter((t) => t.restricted).length : undefined,
+            hint: 'En esta página',
+          },
+        ]}
+      />
       <form
         className="filters"
         onSubmit={(e) => {
@@ -117,7 +137,9 @@ export function ModerationPanel({ kind }: { kind: 'listings' | 'users' }) {
         {targets.map((t) => (
           <li key={t.id}>
             <strong>{t.name}</strong>
-            <span>{t.restricted ? 'Restringido' : 'Habilitado'}</span>
+            <span className="admin-badge" data-tone={t.restricted ? 'warning' : 'positive'}>
+              {t.restricted ? 'Restringido' : 'Habilitado'}
+            </span>
             {(kind !== 'users' ||
               q.data?.items.some((r) => r.id === t.id && 'role' in r && r.role === 'STUDENT')) && (
               <button onClick={() => setSelected(t)}>
@@ -131,7 +153,7 @@ export function ModerationPanel({ kind }: { kind: 'listings' | 'users' }) {
           </li>
         ))}
       </ul>
-      {q.data && !targets.length && <p>Sin resultados.</p>}
+      {q.data && !targets.length && <p className="admin-empty">Sin resultados.</p>}
       {q.data && <Pager value={q.data.pagination} onPage={setPage} />}
       <div aria-live="polite">
         {selected && (

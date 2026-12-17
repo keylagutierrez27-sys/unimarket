@@ -1,3 +1,4 @@
+import { AdminHeader, AdminSummary } from './AdminVisuals';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type {
@@ -35,12 +36,36 @@ export function AdminIncidentPage() {
     details.reload();
   };
   return (
-    <>
-      <Link to="/administracion?tab=incidents">← Bandeja administrativa</Link>
-      <h1>Revisión administrativa del incidente</h1>
+    <div className="admin-workspace admin-case">
+      <Link className="admin-back" to="/administracion?tab=incidents">
+        ← Bandeja administrativa
+      </Link>
+      <AdminHeader title="Revisión administrativa del incidente">
+        Revisa el expediente, documenta las intervenciones y conserva la trazabilidad de cada
+        resolución.
+      </AdminHeader>
+      <AdminSummary
+        items={[
+          {
+            label: 'Versión del expediente',
+            value: i?.version ?? row?.version,
+            hint: 'Última versión cargada',
+          },
+          {
+            label: 'Evidencias del caso',
+            value: i?.evidence.length,
+            hint: 'Disponibles con asignación activa',
+          },
+          {
+            label: 'Responsables activos',
+            value: i?.assignments.filter((a) => !a.revokedAt).length,
+            hint: 'Asignaciones del expediente autorizado',
+          },
+        ]}
+      />
       <QueryState query={meta} />
       {row && (
-        <section className="operation-card">
+        <section className="operation-card" data-admin-state={row.status}>
           <h2>Metadatos del caso</h2>
           <State value={row.status} />
           <p>El contenido y las evidencias requieren asignación activa y justificada.</p>
@@ -81,7 +106,9 @@ export function AdminIncidentPage() {
       )}
       {i && (
         <>
-          <IncidentContent incident={i} reload={reload} />
+          <div data-admin-state={i.status}>
+            <IncidentContent incident={i} reload={reload} />
+          </div>
           {i.status !== 'RESOLVED' && (
             <section className="operation-card">
               <h2>Responsables del expediente</h2>
@@ -122,9 +149,9 @@ export function AdminIncidentPage() {
                   Asignar responsable
                 </button>
               </form>
-              <ul>
+              <ul className="record-list">
                 {i.assignments.map((a) => (
-                  <li key={a.adminId}>
+                  <li key={a.adminId} data-admin-state={a.revokedAt ? 'REVOKED' : 'ACTIVE'}>
                     {a.adminId === session.user?.id ? 'Mi asignación' : 'Responsable asignado'} ·{' '}
                     {a.revokedAt ? 'Revocada' : 'Activa'}
                     {!a.revokedAt && (
@@ -184,6 +211,6 @@ export function AdminIncidentPage() {
       <button className="button secondary" onClick={reload}>
         Actualizar expediente
       </button>
-    </>
+    </div>
   );
 }

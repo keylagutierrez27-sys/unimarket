@@ -123,7 +123,9 @@ export function AdminMailPanel() {
           )}
         </article>
       ))}
-      {q.data && !q.data.items.length && <p>Sin tareas de correo con estos filtros.</p>}
+      {q.data && !q.data.items.length && (
+        <p className="admin-empty">Sin tareas de correo con estos filtros.</p>
+      )}
       {q.data && <Pager value={q.data.pagination} onPage={setPage} />}
     </>
   );

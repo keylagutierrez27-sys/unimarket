@@ -67,7 +67,7 @@ export function AuditPanel() {
         <button className="button">Consultar auditoría</button>
       </form>
       <QueryState query={q} />
-      <ol className="record-list">
+      <ol className="record-list admin-audit-list">
         {q.data?.items.map((a) => (
           <li key={a.id}>
             <strong>{a.action}</strong>
@@ -81,7 +81,9 @@ export function AuditPanel() {
           </li>
         ))}
       </ol>
-      {q.data && !q.data.items.length && <p>No hay entradas en el período.</p>}
+      {q.data && !q.data.items.length && (
+        <p className="admin-empty">No hay entradas en el período.</p>
+      )}
       {q.data && <Pager value={q.data.pagination} onPage={setPage} />}
     </>
   );

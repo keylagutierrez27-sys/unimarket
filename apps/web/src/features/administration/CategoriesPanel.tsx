@@ -1,3 +1,4 @@
+import { AdminSummary } from './AdminVisuals';
 import { useState } from 'react';
 import type { S3CategoriesList, S3Category } from '@unimarket/contracts/slice3';
 import { usePrivateQuery, useOperation } from '../../app/use-operation';
@@ -117,24 +118,47 @@ export function CategoriesPanel() {
         La baja es lógica; conserva publicaciones e historia. El identificador se genera
         automáticamente.
       </p>
+      <AdminSummary
+        items={[
+          {
+            label: 'Categorías activas',
+            value: q.data?.items.filter((c) => c.active).length,
+            hint: 'Configuración actual',
+          },
+          {
+            label: 'Categorías registradas',
+            value: q.data?.items.length,
+            hint: 'Incluye categorías inactivas',
+          },
+          {
+            label: 'Categorías de servicios',
+            value: q.data?.items.filter((c) => c.listingType === 'SERVICE').length,
+            hint: 'Configuración actual',
+          },
+        ]}
+      />
       <QueryState query={q} />
       <ul className="record-list">
         {q.data?.items.map((c) => (
           <li key={c.id}>
             <strong>{c.name}</strong>
-            <span>{c.active ? 'Activa' : 'Inactiva'}</span>
+            <span className="admin-badge" data-tone={c.active ? 'positive' : 'neutral'}>
+              {c.active ? 'Activa' : 'Inactiva'}
+            </span>
             <button onClick={() => setSelected(c.id)}>Editar {c.name}</button>
           </li>
         ))}
       </ul>
-      {selected && q.data?.items.find((c) => c.id === selected) && (
-        <CategoryForm
-          key={selected}
-          category={q.data.items.find((c) => c.id === selected)!}
-          reload={q.reload}
-        />
-      )}
-      <CategoryForm reload={q.reload} />
+      <div className="admin-form-grid">
+        {selected && q.data?.items.find((c) => c.id === selected) && (
+          <CategoryForm
+            key={selected}
+            category={q.data.items.find((c) => c.id === selected)!}
+            reload={q.reload}
+          />
+        )}
+        <CategoryForm reload={q.reload} />
+      </div>
     </>
   );
 }
