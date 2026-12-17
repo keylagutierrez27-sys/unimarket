@@ -8,8 +8,8 @@
 | Universidad                  | Universidad Nacional de San Cristóbal de Huamanga — UNSCH                                                                               |
 | Facultad / escuela           | Ingeniería de Minas, Geología y Civil / Ingeniería de Sistemas                                                                          |
 | Curso                        | Laboratorio IS 488 — Arquitectura de Software                                                                                           |
-| Docente                      | Ing. Lizbeth Jaico Quispe                                                                                                               |
-| Integrantes                  | Keyla Jhazym Gutierrez Gutierrez y Thayli Roxana Yanasupo Romero                                                                        |
+| Docente                      | Mg. Ing. Richard Zapata Casaverde Quispe                                                                                                               |
+| Integrantes                  | Keyla Jhazym Gutierrez Gutierrez                                                                        |
 | Lugar y fecha de corte       | Ayacucho, Perú; **15 de diciembre de 2026**, America/Lima, PET (UTC−5)                                                                  |
 | Producción                   | [unimarket.unimarket-unsch.workers.dev](https://unimarket.unimarket-unsch.workers.dev)                                                  |
 | GitHub                       | [keylagutierrez27-sys/unimarket](https://github.com/keylagutierrez27-sys/unimarket)                                                     |
